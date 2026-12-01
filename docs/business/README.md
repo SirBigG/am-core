@@ -11,6 +11,8 @@ Keep technical implementation details in `docs/engineering/`.
   and agent guide to catalogs, Crop Hubs, Guide Hubs, configuration, visibility,
   marketplace metrics and recovery.
 
+- [Продуктова специфікація планера AgroMega](products/planner/index.html) — погоджена концепція та межі першої версії; [словник сутностей і зв’язків](products/planner/entities.html) — крок 2; [життєвий цикл посадки](products/planner/lifecycle.html) — крок 3; [бізнес-сценарії та критерії приймання](products/planner/scenarios.html) — крок 4; [екрани та навігація](products/planner/screens.html) — крок 5; [доступ, винятки та міграція](products/planner/access-migration.html) — крок 6; [етапи реалізації та передача](products/planner/delivery.html) — крок 7, для перегляду.
+
 ## Domain Documentation Standard
 
 Each domain note should prefer business language over code language. It should capture:
