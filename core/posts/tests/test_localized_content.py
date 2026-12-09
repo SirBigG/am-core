@@ -21,6 +21,7 @@ from core.posts.models import Post
 from core.posts.publication_checks import SitePostPublication
 from core.search.indexing import sync_index
 from core.search.query import search_documents
+from core.utils.tests.factories import PostFactory, save_reviewed_fixture
 
 
 @override_settings(SITE_ID=1, HOST="https://testserver", USE_IMGPROXY=False, SECURE_SSL_REDIRECT=False)
@@ -33,7 +34,7 @@ class LocalizedContentTests(TestCase):
         root = Category.objects.create(value="Корінь", slug="root")
         parent = Category.objects.create(value="Культури", slug="crops", parent=root)
         rubric = Category.objects.create(value="Сад", slug="garden", parent=parent)
-        cls.post = Post.objects.create(
+        cls.post = PostFactory(
             title="Оригінал", slug="original", text="Український текст", publisher=cls.editor, rubric=rubric
         )
         cls.original_url = cls.post.get_absolute_url()
@@ -178,7 +179,8 @@ class LocalizedContentTests(TestCase):
         self.publish(live)
         draft, _ = self.proposal(title="New proposal")
         change_translation(actor=self.editor, revision_id=draft.pk, action="submit")
-        Post.objects.filter(pk=self.post.pk).update(text="Оновлений оригінал")
+        self.post.text = "Оновлений оригінал"
+        save_reviewed_fixture(self.post)
         with self.assertRaises(TranslationConflict):
             change_translation(actor=self.editor, revision_id=draft.pk, action="approve", confirm_language=True)
         with self.assertRaises(IntegrityError), transaction.atomic():
@@ -278,11 +280,12 @@ class LocalizedContentTests(TestCase):
         loaded = self.client.post(url, payload | {"operation": "load_source"})
         self.assertContains(loaded, "Український текст")
         payload["source_digest"] = loaded.context["form"]["source_digest"].value()
-        Post.objects.filter(pk=self.post.pk).update(text="Змінений текст")
+        self.post.text = "Змінений текст"
+        save_reviewed_fixture(self.post)
         rejected = self.client.post(url, payload)
         self.assertEqual(rejected.status_code, 200)
         self.assertTrue(rejected.context["form"].non_field_errors())
-        self.assertFalse(LocalizedRevision.objects.filter(text__post=self.post).exists())
+        self.assertFalse(LocalizedRevision.objects.filter(text__post=self.post, text__locale="en").exists())
 
         reloaded = self.client.post(url, payload | {"operation": "load_source"})
         self.assertContains(reloaded, "Змінений текст")
@@ -290,7 +293,7 @@ class LocalizedContentTests(TestCase):
         payload["source_digest"] = reloaded.context["form"]["source_digest"].value()
         result = self.client.post(url, payload)
         self.assertEqual(result.status_code, 302)
-        revision = LocalizedRevision.objects.get(text__post=self.post)
+        revision = LocalizedRevision.objects.get(text__post=self.post, text__locale="en")
         self.assertEqual(revision.source_digest, payload["source_digest"])
 
         archived_site = Site.objects.create(domain="archive.example.test")

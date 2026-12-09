@@ -22,6 +22,7 @@ from core.utils.tests.factories import (
     PhotoFactory,
     PostFactory,
     UserFactory,
+    save_reviewed_fixture,
 )
 
 client = Client()
@@ -397,7 +398,7 @@ class PostDetailTests(TestCase):
     def test_detail_uses_meta_title_for_article_heading(self):
         self.post.meta_title = "Повний H1 сторінки публікації"
         self.post.meta = MetaDataFactory(h1="Старий metadata H1")
-        self.post.save()
+        save_reviewed_fixture(self.post)
 
         response = client.get(self.post.get_absolute_url())
 
@@ -408,7 +409,7 @@ class PostDetailTests(TestCase):
     def test_detail_ignores_metadata_h1_and_falls_back_to_title(self):
         self.post.title = "Назва у списках"
         self.post.meta = MetaDataFactory(h1="Metadata H1")
-        self.post.save()
+        save_reviewed_fixture(self.post)
 
         response = client.get(self.post.get_absolute_url())
 
@@ -459,7 +460,7 @@ class PostDetailTests(TestCase):
 
     def test_detail_renders_sources_as_rich_text(self):
         self.post.sources = "<p><strong>Джерело:</strong> довідник садівника</p>"
-        self.post.save()
+        save_reviewed_fixture(self.post)
 
         response = client.get(self.post.get_absolute_url())
 
@@ -474,7 +475,7 @@ class PostDetailTests(TestCase):
                 <p>Так, це видима відповідь.</p>
             </div>
         """
-        self.post.save()
+        save_reviewed_fixture(self.post)
 
         response = client.get(self.post.get_absolute_url())
 
@@ -489,7 +490,7 @@ class PostDetailTests(TestCase):
 
     def test_detail_omits_faq_structured_data_without_complete_faq_blocks(self):
         self.post.text = '<div class="article-faq-item"><p>Question without an answer?</p></div>'
-        self.post.save()
+        save_reviewed_fixture(self.post)
 
         response = client.get(self.post.get_absolute_url())
 
@@ -500,7 +501,7 @@ class PostDetailTests(TestCase):
     def test_detail_prefers_post_meta_description(self):
         self.post.meta_description = "Purpose-written search description."
         self.post.text = "<p>Article text that should not become the description.</p>"
-        self.post.save()
+        save_reviewed_fixture(self.post)
 
         response = client.get(self.post.get_absolute_url())
 

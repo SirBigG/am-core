@@ -3,7 +3,7 @@ import os
 from django.conf import settings
 from django.test import TestCase
 
-from core.utils.tests.factories import CategoryFactory, PhotoFactory, PostFactory
+from core.utils.tests.factories import CategoryFactory, PhotoFactory, PostFactory, save_reviewed_fixture
 
 
 class PostTests(TestCase):
@@ -29,12 +29,12 @@ class PostTests(TestCase):
         post = PostFactory(title="Назва у списках", meta_title="H1 сторінки")
 
         post.title = "Оновлена назва у списках"
-        post.save()
+        save_reviewed_fixture(post)
         post.refresh_from_db()
         self.assertEqual(post.meta_title, "H1 сторінки")
 
         post.meta_title = "Оновлений H1 сторінки"
-        post.save()
+        save_reviewed_fixture(post)
         post.refresh_from_db()
         self.assertEqual(post.title, "Оновлена назва у списках")
 

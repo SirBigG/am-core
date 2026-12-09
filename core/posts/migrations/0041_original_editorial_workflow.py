@@ -9,7 +9,7 @@ from django.conf import settings
 from django.db import migrations, models
 
 
-def backfill_originals(apps, schema_editor):
+def backfill_originals(apps, schema_editor, *, active_only=False):
     Post = apps.get_model("posts", "Post")
     Text = apps.get_model("posts", "LocalizedText")
     Revision = apps.get_model("posts", "LocalizedRevision")
@@ -20,6 +20,8 @@ def backfill_originals(apps, schema_editor):
     revisions = Revision.objects.using(database)
     post_fields = ("id", "title", "text", "sources", "author", "source", "meta_title", "meta_description")
     posts = Post.objects.using(database).exclude(pk__in=states.values("post_id")).order_by("pk").values(*post_fields)
+    if active_only:
+        posts = posts.filter(status=True)
     for batch in batched(posts.iterator(chunk_size=200), 200):
         ids = [row["id"] for row in batch]
         texts.bulk_create([Text(post_id=pk, locale="und") for pk in ids], ignore_conflicts=True)

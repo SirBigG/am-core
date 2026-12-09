@@ -11,6 +11,7 @@ from api.v1.content.tests.test_catalog_relations import CatalogFixtures
 from core.catalog import relation_service
 from core.catalog.access_models import RelationEntityGrant, RelationSiteGrant
 from core.catalog.relations import ImportReceipt, RelationAuditEvent, RelationRecord, RelationRevision
+from core.utils.tests.factories import save_reviewed_fixture
 
 
 class CatalogBulkTests(CatalogFixtures, TestCase):
@@ -77,7 +78,7 @@ class CatalogBulkTests(CatalogFixtures, TestCase):
     def test_changed_base_mapping_schema_input_and_expiration_require_new_preview(self):
         preview = self.preview()
         self.post.title += " changed"
-        self.post.save(update_fields=["title"])
+        save_reviewed_fixture(self.post, update_fields=["title"])
         stale = self.apply(preview)
         self.assertEqual(stale.status_code, 409, stale.data)
         self.assertEqual(stale.data["error"]["code"], "stale_preview")

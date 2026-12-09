@@ -12,7 +12,7 @@ from core.catalog.publication_eligibility import PublicationUnavailable, eligibl
 from core.catalog.relations import EntityPresentationSelection
 from core.classifier.publication_checks import SiteCategoryConfiguration, SiteContentPolicy
 from core.posts.publication_checks import PostPublicationApproval, SitePostPublication, material_digest
-from core.utils.tests.factories import CategoryFactory, PostFactory, UserFactory
+from core.utils.tests.factories import CategoryFactory, PostFactory, UserFactory, save_reviewed_fixture
 
 
 class PublicationEligibilityTests(TestCase):
@@ -77,9 +77,11 @@ class PublicationEligibilityTests(TestCase):
             self.urls()
 
     def test_changed_content_invalidates_evidence_but_seo_only_keeps_it(self):
-        type(self.post).objects.filter(pk=self.post.pk).update(meta_title="SEO only")
+        self.post.meta_title = "SEO only"
+        save_reviewed_fixture(self.post)
         self.assertIn(self.entity.pk, self.urls())
-        type(self.post).objects.filter(pk=self.post.pk).update(text="Unreviewed replacement")
+        self.post.text = "Replacement outside the catalog review"
+        save_reviewed_fixture(self.post)
         with self.assertRaises(PublicationUnavailable):
             self.urls()
 

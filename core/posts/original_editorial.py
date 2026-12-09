@@ -18,7 +18,7 @@ from .publication_checks import PostPublicationApproval, SitePostPublication, ma
 
 ORIGINAL_STREAM = "und"
 MATERIAL_FIELDS = ("title", "text", "sources", "author", "source", "meta_title", "meta_description")
-DETAIL_VISIBILITY = Q(original_editorial__isnull=True) | Q(status=True) | Q(original_editorial__legacy_detail=True)
+DETAIL_VISIBILITY = Q(status=True) | Q(original_editorial__legacy_detail=True)
 
 
 def _revision_payload(values):
@@ -55,29 +55,12 @@ def _text(post):
     return LocalizedText.objects.get_or_create(post=post, locale=ORIGINAL_STREAM)[0]
 
 
-def _ensure_original(post, *, new=False):
-    state, created = OriginalArticle.objects.get_or_create(
-        post=post, defaults={"awaiting_first_publication": new, "legacy_detail": not new}
-    )
-    if created and not new:
-        fields = _snapshot(post)
-        state.current_revision = LocalizedRevision.objects.create(
-            text=_text(post),
-            status=LocalizedRevision.Status.LEGACY,
-            source_digest=_original_digest(post),
-            import_digest=_digest(fields),
-            **_revision_payload(fields),
-        )
-        state.save(update_fields=["current_revision"])
-    return state
-
-
 def stage_original(*, post, actor, fields, new=False, activate=False):
     """Called by the authorized writer inside its transaction with the Post
     locked."""
     if not transaction.get_connection().in_atomic_block:
         raise RuntimeError("Staging an original requires an atomic write.")
-    state = _ensure_original(post, new=new)
+    state, _created = OriginalArticle.objects.get_or_create(post=post)
     edits = {key: value for key, value in fields.items() if key in MATERIAL_FIELDS}
     if not edits and not (new or activate):
         return None

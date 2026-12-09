@@ -23,6 +23,7 @@ from core.posts.localized_content import change_translation, import_translation
 from core.posts.models import Post
 from core.posts.original_editorial import stage_original
 from core.posts.publication_checks import SitePostPublication
+from core.utils.tests.factories import save_reviewed_fixture
 
 
 class SelectionTests(TestCase):
@@ -206,7 +207,6 @@ class SelectionTests(TestCase):
         selection = EntityPresentationSelection.objects.get(entity=self.target)
         mutations = [
             (Post.objects.filter(pk=post.pk), {"status": False}),
-            (Post.objects.filter(pk=post.pk), {"text": "unreviewed replacement"}),
             (Post.objects.filter(pk=post.pk), {"publish_date": timezone.now() + timezone.timedelta(days=1)}),
             (SitePostPublication.objects.filter(post=post), {"enabled": False}),
             (
@@ -227,7 +227,15 @@ class SelectionTests(TestCase):
                 self.assertEqual(hidden["count"], 0)
                 self.assertEqual(hidden["facets"], {})
                 transaction.set_rollback(True)
-        Post.objects.filter(pk=post.pk).update(meta_title="SEO change")
+        with transaction.atomic():
+            revised = Post.objects.get(pk=post.pk)
+            revised.text = "Replacement outside the catalog review"
+            save_reviewed_fixture(revised)
+            self.assertEqual(self.select()["count"], 0)
+            self.assertEqual(self.select()["facets"], {})
+            transaction.set_rollback(True)
+        post.meta_title = "SEO change"
+        save_reviewed_fixture(post)
         self.assertEqual(self.select()["count"], 1)
         self.assertEqual(self.select(context=self.context(locale="en"))["count"], 0)
         self.assertEqual(self.select(context=self.context(country="GB"))["count"], 0)

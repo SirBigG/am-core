@@ -16,7 +16,7 @@ from core.catalog.relations import (
 )
 from core.classifier.publication_checks import SiteCategoryConfiguration, SiteContentPolicy
 from core.posts.publication_checks import PostPublicationApproval, SitePostPublication, material_digest
-from core.utils.tests.factories import CategoryFactory, PostFactory, StaffUserFactory
+from core.utils.tests.factories import CategoryFactory, PostFactory, StaffUserFactory, save_reviewed_fixture
 
 
 class RelationAdminTests(TestCase):
@@ -236,7 +236,8 @@ class RelationAdminTests(TestCase):
                 302,
             )
         record.refresh_from_db()
-        type(self.post).objects.filter(pk=self.post.pk).update(text="Not reviewed")
+        self.post.text = "Changed after relation approval"
+        save_reviewed_fixture(self.post)
         response = self.client.post(url, {"action": "publish", "version": record.lock_version, "content_locale": "uk"})
         self.assertContains(response, "An approved publication is unavailable")
         self.assertFalse(RelationRelease.objects.filter(record=record, enabled=True).exists())

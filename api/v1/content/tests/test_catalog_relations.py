@@ -18,6 +18,7 @@ from core.catalog.access_models import RelationEntityGrant, RelationSiteGrant
 from core.catalog.models import CatalogEntity
 from core.catalog.relations import ImportReceipt, RelationAuditEvent, RelationRecord
 from core.catalog.tests import test_relation_admin
+from core.utils.tests.factories import save_reviewed_fixture
 
 
 class CatalogFixtures:
@@ -271,7 +272,7 @@ class CatalogAPITests(CatalogFixtures, TestCase):
         self.publication_rights(review=True, publish=True)
         self.assertEqual(self.action("catalog-release", record, {**body, "content_locale": "en"}).status_code, 400)
         self.post.text += " changed after approval"
-        self.post.save(update_fields=["text"])
+        save_reviewed_fixture(self.post, update_fields=["text"])
         self.assertEqual(self.action("catalog-release", record, body).status_code, 400)
         self.assertFalse(RelationRecord.objects.get().releases.exists())
 

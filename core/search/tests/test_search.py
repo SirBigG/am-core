@@ -18,7 +18,14 @@ from core.search.models import ResourceType, SearchDirtyScope, SearchDocument, S
 from core.search.query import result_counts, search_documents
 from core.search.sources import hydrate_market, local_url, normalize, post_url
 from core.search.views import UnifiedSearchView
-from core.utils.tests.factories import CategoryFactory, EventFactory, LocationFactory, PostFactory, UserFactory
+from core.utils.tests.factories import (
+    CategoryFactory,
+    EventFactory,
+    LocationFactory,
+    PostFactory,
+    UserFactory,
+    review_fixture,
+)
 
 
 @override_settings(UNIFIED_SEARCH_ENABLED=True, PRODUCT_PRICE_FRESH_DAYS=30, ADVERT_ACTIVE_DAYS=30)
@@ -212,7 +219,9 @@ class SearchTests(TestCase):
 
     def test_bulk_update_and_bulk_create_are_durable_and_searchable_after_sync(self):
         Advert.objects.bulk_create([Advert(title="Новийунікальний", contact="test")])
-        Post.objects.filter(pk=self.post.pk).update(title="Іншийунікальний")
+        self.post.title = "Іншийунікальний"
+        review_fixture(self.post)
+        Post.objects.filter(pk=self.post.pk).update(title=self.post.title)
         self.assertTrue(SearchDirtyScope.objects.filter(resource_type="advert").exists())
         self.assertTrue(SearchDirtyScope.objects.filter(resource_type="post").exists())
         sync_index()
@@ -221,8 +230,10 @@ class SearchTests(TestCase):
         self.assertFalse(SearchDirtyScope.objects.exists())
 
     def test_raw_sql_writes_invalidate(self):
+        self.post.title = "RawSQLTitle"
+        review_fixture(self.post)
         with connection.cursor() as cursor:
-            cursor.execute("UPDATE post SET title = %s WHERE id = %s", ["RawSQLTitle", self.post.pk])
+            cursor.execute("UPDATE post SET title = %s WHERE id = %s", [self.post.title, self.post.pk])
         self.assertTrue(SearchDirtyScope.objects.filter(resource_type="post").exists())
         sync_index()
         self.assertIn(("post", self.post.pk), self.ids("RawSQLTitle"))

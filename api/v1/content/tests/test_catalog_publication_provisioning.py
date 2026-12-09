@@ -10,7 +10,7 @@ from core.classifier.publication_checks import SiteCategoryConfiguration, SiteCo
 from core.companies.models import Company, Product, RelatedOfferPublication
 from core.posts.models import Post
 from core.posts.publication_checks import PostPublicationApproval, SitePostPublication, material_digest
-from core.utils.tests.factories import LocationFactory, StaffUserFactory
+from core.utils.tests.factories import LocationFactory, StaffUserFactory, save_reviewed_fixture
 
 
 class CatalogPublicationProvisioningTests(PublicBlockFixtures, TestCase):
@@ -30,7 +30,8 @@ class CatalogPublicationProvisioningTests(PublicBlockFixtures, TestCase):
         )
         EntityPresentationSelection.objects.filter(site=self.site).delete()
         SitePostPublication.objects.filter(site=self.site).delete()
-        Post.objects.filter(pk=post.pk).update(text="Current material for review")
+        post.text = "Current material for review"
+        save_reviewed_fixture(post)
         post.refresh_from_db()
         SiteCategoryConfiguration.objects.filter(site=self.site).delete()
         SiteContentPolicy.objects.filter(site=self.site).delete()

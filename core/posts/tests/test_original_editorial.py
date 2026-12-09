@@ -15,6 +15,7 @@ from core.classifier.models import Category
 from core.posts.localized_models import LocalizedRevision, OriginalArticle
 from core.posts.models import Post
 from core.posts.publication_checks import PostPublicationApproval, SitePostPublication, material_digest
+from core.utils.tests.factories import PostFactory
 
 
 @override_settings(SITE_ID=1, HOST="https://testserver", USE_IMGPROXY=False, SECURE_SSL_REDIRECT=False)
@@ -145,7 +146,7 @@ class OriginalEditorialTests(TestCase):
         self.assertContains(self.client.get(path), "Draft content")
 
     def test_publishing_after_taxonomy_movement_reuses_the_original_publication(self):
-        post = Post.objects.create(title="Original", text="Before", publisher=self.author, rubric=self.rubric)
+        post = PostFactory(title="Original", text="Before", publisher=self.author, rubric=self.rubric)
         old_url = post.get_absolute_url()
         endpoint = reverse("content-post-detail", args=[post.pk])
 
@@ -198,7 +199,7 @@ class OriginalEditorialTests(TestCase):
         self.assertTrue(post.status)
 
     def test_owner_can_delete_a_first_draft_but_cannot_delete_public_articles(self):
-        post = Post.objects.create(title="Legacy original", text="Text", publisher=self.author, rubric=self.rubric)
+        post = PostFactory(title="Legacy original", text="Text", publisher=self.author, rubric=self.rubric)
         path = post.get_absolute_url()
         response = self.client.post(
             reverse("content-post-list-create"),
@@ -214,7 +215,7 @@ class OriginalEditorialTests(TestCase):
         self.assertFalse(Post.objects.filter(pk=draft_id).exists())
 
     def test_each_published_revision_has_its_own_immutable_review_evidence(self):
-        post = Post.objects.create(title="Original", text="Same text", publisher=self.author, rubric=self.rubric)
+        post = PostFactory(title="Original", text="Same text", publisher=self.author, rubric=self.rubric)
         endpoint = reverse("content-post-detail", args=[post.pk])
         for mixed_language in (False, True):
             proposed = self.client.patch(
@@ -250,3 +251,33 @@ class OriginalEditorialTests(TestCase):
                 language_verified=True,
                 provenance={},
             )
+
+    def test_database_requires_review_before_direct_original_can_become_public(self):
+        fields = {"title": "Direct import", "text": "Private text", "publisher": self.author, "rubric": self.rubric}
+        with (
+            self.assertRaisesMessage(IntegrityError, "Create original articles as private drafts"),
+            transaction.atomic(),
+        ):
+            Post.objects.create(status=True, **fields)
+        post = Post.objects.create(**fields)
+        path = post.get_absolute_url()
+        self.assertFalse(post.status)
+        self.assertFalse(OriginalArticle.objects.filter(post=post).exists())
+        self.assertEqual(self.client.get(path).status_code, 404)
+        with self.assertRaises(CommandError):
+            call_command("check_original_editorial_rollback")
+        with self.assertRaisesMessage(IntegrityError, "Publish an approved original revision"), transaction.atomic():
+            Post.objects.filter(pk=post.pk).update(status=True)
+        response = self.client.patch(
+            reverse("content-post-detail", args=[post.pk]),
+            {"review_original": True},
+            content_type="application/json",
+            **self.headers(editor=False),
+        )
+        revision_id = response.json()["editorial_revision_id"]
+        self.assertEqual(self.client.get(path).status_code, 404)
+        for action in ("submit", "approve", "publish"):
+            self.assertEqual(
+                self.act(revision_id, action, confirm_language=True, content_language="uk").status_code, 200
+            )
+        self.assertContains(self.client.get(path), "Private text")
