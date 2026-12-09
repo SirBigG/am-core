@@ -38,33 +38,46 @@ class LocalizedText(models.Model):
         return f"{self.post or self.flatpage} ({self.locale})"
 
 
+class OriginalArticle(models.Model):
+    post = models.OneToOneField("posts.Post", on_delete=models.CASCADE, related_name="original_editorial")
+    current_revision = models.ForeignKey("LocalizedRevision", null=True, on_delete=models.RESTRICT, related_name="+")
+    awaiting_first_publication = models.BooleanField(default=True)
+    legacy_detail = models.BooleanField(default=False)
+
+
 class LocalizedRevision(models.Model):
     class Status(models.TextChoices):
+        LEGACY = "legacy", _("Imported original")
         DRAFT = "draft", _("Draft")
         REVIEW = "review", _("In review")
         APPROVED = "approved", _("Approved")
         REJECTED = "rejected", _("Rejected")
 
     text = models.ForeignKey(LocalizedText, on_delete=models.CASCADE, related_name="revisions")
-    title = models.CharField(max_length=250)
+    title = models.CharField(max_length=500)
     body = models.TextField()
     sources = models.TextField(blank=True)
-    meta_title = models.CharField(max_length=250, blank=True)
+    meta_title = models.CharField(max_length=500, blank=True)
     meta_description = models.CharField(max_length=500, blank=True)
     source_digest = models.CharField(max_length=64)
     import_digest = models.CharField(max_length=64)
     base_revision = models.ForeignKey("self", null=True, on_delete=models.RESTRICT, related_name="+")
     status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
     created_at = models.DateTimeField(auto_now_add=True)
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+")
     reviewed_at = models.DateTimeField(null=True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+")
+    original_fields = models.JSONField(default=dict, blank=True)
+    reviewed_locale = models.CharField(max_length=35, blank=True)
+    mixed_language = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=("text", "import_digest"), name="posts_localized_revision_import"),
             models.CheckConstraint(
-                condition=Q(status__in=("draft", "review"), reviewed_at__isnull=True, reviewed_by__isnull=True)
+                condition=Q(
+                    status__in=("draft", "review", "legacy"), reviewed_at__isnull=True, reviewed_by__isnull=True
+                )
                 | Q(status__in=("approved", "rejected"), reviewed_at__isnull=False, reviewed_by__isnull=False),
                 name="posts_localized_revision_review_evidence",
             ),

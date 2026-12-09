@@ -2,12 +2,12 @@
 {% load i18n %}
 {% block content %}
     <p>{{ revision.get_status_display }}</p>
-    <article lang="{{ revision.text.locale }}">
+    <article lang="{{ revision.reviewed_locale|default:revision.text.locale }}">
         <h1>{{ revision.title }}</h1>
-        <div>{{ revision.body|safe }}</div>
-        {% if revision.sources %}
+        <div>{{ preview_body|safe }}</div>
+        {% if preview_sources %}
             <h2>{% translate "Джерела" %}</h2>
-            <div>{{ revision.sources|safe }}</div>
+            <div>{{ preview_sources|safe }}</div>
         {% endif %}
     </article>
 {% endblock content %}

@@ -1,6 +1,7 @@
 from ckeditor.widgets import CKEditorWidget
 from django.contrib import admin
 from django.contrib.auth.models import Permission
+from django.contrib.messages.storage.fallback import FallbackStorage
 from django.test import RequestFactory, TestCase
 
 from core.posts.admin import AdminPostForm, PostAdmin
@@ -226,6 +227,8 @@ class PostAdminTests(TestCase):
         request = self.build_request(staff_user)
         model_admin = PostAdmin(Post, admin.site)
 
+        request.session = {}
+        request._messages = FallbackStorage(request)
         model_admin.save_model(request, post, form=None, change=False)
 
         post.refresh_from_db()

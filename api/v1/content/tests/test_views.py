@@ -2,6 +2,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from core.classifier.models import Category
+from core.posts.localized_models import LocalizedRevision
 from core.posts.models import Post
 from core.utils.tests.factories import CategoryFactory, CountryFactory, PhotoFactory, PostFactory, UserFactory
 
@@ -137,6 +138,7 @@ class ContentPostTests(ContentApiTestCase):
         self.user.save(update_fields=("is_staff",))
         owned = PostFactory(publisher=self.user, rubric=self.rubric)
         other = PostFactory(rubric=self.rubric)
+        original_titles = owned.title, other.title
         attempted_publisher = UserFactory()
         original_other_publisher = other.publisher
         self.authenticate()
@@ -156,9 +158,13 @@ class ContentPostTests(ContentApiTestCase):
         self.assertEqual(other_response.status_code, 200, other_response.data)
         owned.refresh_from_db()
         other.refresh_from_db()
-        self.assertEqual(owned.title, "Updated")
+        self.assertEqual(owned.title, original_titles[0])
+        self.assertEqual(LocalizedRevision.objects.get(pk=response.data["editorial_revision_id"]).title, "Updated")
         self.assertEqual(owned.publisher, self.user)
-        self.assertEqual(other.title, "Staff edited")
+        self.assertEqual(other.title, original_titles[1])
+        self.assertEqual(
+            LocalizedRevision.objects.get(pk=other_response.data["editorial_revision_id"]).title, "Staff edited"
+        )
         self.assertEqual(other.publisher, original_other_publisher)
         self.assertNotEqual(Category.objects.count(), 0)
 
@@ -215,7 +221,10 @@ class ContentPostTests(ContentApiTestCase):
         )
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["meta_description"], "Existing")
-        self.assertEqual(response.data["resolved_metadata"]["title"], "Гала: характеристики")
+        self.assertEqual(response.data["resolved_metadata"]["title"], "Existing title")
+        self.assertEqual(
+            LocalizedRevision.objects.get(pk=response.data["editorial_revision_id"]).meta_title, "Гала: характеристики"
+        )
         for clear in ("", None, "   "):
             response = self.client.patch(
                 f"/api/content/posts/{post.pk}/",
@@ -226,7 +235,9 @@ class ContentPostTests(ContentApiTestCase):
                 format="json",
             )
             self.assertEqual(response.status_code, 200, response.data)
-            self.assertEqual(response.data["resolved_metadata"], {"title": "Гала", "description": post.text})
+            self.assertEqual(response.data["resolved_metadata"], {"title": "Existing title", "description": "Existing"})
+            draft = LocalizedRevision.objects.get(pk=response.data["editorial_revision_id"])
+            self.assertEqual((draft.meta_title, draft.meta_description), ("", ""))
         post.refresh_from_db()
         self.assertEqual(
             (post.title, post.slug, post.get_absolute_url(), post.publisher_id),

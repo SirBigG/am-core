@@ -15,7 +15,7 @@ from core.posts.localized_content import (
     require_access,
     source_digest,
 )
-from core.posts.localized_models import LocalizedRevision
+from core.posts.localized_models import LocalizedRevision, OriginalArticle
 from core.posts.models import Post
 from core.utils.localization import content_language_choices
 
@@ -33,6 +33,8 @@ class ImportTranslationSerializer(serializers.Serializer):
 class TranslationActionSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=("submit", "approve", "reject", "publish", "unpublish"))
     confirm_language = serializers.BooleanField(default=False)
+    content_language = serializers.CharField(required=False, allow_blank=True, max_length=35)
+    mixed_language = serializers.BooleanField(default=False)
 
 
 class RevisionSerializer(serializers.ModelSerializer):
@@ -65,6 +67,8 @@ class RevisionSerializer(serializers.ModelSerializer):
             "created_at",
             "reviewed_by",
             "reviewed_at",
+            "reviewed_locale",
+            "mixed_language",
         )
 
 
@@ -100,6 +104,14 @@ class ContentTranslations(ContentTokenMixin, APIView):
                 .filter(post=source, content_locale__in=dict(settings.LANGUAGES))
                 .values_list("translation_id", flat=True)
             )
+        if self.source_model is Post:
+            original = (
+                OriginalArticle.objects.filter(post=source, post__status=True)
+                .values_list("current_revision_id", flat=True)
+                .first()
+            )
+            if original:
+                published.add(original)
         return Response(
             {
                 "source_digest": source_digest(source),

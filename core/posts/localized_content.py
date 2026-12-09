@@ -17,7 +17,7 @@ from core.catalog.access_models import RelationSiteGrant
 from core.utils.localization import content_language_choices, normalize_locale
 
 from .crop_hub import public_posts
-from .localized_models import LocalizedRevision, LocalizedText
+from .localized_models import LocalizedRevision, LocalizedText, OriginalArticle
 from .models import Post
 from .publication_checks import PostPublicationApproval, SitePostPublication, material_digest
 
@@ -166,11 +166,15 @@ def _current_revision_id(text, *, enabled_only=False):
 
 
 def is_published(revision):
+    if revision.text.locale == "und" and revision.text.post_id:
+        return OriginalArticle.objects.filter(current_revision=revision, post__status=True).exists()
     return _current_revision_id(revision.text, enabled_only=True) == revision.pk
 
 
 def has_publication(revision):
     text = revision.text
+    if text.locale == "und" and text.post_id:
+        return is_published(revision)
     if text.locale not in dict(settings.LANGUAGES) or text.locale not in dict(content_language_choices()):
         return False
     if text.flatpage_id:
@@ -188,7 +192,7 @@ def _locked_source(post_id, flatpage_id):
 @transaction.atomic
 def import_translation(*, actor, locale, fields, post_id=None, flatpage_id=None, expected_source_digest=None):
     locale = normalize_locale(locale)
-    if locale == settings.LANGUAGE_CODE or locale not in dict(content_language_choices()) or len(locale) > 35:
+    if locale in (settings.LANGUAGE_CODE, "und") or locale not in dict(content_language_choices()) or len(locale) > 35:
         raise ValidationError(_("Choose an enabled translation language."))
     source = _locked_source(post_id, flatpage_id)
     require_access(actor, source)
@@ -277,8 +281,21 @@ def _publish(source, revision):
 
 
 @transaction.atomic
-def change_translation(*, actor, revision_id, action, confirm_language=False):
+def change_translation(
+    *, actor, revision_id, action, confirm_language=False, content_language="", mixed_language=False
+):
     anchor = LocalizedRevision.objects.select_related("text").get(pk=revision_id).text
+    if anchor.locale == "und" and anchor.post_id:
+        from .original_editorial import change_original
+
+        return change_original(
+            actor=actor,
+            revision_id=revision_id,
+            action=action,
+            confirm_language=confirm_language,
+            content_language=content_language,
+            mixed_language=mixed_language,
+        )
     if anchor.flatpage_id and anchor.flatpage_site_id != _site_id():
         raise PermissionDenied
     source = _locked_source(anchor.post_id, anchor.flatpage_id)

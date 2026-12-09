@@ -30,6 +30,7 @@ from core.posts.guide_hub import build_guide_hub_context, get_public_guide_categ
 from core.posts.localized_views import post_language_publications, same_canonical_path, untranslated_response
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Photo, Post, SearchStatistic
+from core.posts.original_editorial import DETAIL_VISIBILITY
 from core.posts.publication_checks import material_digest
 from core.posts.recommendations import get_random_recommendations
 from core.posts.sectioned_hub import build_sectioned_hub_context
@@ -335,7 +336,11 @@ class PostDetail(DetailView):
     template_name = "posts/detail.html"
 
     def get_queryset(self):
-        return Post.objects.select_objects().select_related("publisher")
+        return (
+            Post.objects.select_objects()
+            .select_related("publisher", "original_editorial__current_revision")
+            .filter(DETAIL_VISIBILITY)
+        )
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -367,19 +372,27 @@ class PostDetail(DetailView):
                 publication_metadata=resolve_publication_metadata(display_post),
                 publication_canonical_url=full_url(target),
             )
-        original_is_verified = self.object.publication_approvals.filter(
-            content_locale=settings.LANGUAGE_CODE, language_verified=True, content_digest=material_digest(self.object)
-        ).exists()
-        if original_is_verified and not revision:
-            context["publication_locale"] = settings.LANGUAGE_CODE
-        if revision or original_is_verified:
+        state = getattr(self.object, "original_editorial", None)
+        original_locale = state.current_revision.reviewed_locale if state and state.current_revision else ""
+        if (
+            not original_locale
+            and self.object.publication_approvals.filter(
+                content_locale=settings.LANGUAGE_CODE,
+                language_verified=True,
+                content_digest=material_digest(self.object),
+            ).exists()
+        ):
+            original_locale = settings.LANGUAGE_CODE
+        if original_locale and not revision:
+            context["publication_locale"] = original_locale
+        if revision or original_locale:
             context["publication_alternates"] = [
                 (code, full_url(item.canonical_path))
                 for code, item in publications.items()
                 if code in dict(settings.LANGUAGES)
             ]
-            if original_is_verified:
-                context["publication_alternates"].append((settings.LANGUAGE_CODE, full_url(canonical_path)))
+            if original_locale in dict(settings.LANGUAGES) and original_locale not in publications:
+                context["publication_alternates"].append((original_locale, full_url(canonical_path)))
         response = self.render_to_response(context)
         add_never_cache_headers(response)
         return response
@@ -508,7 +521,7 @@ class GalleryView(ListView):
         return context
 
     def get_queryset(self):
-        self.post = get_object_or_404(Post, pk=self.kwargs["post_id"])
+        self.post = get_object_or_404(Post.objects.filter(DETAIL_VISIBILITY), pk=self.kwargs["post_id"])
         return Photo.objects.filter(post_id=self.post.pk).order_by("pk")
 
 

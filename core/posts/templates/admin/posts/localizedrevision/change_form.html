@@ -9,6 +9,19 @@
     {% if translation_actions %}
         <div class="submit-row">
             {% if can_confirm_language %}
+                {% if review_languages %}
+                    <label>
+                        {% translate "Content language" %}
+                        <select name="content_language">
+                            <option value="">{% translate "Choose a language" %}</option>
+                            {% for code, label in review_languages %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <input type="checkbox" name="mixed_language" value="1">
+                        {% translate "Mixed-language text" %}
+                    </label>
+                {% endif %}
                 <label>
                     <input type="checkbox" name="confirm_language" value="1">
                     {% translate "I reviewed the complete text and confirm its language." %}

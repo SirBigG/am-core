@@ -1,8 +1,9 @@
+from rest_framework.test import APIClient, APITestCase
+
 from core.classifier.models import Category
 from core.posts.models import Photo, Post, UsefulStatistic
 from core.utils.tests.factories import CategoryFactory, PhotoFactory, PostFactory, UserFactory
 from core.utils.tests.utils import make_image
-from rest_framework.test import APIClient, APITestCase
 
 api_client = APIClient()
 
@@ -89,7 +90,17 @@ class UserPostsViewSetTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             set(response.data),
-            {"title", "text", "source", "status", "rubric", "url", "photo"},
+            {
+                "title",
+                "text",
+                "source",
+                "status",
+                "rubric",
+                "url",
+                "photo",
+                "editorial_revision_id",
+                "editorial_status",
+            },
         )
         self.assertEqual(response.data["rubric"], {"pk": self.post.rubric.pk, "value": str(self.post.rubric)})
         self.assertEqual(set(response.data["photo"]), {"description", "author", "source", "image"})
@@ -134,8 +145,8 @@ class UserPostsViewSetTests(APITestCase):
         # Test creating user category for parent
         self.assertTrue(Category.objects.get(slug="pigeon-user"))
         # Test returns url for created post
-        response = api_client.get(response.data["url"])
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["url"], "")
+        self.assertEqual(response.data["editorial_status"], "draft")
 
 
 class PostViewTests(APITestCase):

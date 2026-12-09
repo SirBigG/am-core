@@ -13,7 +13,13 @@ from django.utils.translation import gettext_lazy as _
 from core.catalog.access_models import RelationSiteGrant
 from core.utils.localization import content_language_choices
 
-from .localized_content import TranslationConflict, change_translation, import_translation, is_published
+from .localized_content import (
+    TranslationConflict,
+    change_translation,
+    clean_rich_text,
+    import_translation,
+    is_published,
+)
 from .localized_models import LocalizedRevision
 from .models import Post
 
@@ -120,6 +126,8 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
                 **self.admin_site.each_context(request),
                 "title": _("Preview translation"),
                 "revision": revision,
+                "preview_body": clean_rich_text(revision.body),
+                "preview_sources": clean_rich_text(revision.sources),
             },
         )
         response["X-Robots-Tag"] = "noindex, nofollow"
@@ -166,6 +174,8 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
                     revision_id=revision.pk,
                     action=request.POST["translation_action"],
                     confirm_language=request.POST.get("confirm_language") == "1",
+                    content_language=request.POST.get("content_language", ""),
+                    mixed_language=request.POST.get("mixed_language") == "1",
                 )
             except (ValidationError, TranslationConflict) as error:
                 self.message_user(request, str(error), level=messages.ERROR)
@@ -183,6 +193,7 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
             **(extra_context or {}),
             "translation_actions": options.get(revision.status, ()),
             "can_confirm_language": revision.status == LocalizedRevision.Status.REVIEW,
+            "review_languages": content_language_choices() if revision.text.locale == "und" else (),
             "affected_publications": revision.text.revisions.filter(publications__enabled=True).values_list(
                 "publications__canonical_path", flat=True
             ),
