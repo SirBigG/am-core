@@ -13,6 +13,7 @@ from rest_framework.authtoken.models import Token
 
 from core.adverts.models import Advert
 from core.classifier.models import Category
+from core.classifier.publication_checks import SiteCategoryConfiguration
 from core.events.models import EventType
 from core.posts.localized_content import TranslationConflict, change_translation, import_translation
 from core.posts.localized_models import LocalizedRevision
@@ -241,3 +242,34 @@ class LocalizedContentTests(TestCase):
         self.assertFalse(search_documents("banana", locale="en").exists())
         sync_index()
         self.assertEqual(search_documents("grape", locale="en").get().revision_id, replacement.pk)
+
+    def test_explicit_category_visibility_applies_to_localized_publication_everywhere(self):
+        english, _ = self.proposal(title="English orchard article")
+        spanish, _ = self.proposal("es", title="Manzanos cultivados")
+        for revision in (english, spanish):
+            self.publish(revision)
+        es_url = "/es" + self.original_url
+        en_url = "/en" + self.original_url
+        self.assertContains(self.client.get(en_url), 'hreflang="es"')
+        sync_index(rebuild=True)
+        self.assertTrue(search_documents("manzanos", locale="es").exists())
+        hidden = SiteCategoryConfiguration.objects.create(
+            site_id=settings.SITE_ID,
+            category=self.post.rubric.parent,
+            content_locale="es",
+            visible=False,
+            canonical_path="/es/crops/",
+        )
+        self.assertRedirects(
+            self.client.get(es_url), self.original_url + "?translation-unavailable=es", fetch_redirect_response=False
+        )
+        self.assertNotContains(self.client.get(en_url), 'hreflang="es"')
+        self.assertContains(self.client.get(self.original_url), "Український текст")
+        self.assertNotContains(self.client.get("/sitemap-main.xml"), es_url)
+        self.assertFalse(search_documents("manzanos", locale="es").exists())
+        sync_index(rebuild=True)
+        hidden.visible = True
+        hidden.save(update_fields=["visible"])
+        self.assertContains(self.client.get(en_url), 'hreflang="es"')
+        self.assertContains(self.client.get(es_url), "Manzanos cultivados")
+        self.assertTrue(search_documents("manzanos", locale="es").exists())

@@ -112,7 +112,10 @@ def projections(kind):
                 post.rubric.value,
             )
         if kind == ResourceType.POST:
-            for entry in eligible_translation_publications().select_related("translation").iterator(chunk_size=200):
+            # Visibility is enforced during search. A category visibility toggle
+            # should restore the current document without rebuilding the index.
+            translations = eligible_translation_publications(include_hidden_categories=True)
+            for entry in translations.select_related("translation").iterator(chunk_size=200):
                 revision = entry.translation
                 yield document(kind, entry.post_id, revision.title, entry.canonical_path, revision.body) | {
                     "locale": entry.content_locale,

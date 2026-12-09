@@ -9,11 +9,13 @@ from django.conf import settings
 from django.contrib.flatpages.models import FlatPage
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from lxml import html
 
 from core.catalog.access_models import RelationSiteGrant
+from core.classifier.publication_checks import SiteCategoryConfiguration
 from core.utils.localization import content_language_choices, normalize_locale
 
 from .crop_hub import public_posts
@@ -162,8 +164,8 @@ def require_access(actor, source, *, publishing=False, review=False, reading=Fal
         raise PermissionDenied
 
 
-def eligible_translation_publications():
-    return SitePostPublication.objects.filter(
+def eligible_translation_publications(*, include_hidden_categories=False):
+    publications = SitePostPublication.objects.filter(
         site_id=_site_id(),
         enabled=True,
         publish_at__lte=timezone.now(),
@@ -173,6 +175,17 @@ def eligible_translation_publications():
         approval__reviewed_at__lte=timezone.now(),
         content_locale__in=dict(content_language_choices()),
     ).exclude(content_locale="und")
+    if include_hidden_categories:
+        return publications
+    hidden = SiteCategoryConfiguration.objects.filter(
+        site_id=OuterRef("site_id"),
+        content_locale=OuterRef("content_locale"),
+        visible=False,
+        category__tree_id=OuterRef("post__rubric__tree_id"),
+        category__lft__lte=OuterRef("post__rubric__lft"),
+        category__rght__gte=OuterRef("post__rubric__rght"),
+    )
+    return publications.filter(~Exists(hidden))
 
 
 def _publication(text):
