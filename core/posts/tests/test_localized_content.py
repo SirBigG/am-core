@@ -231,6 +231,33 @@ class LocalizedContentTests(TestCase):
             )
         self.assertContains(self.client.get("/en" + self.original_url), "API title")
 
+    def test_admin_import_uses_the_source_loaded_by_the_editor(self):
+        self.client.force_login(self.editor)
+        url = reverse("admin:posts_localizedrevision_add")
+        payload = {"post": self.post.pk, "locale": "en", "title": "Draft orchard", "body": "<p>New text.</p>"}
+        self.assertEqual(self.client.post(url, payload).status_code, 200)
+        loaded = self.client.post(url, payload | {"operation": "load_source"})
+        self.assertContains(loaded, "Український текст")
+        payload["source_digest"] = loaded.context["form"]["source_digest"].value()
+        Post.objects.filter(pk=self.post.pk).update(text="Змінений текст")
+        rejected = self.client.post(url, payload)
+        self.assertEqual(rejected.status_code, 200)
+        self.assertTrue(rejected.context["form"].non_field_errors())
+        self.assertFalse(LocalizedRevision.objects.filter(text__post=self.post).exists())
+
+        reloaded = self.client.post(url, payload | {"operation": "load_source"})
+        self.assertContains(reloaded, "Змінений текст")
+        self.assertEqual(reloaded.context["form"]["body"].value(), payload["body"])
+        payload["source_digest"] = reloaded.context["form"]["source_digest"].value()
+        result = self.client.post(url, payload)
+        self.assertEqual(result.status_code, 302)
+        revision = LocalizedRevision.objects.get(text__post=self.post)
+        self.assertEqual(revision.source_digest, payload["source_digest"])
+
+        archived_site = Site.objects.create(domain="archive.example.test")
+        self.page.sites.set([archived_site])
+        self.assertEqual(self.client.post(url, {"operation": "load_source", "flatpage": self.page.pk}).status_code, 403)
+
     def test_search_drops_stale_projected_revision_immediately(self):
         live, _ = self.proposal(title="Orchard banana sunshine")
         self.publish(live)

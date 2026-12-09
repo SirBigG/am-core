@@ -19,26 +19,32 @@ from .localized_content import (
     clean_rich_text,
     import_translation,
     is_published,
+    require_access,
+    source_digest,
 )
 from .localized_models import LocalizedRevision
 from .models import Post
 
 
-class TranslationImportForm(forms.Form):
+class TranslationSourceForm(forms.Form):
     post = forms.IntegerField(label=_("Article ID"), min_value=1, required=False)
     flatpage = forms.IntegerField(label=_("Flat page ID"), min_value=1, required=False)
-    locale = forms.ChoiceField(choices=content_language_choices)
-    title = forms.CharField(max_length=250)
-    body = forms.CharField(max_length=200000, widget=forms.Textarea)
-    sources = forms.CharField(max_length=50000, widget=forms.Textarea, required=False)
-    meta_title = forms.CharField(max_length=250, required=False)
-    meta_description = forms.CharField(max_length=500, required=False)
 
     def clean(self):
         data = super().clean()
         if bool(data.get("post")) == bool(data.get("flatpage")):
             raise ValidationError(_("Enter the ID of one article or one flat page."))
         return data
+
+
+class TranslationImportForm(TranslationSourceForm):
+    source_digest = forms.RegexField(r"\A[0-9a-f]{64}\Z", widget=forms.HiddenInput, max_length=64)
+    locale = forms.ChoiceField(choices=content_language_choices)
+    title = forms.CharField(max_length=250)
+    body = forms.CharField(max_length=200000, widget=forms.Textarea)
+    sources = forms.CharField(max_length=50000, widget=forms.Textarea, required=False)
+    meta_title = forms.CharField(max_length=250, required=False)
+    meta_description = forms.CharField(max_length=500, required=False)
 
 
 @admin.register(LocalizedRevision)
@@ -137,16 +143,40 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
     def add_view(self, request, form_url="", extra_context=None):
         if not self.has_add_permission(request):
             raise PermissionDenied
-        form = TranslationImportForm(request.POST if request.method == "POST" else None)
-        if form.is_valid():
+        data = request.POST if request.method == "POST" else None
+        form = TranslationImportForm(data)
+        source = None
+        source_errors = None
+        if data is not None and data.get("operation") == "load_source":
+            selection = TranslationSourceForm(data)
+            if selection.is_valid():
+                post_id = selection.cleaned_data["post"]
+                model, pk = (Post, post_id) if post_id else (FlatPage, selection.cleaned_data["flatpage"])
+                source = model.objects.filter(pk=pk).first()
+                if source is None:
+                    selection.add_error(None, _("The selected source does not exist."))
+                else:
+                    require_access(request.user, source)
+            source_errors = selection.errors
+            initial = data.dict()
+            initial["source_digest"] = source_digest(source) if source else ""
+            form = TranslationImportForm(initial=initial)
+        elif form.is_valid():
             fields = dict(form.cleaned_data)
             post_id, flatpage_id, locale = (fields.pop(key) for key in ("post", "flatpage", "locale"))
             try:
                 revision, created = import_translation(
-                    actor=request.user, post_id=post_id, flatpage_id=flatpage_id, locale=locale, fields=fields
+                    actor=request.user,
+                    post_id=post_id,
+                    flatpage_id=flatpage_id,
+                    locale=locale,
+                    expected_source_digest=fields.pop("source_digest"),
+                    fields=fields,
                 )
             except Post.DoesNotExist, FlatPage.DoesNotExist:
                 form.add_error(None, _("The selected source does not exist."))
+            except TranslationConflict as error:
+                form.add_error(None, str(error))
             except ValidationError as error:
                 form.add_error(None, error)
             else:
@@ -160,6 +190,9 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
                 "title": _("Import translation"),
                 "opts": self.model._meta,
                 "form": form,
+                "source": source,
+                "source_body": (source.text if isinstance(source, Post) else source.content) if source else "",
+                "source_errors": source_errors,
             },
         )
 

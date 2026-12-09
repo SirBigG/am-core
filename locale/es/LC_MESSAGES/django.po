@@ -3252,3 +3252,12 @@ msgstr "☑ Seleccionar plantas"
 
 msgid "💧 Підлив"
 msgstr "💧 Riego"
+
+msgid "Завантажте оригінал перед збереженням чернетки перекладу."
+msgstr "Cargue el original antes de guardar el borrador de la traducción."
+
+msgid "Оригінал"
+msgstr "Original"
+
+msgid "Завантажити оригінал"
+msgstr "Cargar original"

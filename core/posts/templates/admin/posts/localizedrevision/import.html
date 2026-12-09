@@ -3,8 +3,22 @@
 {% block content %}
     <form method="post">
         {% csrf_token %}
+        <p>{% translate "Завантажте оригінал перед збереженням чернетки перекладу." %}</p>
+        {% if source_errors %}{{ source_errors }}{% endif %}
+        {% if source %}
+            <details open>
+                <summary>{% translate "Оригінал" %} {{ source.pk }} · {{ source.title }}</summary>
+                {% if source.meta_title %}<p>{{ source.meta_title }}</p>{% endif %}
+                {% if source.meta_description %}<p>{{ source.meta_description }}</p>{% endif %}
+                <pre>{{ source_body }}</pre>
+                {% if source.sources %}<pre>{{ source.sources }}</pre>{% endif %}
+            </details>
+        {% endif %}
         {{ form.as_p }}
         <div class="submit-row">
+            <button type="submit" name="operation" value="load_source" formnovalidate>
+                {% translate "Завантажити оригінал" %}
+            </button>
             <button type="submit">{% translate "Save draft" %}</button>
         </div>
     </form>
