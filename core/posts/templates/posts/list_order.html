@@ -58,10 +58,9 @@
                 <section class="site-alpha-section" id="letter-{{ forloop.counter }}">
                     <h2 class="site-alpha-section__title">{{ group.0 }}</h2>
                     <ul class="site-variety-list">
-                        {% for post in group.1|localized_post_cards %}
+                        {% for post in group.1 %}
                             <li>
-                                <a class="site-variety-row"
-                                   href="{{ post.display_url|default:post.absolute_url }}">
+                                <a class="site-variety-row" href="{{ post.absolute_url }}">
                                     <span class="site-variety-row__main">
                                         <span class="site-variety-row__title">{{ post.title }}</span>
                                     </span>

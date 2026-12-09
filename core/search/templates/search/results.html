@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load static %}
+{% load post_extras %}
 {% block scripts %}
     <script src="{% static 'posts/j-index.js' %}" defer></script>
     <link rel="stylesheet" href="{% static 'posts/list.css' %}">
@@ -57,7 +58,9 @@
                 {% for result in object_list %}
                     <article class="search-result">
                         <span class="search-result__type">{{ result.get_resource_type_display }}</span>
-                        <h2 class="search-result__title"><a href="{{ result.canonical_url }}">{{ result.title }}</a></h2>
+                        <h2 class="search-result__title">
+                            <a href="{% if result.resource_type == 'category' %}{{ result.canonical_url|category_navigation_path }}{% else %}{{ result.canonical_url }}{% endif %}">{{ result.title }}</a>
+                        </h2>
                         {% if result.summary %}<p class="search-result__summary">{{ result.summary }}</p>{% endif %}
                         {% if result.market %}
                             <p class="search-result__market">{% blocktranslate with offers=result.market.market_offer_count sellers=result.market.market_seller_count %}Пропозицій: {{ offers }} · Продавців: {{ sellers }}{% endblocktranslate %}</p>

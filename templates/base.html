@@ -1,5 +1,6 @@
 {% load static_push post_extras events_extras static i18n %}
 {% get_current_language as LANGUAGE_CODE %}
+{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' as default_cookie_policy_url %}
 <!DOCTYPE html>
 {# djlint:off #}<html lang="{{ LANGUAGE_CODE }}"{% if request.resolver_match.url_name == "plant-diary" %} class="plant-diary-landing-html"{% endif %}>{# djlint:on #}
 <head>
@@ -13,7 +14,7 @@
                 enabled: {{ enable_adverts|yesno:"true,false" }},
                 client: "ca-pub-4522526101011449"
             },
-            policyUrl: "{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}"
+            policyUrl: "{{ cookie_policy_url|default:default_cookie_policy_url|escapejs }}"
         };
     </script>
     <link rel="stylesheet" href="{% static_push "posts/site.css" %}">
@@ -112,11 +113,6 @@
                 <div class="row justify-content-lg-center">
                     {% block base_content_block %}
                         <div class="{% block content_column_classes %}col-lg-8 col-12{% endblock content_column_classes %}">
-                            {% if fallback_notice %}
-                                <p class="alert alert-info"
-                                   role="status"
-                                   lang="{{ fallback_notice_locale }}">{{ fallback_notice }}</p>
-                            {% endif %}
                             {% block content %}
                             {% endblock content %}
                         </div>
@@ -138,7 +134,8 @@
             <p class="cookie-consent__title">{% translate "Cookies на AgroMega" %}</p>
             <p class="cookie-consent__text">
                 {% translate "Ми використовуємо необхідні cookies для роботи сайту. Аналітичні та рекламні cookies запускаються тільки після вашого вибору." %}
-                <a href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}">{% translate "Політика cookies" %}</a>
+                <a href="{{ cookie_policy_url|default:default_cookie_policy_url }}"
+                   {% if cookie_policy_locale %}hreflang="{{ cookie_policy_locale }}"{% endif %}>{% translate "Політика cookies" %}{% if cookie_policy_locale and cookie_policy_locale != LANGUAGE_CODE %} ({{ cookie_policy_locale|upper }}){% endif %}</a>
             </p>
             <div class="cookie-consent__settings" data-cookie-settings hidden>
                 <label class="cookie-consent__option">

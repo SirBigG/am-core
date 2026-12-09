@@ -109,7 +109,7 @@ class SelectionTests(TestCase):
             original = post.get_absolute_url()
             translated = "/es" + original
             spanish = self.context(link_locale="es")
-            self.assertEqual(self.select(context=spanish)["results"][0]["url"], original)
+            self.assertEqual(self.select(context=spanish)["results"], [])
             self.assertIsNone(_page(post, translated, category=False))
             for action in ("submit", "approve", "publish"):
                 change_translation(actor=actor, revision_id=draft.pk, action=action, confirm_language=True)
@@ -125,10 +125,10 @@ class SelectionTests(TestCase):
                 visible=False,
                 canonical_path="/es/hidden/",
             )
-            self.assertEqual(self.select(context=spanish)["results"][0]["url"], original)
+            self.assertEqual(self.select(context=spanish)["results"], [])
             hidden.delete()
             change_translation(actor=actor, revision_id=draft.pk, action="unpublish")
-            self.assertEqual(self.select(context=spanish)["results"][0]["url"], original)
+            self.assertEqual(self.select(context=spanish)["results"], [])
             self.assertIsNone(_page(post, translated, category=False))
 
     def test_translation_keeps_its_catalog_site_policy_and_can_be_an_explicit_destination(self):
@@ -138,7 +138,7 @@ class SelectionTests(TestCase):
             original = post.get_absolute_url()
             for action in ("submit", "approve", "publish"):
                 change_translation(actor=actor, revision_id=draft.pk, action=action, confirm_language=True)
-            self.assertEqual(self.select(context=self.context(link_locale="es"))["results"][0]["url"], original)
+            self.assertEqual(self.select(context=self.context(link_locale="es"))["results"], [])
             SiteContentPolicy.objects.filter(site=self.site).update(content_locales=["uk", "es"])
             configs = list(SiteCategoryConfiguration.objects.filter(site=self.site, content_locale="uk"))
             SiteCategoryConfiguration.objects.bulk_create(

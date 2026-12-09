@@ -28,11 +28,13 @@ from core.posts.category_attribute_filters import apply_category_attribute_filte
 from core.posts.category_attributes import get_public_category_attribute_groups
 from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_categories, get_public_guide_sections
+from core.posts.localized_content import eligible_translation_publications
 from core.posts.localized_views import (
     flatpage_sitemap_paths,
+    localized_post_cards,
     post_language_publications,
+    posts_in_locale,
     same_canonical_path,
-    untranslated_response,
 )
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Photo, Post, SearchStatistic
@@ -110,15 +112,17 @@ class IndexView(TemplateView):
         from core.events.models import Event
 
         context = super().get_context_data(**kwargs)
-        _ids = set(Post.objects.order_by("-hits").values_list("rubric__parent_id", flat=True)[:100])
+        _ids = set(posts_in_locale(Post.objects.order_by("-hits")).values_list("rubric__parent_id", flat=True)[:100])
         context["categories"] = Category.objects.filter(id__in=list(_ids)[:8])
         context["events"] = (
             Event.objects.select_related("location").filter(status=1, start__gte=date.today()).order_by("start")[:4]
         )
-        context["object_list"] = Post.objects.select_objects().active().order_by("-publish_date")[:8]
-        active_posts = Post.objects.active()
-        random_post_ids = get_rotating_ids(active_posts, "homepage", 8)
-        context["random_posts"] = order_by_id_list(Post.objects.select_objects(), random_post_ids)
+        context["object_list"] = posts_in_locale(Post.objects.select_objects().active().order_by("-publish_date"))[:8]
+        active_posts = posts_in_locale(Post.objects.active())
+        locale = self.request.LANGUAGE_CODE
+        scope = "homepage" if locale == settings.LANGUAGE_CODE else f"homepage:{locale}"
+        random_post_ids = get_rotating_ids(active_posts, scope, 8)
+        context["random_posts"] = order_by_id_list(posts_in_locale(Post.objects.select_objects()), random_post_ids)
         context["random_adverts"] = []
         if settings.ENABLE_INTERNAL_ADVERTS:
             recent_adverts = Advert.objects.filter(updated__gte=datetime.now() - timedelta(days=14)).prefetch_related(
@@ -159,7 +163,7 @@ class CropHubCanonicalMixin:
 
     def get(self, request, *args, **kwargs):
         slug = kwargs.get("child") or kwargs.get("parent")
-        config = hub_config(slug)
+        config = hub_config(slug) if request.LANGUAGE_CODE == settings.LANGUAGE_CODE else None
         if config is not None:
             category = get_object_or_404(Category.objects.select_related("meta", "parent"), slug=slug)
             if category.get_ancestors(include_self=True).filter(is_active=False).exists():
@@ -192,9 +196,9 @@ class ParentRubricView(CropHubCanonicalMixin, TemplateView):
             self.template_name = "posts/crop_hub.html"
             context.update(self.get_crop_hub_context(category))
             return context
-        context["object_list"] = (
-            Post.objects.select_objects().filter(rubric__parent_id=context["category"].pk).active()[:4]
-        )
+        context["object_list"] = posts_in_locale(
+            Post.objects.select_objects().filter(rubric__parent_id=context["category"].pk).active()
+        )[:4]
         return context
 
 
@@ -239,20 +243,43 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
                 "request": self.request,
                 **self.get_crop_hub_context(category),
             }
+        original_locale = self.request.LANGUAGE_CODE == settings.LANGUAGE_CODE
         if category.presentation_mode == CategoryPresentationMode.GUIDE_HUB:
             _validate_public_guide_category(category, self.kwargs["parent"])
             self.template_name = "posts/guide_hub.html"
-            sections = get_public_guide_sections(category.pk)
+            eligible_posts = None if original_locale else posts_in_locale(Post.objects.all())
+            sections = get_public_guide_sections(category.pk, eligible_posts=eligible_posts)
+            context = build_guide_hub_context(category, sections)
+            if not original_locale:
+                posts = {article.post_id: article.post for section in sections for article in section.public_articles}
+                context["object_list"] = localized_post_cards(posts.values())
             return {
                 "view": self,
                 "request": self.request,
-                **build_guide_hub_context(category, sections),
+                **context,
             }
-        posts_queryset = Post.objects.filter(rubric_id=category.id).active()
-        posts_queryset = self._filter_posts(posts_queryset)
+        category_posts = posts_in_locale(Post.objects.filter(rubric_id=category.id).active())
+        posts_queryset = self._filter_posts(category_posts)
         attribute_filters = build_category_attribute_filters(category, posts_queryset, self.request.GET)
         posts_queryset = apply_category_attribute_filters(posts_queryset, category, self.request.GET)
-        posts = list(posts_queryset.values("title", "absolute_url", "country__short_slug"))
+        if original_locale:
+            posts = list(posts_queryset.values("title", "absolute_url", "country__short_slug"))
+            countries = self._get_post_countries(category.id)
+        else:
+            posts = [
+                {
+                    "title": post.title,
+                    "absolute_url": post.display_url,
+                    "country__short_slug": post.country.short_slug if post.country else "",
+                }
+                for post in localized_post_cards(posts_queryset.select_related("country"))
+            ]
+            countries = dict(
+                category_posts.filter(country__isnull=False)
+                .order_by()
+                .values_list("country__slug", "country__value")
+                .distinct()
+            )
         post_count = len(posts)
         posts = [
             [key, list(g)] for key, g in groupby(sorted(posts, key=lambda x: x["title"]), key=lambda x: x["title"][0])
@@ -262,7 +289,7 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
             "category": category,
             "view": self,
             "request": self.request,
-            "countries": self._get_post_countries(category.id),
+            "countries": countries,
             "attribute_filters": attribute_filters,
             "has_active_filters": bool(self.request.GET),
             "post_count": post_count,
@@ -284,7 +311,9 @@ class PostList(PaginatedCanonicalMixin, ListView):
             parent__slug=self.kwargs["parent"],
         )
         category = self.category
-        if hub_config(category.slug) is not None or category.presentation_mode == CategoryPresentationMode.GUIDE_HUB:
+        if category.presentation_mode == CategoryPresentationMode.GUIDE_HUB or (
+            request.LANGUAGE_CODE == settings.LANGUAGE_CODE and hub_config(category.slug) is not None
+        ):
             _validate_public_guide_category(category, self.kwargs["parent"])
             response = HttpResponseRedirect(
                 reverse("posts-list-view", kwargs={"parent": category.parent.slug, "child": category.slug})
@@ -305,7 +334,7 @@ class PostList(PaginatedCanonicalMixin, ListView):
         return self.ordering
 
     def get_queryset(self):
-        return (
+        return posts_in_locale(
             Post.objects.select_objects()
             .filter(rubric_id=self.category.pk)
             .active()
@@ -323,6 +352,13 @@ class PostSearchView(ListView):
             return Post.objects.none()
         if not any(key in self.request.GET for key in ("page", "type", "archive")):
             SearchStatistic.objects.create(fingerprint="", search_phrase=self.query)
+        if self.request.LANGUAGE_CODE != settings.LANGUAGE_CODE:
+            matching_translations = (
+                eligible_translation_publications()
+                .filter(content_locale=self.request.LANGUAGE_CODE)
+                .filter(Q(translation__title__icontains=self.query) | Q(translation__body__icontains=self.query))
+            )
+            return Post.objects.select_objects().filter(pk__in=matching_translations.values("post_id")).order_by("pk")
         return (
             public_posts()
             .select_objects()
@@ -358,7 +394,7 @@ class PostDetail(DetailView):
         publication = publications.get(locale)
         revision = publication.translation if publication and locale != settings.LANGUAGE_CODE else None
         if locale != settings.LANGUAGE_CODE and revision is None:
-            return untranslated_response(request, canonical_path)
+            raise Http404
         target = publication.canonical_path if revision else canonical_path
         if not same_canonical_path(request.path, target):
             return HttpResponsePermanentRedirect(target)
@@ -524,11 +560,16 @@ class GalleryView(ListView):
 
     def get_context_data(self, *, object_list=None, **kwargs):
         context = super().get_context_data(object_list=object_list, **kwargs)
-        context["post"] = self.post
+        display_posts = localized_post_cards([self.post])
+        if not display_posts:
+            raise Http404
+        context["post"] = display_posts[0]
         return context
 
     def get_queryset(self):
-        self.post = get_object_or_404(Post.objects.filter(DETAIL_VISIBILITY), pk=self.kwargs["post_id"])
+        self.post = get_object_or_404(
+            posts_in_locale(Post.objects.filter(DETAIL_VISIBILITY)), pk=self.kwargs["post_id"]
+        )
         return Photo.objects.filter(post_id=self.post.pk).order_by("pk")
 
 

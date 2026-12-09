@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n post_extras %}
 <nav class="site-breadcrumbs" aria-label="breadcrumb">
     <ol class="breadcrumb site-breadcrumbs__list">
         <li class="breadcrumb-item site-breadcrumbs__item">
@@ -11,7 +11,8 @@
         {% if post_title %}
             {% for item in items %}
                 <li class="breadcrumb-item site-breadcrumbs__item">
-                    <a class="site-breadcrumbs__link" href="{{ item.absolute_url }}">{{ item.value }}</a>
+                    <a class="site-breadcrumbs__link"
+                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.value }}</a>
                 </li>
             {% endfor %}
             <li class="breadcrumb-item site-breadcrumbs__item active"
@@ -23,7 +24,8 @@
                         aria-current="page">{{ item.value }}</li>
                 {% else %}
                     <li class="breadcrumb-item site-breadcrumbs__item">
-                        <a class="site-breadcrumbs__link" href="{{ item.absolute_url }}">{{ item.value }}</a>
+                        <a class="site-breadcrumbs__link"
+                           href="{{ item.absolute_url|category_navigation_path }}">{{ item.value }}</a>
                     </li>
                 {% endif %}
             {% endfor %}

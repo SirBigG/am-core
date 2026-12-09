@@ -27,7 +27,7 @@ def get_public_guide_categories():
     )
 
 
-def get_public_guide_sections(category_id):
+def get_public_guide_sections(category_id, *, eligible_posts=None):
     """Return sections with ordered eligible placements in ``public_articles``.
 
     Both sections and placements order by (sort_order, pk). Empty
@@ -44,6 +44,8 @@ def get_public_guide_sections(category_id):
         .select_related("post", "post__rubric")
         .order_by("sort_order", "pk")
     )
+    if eligible_posts is not None:
+        articles = articles.filter(post_id__in=eligible_posts.values("pk"))
     sections = (
         GuideSection.objects.filter(category_id=category_id, is_active=True)
         .alias(has_inactive_category=Exists(_inactive_category_ancestors("category")))

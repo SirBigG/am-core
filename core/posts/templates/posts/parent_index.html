@@ -28,7 +28,7 @@
     <meta content="{{ page_canonical_url }}" property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
     <script type="application/ld+json">{% breadcrumb_structured_data category %}</script>
-    <script type="application/ld+json">{% collection_structured_data category.value object_list %}</script>
+    <script type="application/ld+json">{% collection_structured_data category.value object_list|localized_post_cards %}</script>
 {% endblock extra_meta %}
 {% block scripts %}
     <script async src="{% static "posts/j-index.js" %}"></script>

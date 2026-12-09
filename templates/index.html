@@ -226,82 +226,86 @@
                     </div>
                 </section>
                 {#    <!-- Services Section End -->#}
-                <section class="home-section">
-                    <div class="container">
-                        <div class="home-section__header">
-                            <h2 class="home-section__title">{% translate "Нещодавно додане" %}</h2>
-                        </div>
-                        <div class="home-card-grid">
-                            {% for post in object_list|localized_post_cards %}
-                                {% with primary_photo=post.primary_photo %}
-                                    {% thumbnail primary_photo 350 280 as post_image %}
-                                        {% thumbnail primary_photo 700 560 as post_image_2x %}
-                                            <article class="home-card">
-                                                <a class="home-card__link"
-                                                   href="{{ post.display_url|default:post.get_absolute_url }}">
-                                                    {% if primary_photo %}
-                                                        <span class="home-card__media">
-                                                            <img class="home-card__image"
-                                                                 src="{{ post_image }}"
-                                                                 srcset="{{ post_image }} 350w,
-                                                                         {{ post_image_2x }} 700w"
-                                                                 sizes="(max-width: 992px) 50vw,
-                                                                        25vw"
-                                                                 alt="{{ post.rubric.value }} {{ post.title }}"
-                                                                 loading="lazy"
-                                                                 decoding="async"
-                                                                 width="350"
-                                                                 height="280">
-                                                        </span>
-                                                    {% endif %}
-                                                    <span class="home-card__body">
-                                                        <span class="home-card__title">{{ post.title }}</span>
-                                                    </span>
-                                                </a>
-                                            </article>
-                                        {% endwith %}
-                                    {% endfor %}
-                                </div>
+                {% if object_list %}
+                    <section class="home-section">
+                        <div class="container">
+                            <div class="home-section__header">
+                                <h2 class="home-section__title">{% translate "Нещодавно додане" %}</h2>
                             </div>
-                        </section>
-                        <section class="home-section">
-                            <div class="container">
-                                <div class="home-section__header">
-                                    <h2 class="home-section__title">{% translate "Цікавинки на додачу" %}</h2>
-                                </div>
-                                <div class="home-card-grid">
-                                    {% for post in random_posts|localized_post_cards %}
-                                        {% with primary_photo=post.primary_photo %}
-                                            {% thumbnail primary_photo 350 280 as post_image %}
-                                                {% thumbnail primary_photo 700 560 as post_image_2x %}
-                                                    <article class="home-card">
-                                                        <a class="home-card__link"
-                                                           href="{{ post.display_url|default:post.get_absolute_url }}">
-                                                            {% if primary_photo %}
-                                                                <span class="home-card__media">
-                                                                    <img class="home-card__image"
-                                                                         src="{{ post_image }}"
-                                                                         srcset="{{ post_image }} 350w,
-                                                                                 {{ post_image_2x }} 700w"
-                                                                         sizes="(max-width: 992px) 50vw,
-                                                                                25vw"
-                                                                         alt="{{ post.rubric.value }} {{ post.title }}"
-                                                                         loading="lazy"
-                                                                         decoding="async"
-                                                                         width="350"
-                                                                         height="280">
-                                                                </span>
-                                                            {% endif %}
-                                                            <span class="home-card__body">
-                                                                <span class="home-card__title">{{ post.title }}</span>
+                            <div class="home-card-grid">
+                                {% for post in object_list|localized_post_cards %}
+                                    {% with primary_photo=post.primary_photo %}
+                                        {% thumbnail primary_photo 350 280 as post_image %}
+                                            {% thumbnail primary_photo 700 560 as post_image_2x %}
+                                                <article class="home-card">
+                                                    <a class="home-card__link"
+                                                       href="{{ post.display_url|default:post.get_absolute_url }}">
+                                                        {% if primary_photo %}
+                                                            <span class="home-card__media">
+                                                                <img class="home-card__image"
+                                                                     src="{{ post_image }}"
+                                                                     srcset="{{ post_image }} 350w,
+                                                                             {{ post_image_2x }} 700w"
+                                                                     sizes="(max-width: 992px) 50vw,
+                                                                            25vw"
+                                                                     alt="{{ post.rubric.value }} {{ post.title }}"
+                                                                     loading="lazy"
+                                                                     decoding="async"
+                                                                     width="350"
+                                                                     height="280">
                                                             </span>
-                                                        </a>
-                                                    </article>
-                                                {% endwith %}
-                                            {% endfor %}
-                                        </div>
+                                                        {% endif %}
+                                                        <span class="home-card__body">
+                                                            <span class="home-card__title">{{ post.title }}</span>
+                                                        </span>
+                                                    </a>
+                                                </article>
+                                            {% endwith %}
+                                        {% endfor %}
                                     </div>
-                                </section>
+                                </div>
+                            </section>
+                        {% endif %}
+                        {% if random_posts %}
+                            <section class="home-section">
+                                <div class="container">
+                                    <div class="home-section__header">
+                                        <h2 class="home-section__title">{% translate "Цікавинки на додачу" %}</h2>
+                                    </div>
+                                    <div class="home-card-grid">
+                                        {% for post in random_posts|localized_post_cards %}
+                                            {% with primary_photo=post.primary_photo %}
+                                                {% thumbnail primary_photo 350 280 as post_image %}
+                                                    {% thumbnail primary_photo 700 560 as post_image_2x %}
+                                                        <article class="home-card">
+                                                            <a class="home-card__link"
+                                                               href="{{ post.display_url|default:post.get_absolute_url }}">
+                                                                {% if primary_photo %}
+                                                                    <span class="home-card__media">
+                                                                        <img class="home-card__image"
+                                                                             src="{{ post_image }}"
+                                                                             srcset="{{ post_image }} 350w,
+                                                                                     {{ post_image_2x }} 700w"
+                                                                             sizes="(max-width: 992px) 50vw,
+                                                                                    25vw"
+                                                                             alt="{{ post.rubric.value }} {{ post.title }}"
+                                                                             loading="lazy"
+                                                                             decoding="async"
+                                                                             width="350"
+                                                                             height="280">
+                                                                    </span>
+                                                                {% endif %}
+                                                                <span class="home-card__body">
+                                                                    <span class="home-card__title">{{ post.title }}</span>
+                                                                </span>
+                                                            </a>
+                                                        </article>
+                                                    {% endwith %}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </section>
+                                {% endif %}
                                 {% if enable_internal_adverts and random_adverts %}
                                     <section class="home-section">
                                         <div class="container">

@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from django.conf import settings
 from django.contrib.sites.models import Site
 from django.core import signing
 from django.core.exceptions import ValidationError
@@ -373,6 +374,9 @@ def select_related_catalog(context, block_config, *, filters=None, cursor=None):
         rows = [json.loads(row[0]) if isinstance(row[0], str) else row[0] for row in db.fetchall()]
     now = timezone.now()
     cards, facet_sets = {}, {}
+    localized_prefix = (
+        f"/{context.link_locale}/" if context.link_locale and context.link_locale != settings.LANGUAGE_CODE else ""
+    )
     for row in rows:
         participants = row["participants"] or []
         resolved = {p["id"]: _card(p, context, now, row["allow_legacy_und"]) for p in participants}
@@ -380,16 +384,19 @@ def select_related_catalog(context, block_config, *, filters=None, cursor=None):
             continue
         if row["type"] == "plant_protection_application" and not _application_ok(row, now):
             continue
+        displayable = [
+            p for p in participants if not p["post"] or resolved[p["id"]]["url"].startswith(localized_prefix)
+        ]
         results = [
             p
-            for p in participants
+            for p in displayable
             if p["role"] == block_config["result_role"]
             and p["id"] != context.page_entity
             and (not filters.get("kind") or p["kind"] == filters["kind"])
         ]
         if not results:
             continue
-        for p in participants:
+        for p in displayable:
             key = (p["id"], resolved[p["id"]]["title"])
             facet_sets.setdefault(p["role"], set()).add(key)
         if row["application"]:
