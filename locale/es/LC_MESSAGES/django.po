@@ -3261,3 +3261,12 @@ msgstr "Original"
 
 msgid "Завантажити оригінал"
 msgstr "Cargar original"
+
+msgid "Актуальність джерела"
+msgstr "Vigencia de la fuente"
+
+msgid "Актуальне"
+msgstr "Actualizada"
+
+msgid "Потребує звірки"
+msgstr "Requiere revisión"

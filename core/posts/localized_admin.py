@@ -49,7 +49,7 @@ class TranslationImportForm(TranslationSourceForm):
 
 @admin.register(LocalizedRevision)
 class LocalizedRevisionAdmin(admin.ModelAdmin):
-    list_display = ("id", "text", "title", "status", "created_at", "reviewed_by")
+    list_display = ("id", "text", "title", "status", "source_status", "created_at", "reviewed_by")
     list_filter = ("text__locale", "status")
     list_select_related = ("text__post__rubric", "text__flatpage", "reviewed_by")
     search_fields = ("title", "text__post__id", "text__flatpage__url")
@@ -62,6 +62,7 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
         "meta_description",
         "status",
         "source_digest",
+        "source_status",
         "base_revision",
         "created_by",
         "created_at",
@@ -69,6 +70,14 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
         "reviewed_at",
     )
     change_form_template = "admin/posts/localizedrevision/change_form.html"
+
+    @admin.display(description=_("Актуальність джерела"))
+    def source_status(self, revision):
+        if revision.text.locale == "und":
+            return None
+        if revision.source_digest == source_digest(revision.text.post or revision.text.flatpage):
+            return _("Актуальне")
+        return _("Потребує звірки")
 
     def _can_import(self, user):
         return any(

@@ -18,6 +18,32 @@ from .localized_content import eligible_translation_publications
 from .localized_models import LocalizedText
 
 
+def flatpage_path(url, locale):
+    with translation.override(locale):
+        return reverse("django.contrib.flatpages.views.flatpage", args=[url.lstrip("/")])
+
+
+def flatpage_translations(site_id):
+    return LocalizedText.objects.filter(
+        flatpage_site_id=site_id,
+        flatpage__sites=site_id,
+        locale__in=dict(content_language_choices()),
+        flatpage_enabled=True,
+        flatpage_live_revision__status="approved",
+    ).exclude(locale__in=(settings.LANGUAGE_CODE, "und"))
+
+
+def flatpage_sitemap_paths(site_id):
+    originals = FlatPage.objects.filter(sites=site_id, registration_required=False).values_list("url", flat=True)
+    for url in originals:
+        if url.strip("/"):
+            yield flatpage_path(url, settings.LANGUAGE_CODE)
+    translations = flatpage_translations(site_id).filter(flatpage__registration_required=False)
+    for url, locale in translations.values_list("flatpage__url", "locale"):
+        if url.strip("/"):
+            yield flatpage_path(url, locale)
+
+
 def untranslated_response(request, original_path):
     query = request.GET.copy()
     query["translation-unavailable"] = request.LANGUAGE_CODE
@@ -28,8 +54,6 @@ def untranslated_response(request, original_path):
 
 def flatpage_with_translation(request, url):
     base_locale = settings.LANGUAGE_CODE
-    if request.LANGUAGE_CODE == base_locale:
-        return flatpage(request, url)
     path = "/" + url.lstrip("/")
     site = get_current_site(request)
     try:
@@ -38,30 +62,28 @@ def flatpage_with_translation(request, url):
         return flatpage(request, url)
     if page.registration_required and not request.user.is_authenticated:
         return render_flatpage(request, page)
-    revision = (
-        LocalizedText.objects.filter(
-            flatpage=page,
-            flatpage_site=site,
-            locale=request.LANGUAGE_CODE,
-            flatpage_enabled=True,
-            flatpage_live_revision__status="approved",
-        )
-        .select_related("flatpage_live_revision")
-        .first()
-    )
-    if revision is None or request.LANGUAGE_CODE not in dict(content_language_choices()):
-        with translation.override(base_locale):
-            original = reverse("django.contrib.flatpages.views.flatpage", args=[url])
-        return untranslated_response(request, original)
-    revision = revision.flatpage_live_revision
-    page.title = escape(revision.title)
-    page.content = revision.body
-    page.content_locale = request.LANGUAGE_CODE
-    page.translation_metadata = {
-        "title": revision.meta_title or revision.title,
-        "description": revision.meta_description,
+    locale = request.LANGUAGE_CODE
+    translations = {
+        item.locale: item.flatpage_live_revision
+        for item in flatpage_translations(site.pk).filter(flatpage=page).select_related("flatpage_live_revision")
     }
+    if locale != base_locale:
+        revision = translations.get(locale)
+        if revision is None:
+            return untranslated_response(request, flatpage_path(page.url, base_locale))
+        page.title = escape(revision.title)
+        page.content = revision.body
+        page.translation_metadata = {
+            "title": revision.meta_title or revision.title,
+            "description": revision.meta_description,
+        }
+    page.content_locale = locale
+    page.canonical_path = flatpage_path(page.url, locale)
+    if translations and not page.registration_required:
+        page.language_alternates = [(code, flatpage_path(page.url, code)) for code in (base_locale, *translations)]
     response = render_flatpage(request, page)
+    if page.registration_required:
+        response["X-Robots-Tag"] = "noindex, nofollow"
     add_never_cache_headers(response)
     return response
 

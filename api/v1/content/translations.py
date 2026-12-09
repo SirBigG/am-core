@@ -43,10 +43,19 @@ class RevisionSerializer(serializers.ModelSerializer):
     flatpage_id = serializers.IntegerField(source="text.flatpage_id")
 
     published = serializers.SerializerMethodField()
+    source_is_current = serializers.SerializerMethodField()
 
     def get_published(self, revision):
         published_ids = self.context.get("published_ids")
         return revision.pk in published_ids if published_ids is not None else has_publication(revision)
+
+    def get_source_is_current(self, revision):
+        if revision.text.locale == "und":
+            return None
+        current_digest = self.context.get("current_source_digest")
+        if current_digest is None:
+            current_digest = source_digest(revision.text.post or revision.text.flatpage)
+        return revision.source_digest == current_digest
 
     class Meta:
         model = LocalizedRevision
@@ -57,6 +66,7 @@ class RevisionSerializer(serializers.ModelSerializer):
             "flatpage_id",
             "status",
             "published",
+            "source_is_current",
             "title",
             "body",
             "sources",
@@ -112,10 +122,13 @@ class ContentTranslations(ContentTokenMixin, APIView):
             )
             if original:
                 published.add(original)
+        current_digest = source_digest(source)
         return Response(
             {
-                "source_digest": source_digest(source),
-                "revisions": RevisionSerializer(revisions, many=True, context={"published_ids": published}).data,
+                "source_digest": current_digest,
+                "revisions": RevisionSerializer(
+                    revisions, many=True, context={"published_ids": published, "current_source_digest": current_digest}
+                ).data,
             }
         )
 

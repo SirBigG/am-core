@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from dal import autocomplete
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank
+from django.contrib.sites.shortcuts import get_current_site
 from django.core.cache import cache
 from django.db.models import F, Q
 from django.http import FileResponse, Http404, HttpResponsePermanentRedirect, HttpResponseRedirect
@@ -27,7 +28,12 @@ from core.posts.category_attribute_filters import apply_category_attribute_filte
 from core.posts.category_attributes import get_public_category_attribute_groups
 from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_categories, get_public_guide_sections
-from core.posts.localized_views import post_language_publications, same_canonical_path, untranslated_response
+from core.posts.localized_views import (
+    flatpage_sitemap_paths,
+    post_language_publications,
+    same_canonical_path,
+    untranslated_response,
+)
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Photo, Post, SearchStatistic
 from core.posts.original_editorial import DETAIL_VISIBILITY
@@ -477,6 +483,7 @@ class SiteMap(TemplateView):
             .filter(content_locale__in=dict(settings.LANGUAGES))
             .values_list("canonical_path", "publish_at")
         )
+        urls.extend({"loc": f"{base_url}{path}"} for path in flatpage_sitemap_paths(get_current_site(self.request).pk))
         urls.extend(
             [
                 {"loc": f"{base_url}/events/{slug}.html"}

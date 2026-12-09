@@ -3651,3 +3651,12 @@ msgstr "Original"
 
 msgid "Завантажити оригінал"
 msgstr "Load original"
+
+msgid "Актуальність джерела"
+msgstr "Source freshness"
+
+msgid "Актуальне"
+msgstr "Current"
+
+msgid "Потребує звірки"
+msgstr "Needs review"

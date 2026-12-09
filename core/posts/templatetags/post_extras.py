@@ -244,8 +244,12 @@ def event_structured_data(event):
 
 @register.simple_tag
 def canonical_url(request, page=None):
-    """Keep only the resolved page number on opted-in public lists."""
+    """Consolidate UI-only locale URLs and keep resolved pagination."""
     path = getattr(request, "path", "") or "/"
+    match = getattr(request, "resolver_match", None)
+    has_localized_content = match and match.url_name == "plant-diary"
+    if not has_localized_content and (locale := get_language_from_path(path)):
+        path = path[len(locale) + 1 :] or "/"
     if page and page > 1:
         path += f"?page={page}"
     return public_url(path)
