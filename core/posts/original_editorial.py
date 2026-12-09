@@ -177,17 +177,21 @@ def _publish_original(post, state, revision):
     if first_publication:
         post.publish_date = post.update_date
     post.save(update_fields=[*fields, "status", "update_date", "publish_date"])
+    reviewed_material_digest = material_digest(post)
     approval, _created = PostPublicationApproval.objects.get_or_create(
-        post=post,
-        content_locale=revision.reviewed_locale,
-        content_digest=material_digest(post),
+        original_revision=revision,
         defaults={
+            "post": post,
+            "content_locale": revision.reviewed_locale,
+            "content_digest": reviewed_material_digest,
             "reviewed_by": revision.reviewed_by,
             "reviewed_at": revision.reviewed_at,
             "language_verified": True,
             "provenance": {"original_revision": revision.pk, "mixed_language": revision.mixed_language},
         },
     )
+    if approval.content_digest != reviewed_material_digest:
+        raise TranslationConflict(_("The original article changed. Prepare another revision."))
     publication_fields = {
         "canonical_path": canonical_path,
         "approval": approval,

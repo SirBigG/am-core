@@ -14,7 +14,7 @@ from rest_framework.authtoken.models import Token
 from core.classifier.models import Category
 from core.posts.localized_models import LocalizedRevision, OriginalArticle
 from core.posts.models import Post
-from core.posts.publication_checks import SitePostPublication
+from core.posts.publication_checks import PostPublicationApproval, SitePostPublication, material_digest
 
 
 @override_settings(SITE_ID=1, HOST="https://testserver", USE_IMGPROXY=False, SECURE_SSL_REDIRECT=False)
@@ -196,3 +196,41 @@ class OriginalEditorialTests(TestCase):
         self.assertEqual(withdrawal.status_code, 403)
         post.refresh_from_db()
         self.assertTrue(post.status)
+
+    def test_each_published_revision_has_its_own_immutable_review_evidence(self):
+        post = Post.objects.create(title="Original", text="Same text", publisher=self.author, rubric=self.rubric)
+        endpoint = reverse("content-post-detail", args=[post.pk])
+        for mixed_language in (False, True):
+            proposed = self.client.patch(
+                endpoint, {"review_original": True}, content_type="application/json", **self.headers(editor=False)
+            )
+            revision_id = proposed.json()["editorial_revision_id"]
+            self.assertEqual(self.act(revision_id, "submit").status_code, 200)
+            approved = self.act(
+                revision_id, "approve", confirm_language=True, content_language="uk", mixed_language=mixed_language
+            )
+            self.assertEqual(approved.status_code, 200)
+            self.assertEqual(self.act(revision_id, "publish").status_code, 200)
+            publication = SitePostPublication.objects.get(post=post)
+            self.assertEqual(publication.approval.original_revision_id, revision_id)
+            self.assertIs(publication.approval.provenance["mixed_language"], mixed_language)
+        evidence = PostPublicationApproval.objects.filter(post=post).order_by("pk")
+        self.assertEqual(evidence.count(), 2)
+        self.assertEqual(evidence.first().content_digest, evidence.last().content_digest)
+        self.assertEqual(self.act(revision_id, "publish").status_code, 200)
+        self.assertEqual(evidence.count(), 2)
+
+        with (
+            self.assertRaisesMessage(IntegrityError, "Original approval must match its exact reviewed revision"),
+            transaction.atomic(),
+        ):
+            PostPublicationApproval.objects.create(
+                post=post,
+                original_revision_id=revision_id,
+                content_locale="es",
+                content_digest=material_digest(post),
+                reviewed_by=self.release_editor,
+                reviewed_at=publication.approval.reviewed_at,
+                language_verified=True,
+                provenance={},
+            )

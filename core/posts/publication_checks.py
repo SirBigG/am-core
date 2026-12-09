@@ -33,12 +33,17 @@ class PostPublicationApproval(models.Model):
     language_verified = models.BooleanField(default=False)
     legacy_published = models.BooleanField(default=False)
     legacy_site = models.ForeignKey("sites.Site", null=True, blank=True, on_delete=models.PROTECT)
+    original_revision = models.OneToOneField(
+        "posts.LocalizedRevision", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     provenance = models.JSONField()
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=("post", "content_digest", "content_locale"), name="posts_approval_content_locale_unique"
+                fields=("post", "content_digest", "content_locale"),
+                condition=models.Q(original_revision__isnull=True),
+                name="posts_approval_content_locale_unique",
             ),
             models.CheckConstraint(
                 condition=models.Q(content_locale="und", language_verified=False, legacy_published=True)

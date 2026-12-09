@@ -290,6 +290,7 @@ def _publish(source, revision):
         post=source,
         content_digest=review_digest,
         content_locale=text.locale,
+        original_revision=None,
         defaults={
             "reviewed_by": revision.reviewed_by,
             "reviewed_at": revision.reviewed_at,
