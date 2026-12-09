@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -144,11 +145,10 @@
     </style>
 {% endblock scripts %}
 {% block title %}
-    Увійти в обліковий запис
+    {% translate "Увійти в обліковий запис" %}
 {% endblock title %}
 {% block meta_description %}
-    Здійсніть вхід до системи, щоб отримати доступ до персоналізованого досвіду
-    користувача.
+    {% translate "Здійсніть вхід до системи, щоб отримати доступ до персоналізованого досвіду користувача." %}
 {% endblock meta_description %}
 {% block robots %}
     <meta name="robots" content="noindex,follow">
@@ -158,14 +158,14 @@
         <div class="card auth-card shadow-lg">
             <div class="auth-form-panel">
                 <div class="text-center mb-4">
-                    <h1 class="auth-title mb-2">Увійти або зареєструватися</h1>
-                    <p class="auth-muted mb-0">Email і пароль для входу, або швидке продовження через соціальні мережі.</p>
+                    <h1 class="auth-title mb-2">{% translate "Увійти або зареєструватися" %}</h1>
+                    <p class="auth-muted mb-0">{% translate "Email і пароль для входу, або швидке продовження через соціальні мережі." %}</p>
                 </div>
                 <div class="social-auth-grid mb-4">
                     {% include "pro_auth/social_login_form.html" with backend="google-oauth2" label="Google" button_class="btn btn-danger w-100" icon_class="icon-google" next=request.GET.next %}
                     {% include "pro_auth/social_login_form.html" with backend="facebook" label="Facebook" button_class="btn btn-primary w-100" icon_class="icon-facebook" next=request.GET.next %}
                 </div>
-                <div class="auth-divider">або через email</div>
+                <div class="auth-divider">{% translate "або через email" %}</div>
                 <ul class="nav auth-tabs justify-content-center"
                     id="auth-tabs"
                     role="tablist">
@@ -173,13 +173,13 @@
                         <button class="nav-link {% if active_tab == 'login' %}active{% endif %}"
                                 id="login-tab"
                                 type="button"
-                                data-target="login-pane">Вхід</button>
+                                data-target="login-pane">{% translate "Вхід" %}</button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link {% if active_tab == 'register' %}active{% endif %}"
                                 id="register-tab"
                                 type="button"
-                                data-target="register-pane">Реєстрація</button>
+                                data-target="register-pane">{% translate "Реєстрація" %}</button>
                     </li>
                 </ul>
                 <div class="auth-pane {% if active_tab == 'login' %}active{% endif %}"
@@ -206,7 +206,7 @@
                             {{ login_form.password }}
                             {% for error in login_form.password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                         </div>
-                        <button type="submit" class="btn btn-success btn-block auth-submit">Увійти</button>
+                        <button type="submit" class="btn btn-success btn-block auth-submit">{% translate "Увійти" %}</button>
                     </form>
                 </div>
                 <div class="auth-pane {% if active_tab == 'register' %}active{% endif %}"
@@ -238,7 +238,7 @@
                             {{ register_form.password2 }}
                             {% for error in register_form.password2.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                         </div>
-                        <button type="submit" class="btn btn-dark btn-block auth-submit">Створити акаунт</button>
+                        <button type="submit" class="btn btn-dark btn-block auth-submit">{% translate "Створити акаунт" %}</button>
                     </form>
                 </div>
             </div>

@@ -1,4 +1,4 @@
-{% load post_extras %}
+{% load post_extras i18n %}
 <div id="bottom-mobile-menu"
      class="navbar bg-light fixed-bottom d-lg-none mt-3 border-top border-success mobile-bottom-nav">
     <div class="mobile-bottom-nav__item">
@@ -9,14 +9,14 @@
                     data-bs-display="static"
                     aria-haspopup="true"
                     aria-expanded="false"
-                    aria-label="Відкрити меню розділів">
+                    aria-label="{% translate "Відкрити меню розділів" %}">
                 <span class="mobile-bottom-nav__icon" aria-hidden="true"><i class="icon-th-list"></i></span>
-                <span class="mobile-bottom-nav__label">Розділи</span>
+                <span class="mobile-bottom-nav__label">{% translate "Розділи" %}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-start category-navigation-menu">
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'categories' %}">Всі категорії</a>
+                       href="{% url 'categories' %}">{% translate "Всі категорії" %}</a>
                 </li>
                 <li>
                     <hr class="dropdown-divider">
@@ -27,58 +27,58 @@
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'news:news-list' %}">Новини</a>
+                       href="{% url 'news:news-list' %}">{% translate "Новини" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'events:event-list' %}">Події</a>
+                       href="{% url 'events:event-list' %}">{% translate "Події" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'market:list' %}">Агромаркет</a>
+                       href="{% url 'market:list' %}">{% translate "Агромаркет" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{{ forum_sso_url }}">Спільнота</a>
+                       href="{{ forum_sso_url }}">{% translate "Спільнота" %}</a>
                 </li>
                 <li>
                     <hr class="dropdown-divider">
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'about/' %}">Про нас</a>
+                       href="{% url 'django.contrib.flatpages.views.flatpage' 'about/' %}">{% translate "Про нас" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'feedback-form' %}">Контакти</a>
+                       href="{% url 'feedback-form' %}">{% translate "Контакти" %}</a>
                 </li>
                 <li>
                     <hr class="dropdown-divider">
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'privacy_policy/' %}">Політика конфіденційності</a>
+                       href="{% url 'django.contrib.flatpages.views.flatpage' 'privacy_policy/' %}">{% translate "Політика конфіденційності" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}">Політика cookies</a>
+                       href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}">{% translate "Політика cookies" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'terms/' %}">Умови користування</a>
+                       href="{% url 'django.contrib.flatpages.views.flatpage' 'terms/' %}">{% translate "Умови користування" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'publication_rules/' %}">Правила публікацій</a>
+                       href="{% url 'django.contrib.flatpages.views.flatpage' 'publication_rules/' %}">{% translate "Правила публікацій" %}</a>
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'adverts_rules/' %}">Правила оголошень</a>
+                       href="{% url 'django.contrib.flatpages.views.flatpage' 'adverts_rules/' %}">{% translate "Правила оголошень" %}</a>
                 </li>
                 <li>
                     <button type="button"
                             class="dropdown-item text-success no-decoration"
-                            data-cookie-settings-open>Налаштування cookies</button>
+                            data-cookie-settings-open>{% translate "Налаштування cookies" %}</button>
                 </li>
             </ul>
         </div>
@@ -97,16 +97,16 @@
                     <path d="M8 8V6C8 3.8 9.8 2 12 2C14.2 2 16 3.8 16 6V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
                 </svg>
             </span>
-            <span class="mobile-bottom-nav__label">Маркет</span>
+            <span class="mobile-bottom-nav__label">{% translate "Маркет" %}</span>
         </a>
     </div>
     <div class="mobile-bottom-nav__item">
         <a class="mobile-bottom-nav__control"
            href="{% url 'post-search-list' %}"
            {% if request.resolver_match.url_name == 'post-search-list' %}aria-current="page"{% endif %}
-           aria-label="Пошук">
+           aria-label="{% translate "Пошук" %}">
             <span class="mobile-bottom-nav__icon" aria-hidden="true"><i class="icon-search"></i></span>
-            <span class="mobile-bottom-nav__label">Пошук</span>
+            <span class="mobile-bottom-nav__label">{% translate "Пошук" %}</span>
         </a>
     </div>
     <div class="mobile-bottom-nav__item">
@@ -114,7 +114,7 @@
            href="{% url 'adverts:list' %}"
            {% if request.resolver_match.namespace == 'adverts' %}aria-current="page"{% endif %}>
             <span class="mobile-bottom-nav__icon" aria-hidden="true"><i class="icon-newspaper"></i></span>
-            <span class="mobile-bottom-nav__label">Оголошення</span>
+            <span class="mobile-bottom-nav__label">{% translate "Оголошення" %}</span>
         </a>
     </div>
     <div class="mobile-bottom-nav__item">
@@ -123,7 +123,7 @@
                     data-bs-toggle="dropdown"
                     aria-haspopup="true"
                     aria-expanded="false"
-                    aria-label="Відкрити меню профілю">
+                    aria-label="{% translate "Відкрити меню профілю" %}">
                 <span class="mobile-bottom-nav__icon">
                     {% if request.user.avatar %}
                         <img src="{% imgproxy_url request.user.avatar.url 80 80 'fill' %}"
@@ -143,7 +143,7 @@
                         </svg>
                     {% endif %}
                 </span>
-                <span class="mobile-bottom-nav__label">Профіль</span>
+                <span class="mobile-bottom-nav__label">{% translate "Профіль" %}</span>
             </button>
             {% if request.user.is_authenticated %}
                 {% include "helpers/footer/footer_profile_menu_authenticated.html" %}
@@ -152,75 +152,77 @@
             {% endif %}
         </div>
     </div>
+    <ul class="list-unstyled mb-0 mobile-bottom-nav__item">
+        {% include "helpers/language_switcher.html" with mobile=True %}
+    </ul>
 </div>
 <div class="wrapper flex-grow-1"></div>
 <footer class="page-footer site-footer bg-light d-none d-lg-block border-top border-success">
     <div class="container mt-4 mb-4">
         <div class="row">
             <div class="col-3 mx-auto">
-                <p class="site-footer__heading text-uppercase h5">Про нас</p>
+                <p class="site-footer__heading text-uppercase h5">{% translate "Про нас" %}</p>
                 <ul class="list-unstyled">
                     <li class="mb-1">
                         <a href="{% url 'django.contrib.flatpages.views.flatpage' 'about/' %}"
-                           class="site-footer__link no-decoration">Про нас</a>
+                           class="site-footer__link no-decoration">{% translate "Про нас" %}</a>
                     </li>
                     <li class="mb-1">
                         <a href="{% url 'django.contrib.flatpages.views.flatpage' 'privacy_policy/' %}"
-                           class="site-footer__link no-decoration">Політика
-                        конфіденційності</a>
+                           class="site-footer__link no-decoration">{% translate "Політика конфіденційності" %}</a>
                     </li>
                     <li class="mb-1">
                         <a href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}"
-                           class="site-footer__link no-decoration">Політика cookies</a>
+                           class="site-footer__link no-decoration">{% translate "Політика cookies" %}</a>
                     </li>
                     <li class="mb-1">
                         <a href="{% url 'django.contrib.flatpages.views.flatpage' 'terms/' %}"
-                           class="site-footer__link no-decoration">Умови користування</a>
+                           class="site-footer__link no-decoration">{% translate "Умови користування" %}</a>
                     </li>
                     <li class="mb-1">
                         <a href="{% url 'django.contrib.flatpages.views.flatpage' 'publication_rules/' %}"
-                           class="site-footer__link no-decoration">Правила публікацій</a>
+                           class="site-footer__link no-decoration">{% translate "Правила публікацій" %}</a>
                     </li>
                     <li class="mb-1">
                         <a href="{% url 'django.contrib.flatpages.views.flatpage' 'adverts_rules/' %}"
-                           class="site-footer__link no-decoration">Правила оголошень</a>
+                           class="site-footer__link no-decoration">{% translate "Правила оголошень" %}</a>
                     </li>
                     <li class="mb-1">
-                        <button type="button" class="cookie-settings-link" data-cookie-settings-open>Налаштування cookies</button>
+                        <button type="button" class="cookie-settings-link" data-cookie-settings-open>{% translate "Налаштування cookies" %}</button>
                     </li>
                     <li class="mb-1">
                         <a href="{% url 'feedback-form' %}"
-                           class="site-footer__link no-decoration">Зворотній зв'язок</a>
+                           class="site-footer__link no-decoration">{% translate "Зворотній зв'язок" %}</a>
                     </li>
                 </ul>
             </div>
             {#            <hr class="clearfix w-100 d-md-none">#}
             <div class="col-3 mx-auto">
-                <p class="site-footer__heading text-uppercase h5">Почитати</p>
+                <p class="site-footer__heading text-uppercase h5">{% translate "Почитати" %}</p>
                 <ul class="list-unstyled">
                     <li class="mb-1">
                         <a class="site-footer__link no-decoration"
-                           href="{% url 'news:news-list' %}">Новини</a>
+                           href="{% url 'news:news-list' %}">{% translate "Новини" %}</a>
                     </li>
                     <li class="mb-1">
                         <a class="site-footer__link no-decoration"
-                           href="{% url 'adverts:list' %}">Оголошення</a>
+                           href="{% url 'adverts:list' %}">{% translate "Оголошення" %}</a>
                     </li>
                     <li class="mb-1">
                         <a class="site-footer__link no-decoration"
-                           href="{% url 'events:event-list' %}">Події</a>
+                           href="{% url 'events:event-list' %}">{% translate "Події" %}</a>
                     </li>
                     <li class="mb-1">
                         <a class="site-footer__link no-decoration"
-                           href="{% url 'market:list' %}">Агромаркет</a>
+                           href="{% url 'market:list' %}">{% translate "Агромаркет" %}</a>
                     </li>
                 </ul>
             </div>
             <div class="col-3 mx-auto">
-                <p class="site-footer__heading text-uppercase h5">Категорії</p>
+                <p class="site-footer__heading text-uppercase h5">{% translate "Категорії" %}</p>
                 <ul class="list-unstyled">
                     <li class="mb-1">
-                        <a class="site-footer__link no-decoration" href="{% url 'categories' %}">Всі категорії</a>
+                        <a class="site-footer__link no-decoration" href="{% url 'categories' %}">{% translate "Всі категорії" %}</a>
                     </li>
                     {% for category in root_category_links %}
                         <li class="mb-1">
@@ -231,14 +233,14 @@
             </div>
             {#            <hr class="clearfix w-100 d-md-none">#}
             <div class="col-3 mx-auto">
-                <p class="site-footer__heading text-uppercase h5">Соцмережі</p>
+                <p class="site-footer__heading text-uppercase h5">{% translate "Соцмережі" %}</p>
                 <ul class="list-unstyled">
                     <li>
                         <a href="https://www.facebook.com/agromega.in.ua/"
                            class="h5 text-primary"
                            target="_blank"
                            rel="noopener"
-                           aria-label="наша facebook сторінка"><i class="icon-facebook"></i></a>
+                           aria-label="{% translate "наша facebook сторінка" %}"><i class="icon-facebook"></i></a>
                     </li>
                 </ul>
             </div>

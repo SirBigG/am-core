@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.admin.models import ADDITION, CHANGE
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
@@ -154,10 +155,15 @@ class PublicationProvisioningView(CatalogOperatorView):
 
     @staticmethod
     def provision_post(request, post, site_id, locale, now, reference, digest):
+        publications = SitePostPublication.objects.filter(post=post, site_id=site_id, content_locale=locale)
+        if publications.filter(Q(translation__isnull=False) | Q(approval__original_revision__isnull=False)).exists():
+            # The final locked eligibility check verifies the already reviewed revision.
+            return
         approval, created = PostPublicationApproval.objects.get_or_create(
             post=post,
             content_digest=digest,
             content_locale=locale,
+            original_revision=None,
             defaults={
                 "reviewed_by": request.user,
                 "reviewed_at": now,

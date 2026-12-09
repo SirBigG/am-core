@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <link rel="stylesheet" href="{% static 'posts/j-profile.css' %}?v=20260712">
@@ -17,44 +18,44 @@
                 {% block profile_sidebar %}
                     <div class="col-lg-4 col-12 profile-sidebar-col">
                         <nav class="profile-sidebar-nav"
-                             aria-label="Навігація особистого кабінету">
+                             aria-label="{% translate "Навігація особистого кабінету" %}">
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}"
                                href="{% url 'pro_auth:dashboard' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">⌂</span>
-                                <span>Огляд</span>
+                                <span>{% translate "Огляд" %}</span>
                             </a>
                             <hr class="profile-sidebar-nav__divider">
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'profile-adverts' %} is-active{% endif %}"
                                href="{% url 'pro_auth:profile-adverts' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">☰</span>
-                                <span>Мої оголошення</span>
+                                <span>{% translate "Мої оголошення" %}</span>
                             </a>
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'profile-adverts-create' %} is-active{% endif %}"
                                href="{% url 'pro_auth:profile-adverts-create' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">+</span>
-                                <span>Створити оголошення</span>
+                                <span>{% translate "Створити оголошення" %}</span>
                             </a>
                             <hr class="profile-sidebar-nav__divider">
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'profile-diary-list' %} is-active{% endif %}"
                                href="{% url 'pro_auth:profile-diary-list' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">✍</span>
-                                <span>Мої щоденники</span>
+                                <span>{% translate "Мої щоденники" %}</span>
                             </a>
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'profile-plant-list' %} is-active{% endif %}"
                                href="{% url 'pro_auth:profile-plant-list' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">•</span>
-                                <span>Мої рослини</span>
+                                <span>{% translate "Мої рослини" %}</span>
                             </a>
                             <hr class="profile-sidebar-nav__divider">
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'change-profile' %} is-active{% endif %}"
                                href="{% url 'pro_auth:change-profile' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">◎</span>
-                                <span>Налаштування</span>
+                                <span>{% translate "Налаштування" %}</span>
                             </a>
                             <a class="profile-sidebar-nav__item profile-sidebar-nav__item--forum"
                                href="{{ forum_sso_url }}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">↗</span>
-                                <span>Спільнота</span>
+                                <span>{% translate "Спільнота" %}</span>
                             </a>
                         </nav>
                     </div>

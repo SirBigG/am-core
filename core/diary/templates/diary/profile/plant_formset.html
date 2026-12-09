@@ -1,9 +1,12 @@
-<section class="profile-plant-formset" id="diary-plants-section" data-plant-formset>
+{% load i18n %}
+<section class="profile-plant-formset"
+         id="diary-plants-section"
+         data-plant-formset>
     <div class="profile-plant-formset__header">
-        <h2 class="profile-page-subtitle">Рослини</h2>
+        <h2 class="profile-page-subtitle">{% translate "Рослини" %}</h2>
     </div>
     <p class="profile-page-lead profile-plant-formset__lead">
-        Рослини з історією не видаляються повністю. Їх можна завершити, і вони залишаться доступними в історії та фільтрах.
+        {% translate "Рослини з історією не видаляються повністю. Їх можна завершити, і вони залишаться доступними в історії та фільтрах." %}
     </p>
     {% if plant_formset.non_form_errors %}
         {% for error in plant_formset.non_form_errors %}<p class="profile-form-error">{{ error }}</p>{% endfor %}

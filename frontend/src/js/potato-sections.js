@@ -53,7 +53,7 @@ if (priceTools) {
         rows.forEach(row => { row.hidden = !visible.has(row); });
         more.hidden = matching.length <= 7;
         more.setAttribute('aria-expanded', String(expanded));
-        more.querySelector('[data-price-more-label]').textContent = expanded ? 'Згорнути' : 'Побачити більше';
+        more.querySelector('[data-price-more-label]').textContent = expanded ? more.dataset.collapseLabel : more.dataset.expandLabel;
         more.querySelector('[data-price-more-arrow]').textContent = expanded ? '↑' : '↓';
     }
 
@@ -70,7 +70,7 @@ if (priceTools) {
             (Number(a.dataset.price) - Number(b.dataset.price)) * (ascending ? 1 : -1));
         body.append(...rows);
         heading.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
-        sort.textContent = ascending ? 'Ціна продавця ↑' : 'Ціна продавця ↓';
+        sort.textContent = sort.dataset.priceLabel + (ascending ? ' ↑' : ' ↓');
         ascending = !ascending;
         filterRows();
     });

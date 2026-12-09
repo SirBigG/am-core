@@ -1,39 +1,40 @@
 {% extends "companies/market_base.html" %}
+{% load i18n %}
 {% block market_content %}
     <div class="am-market__selection">
         <div>
             {% if category %}<p class="am-market__context">{{ category.value }}</p>{% endif %}
-            <h2>Усі сорти</h2>
+            <h2>{% translate "Усі сорти" %}</h2>
         </div>
         <a class="am-market__button"
-           href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% elif category %}?category={{ category.slug|urlencode }}{% endif %}">Каталог компаній <span aria-hidden="true">→</span></a>
+           href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% elif category %}?category={{ category.slug|urlencode }}{% endif %}">{% translate "Каталог компаній" %} <span aria-hidden="true">→</span></a>
     </div>
     <div class="am-market__layout">
         <section class="am-market__panel" aria-labelledby="am-overview-title">
-            <h3 id="am-overview-title">Огляд цін за сортами</h3>
-            <p class="am-market__muted">Сортів із пропозиціями: {{ paginator.count }}</p>
+            <h3 id="am-overview-title">{% translate "Огляд цін за сортами" %}</h3>
+            <p class="am-market__muted">{% blocktranslate with count=paginator.count %}Сортів із пропозиціями: {{ count }}{% endblocktranslate %}</p>
             <form method="get" class="am-market__controls">
                 {% if selected_hub %}<input type="hidden" name="hub" value="{{ selected_hub }}">{% endif %}
                 {% if selected_region %}<input type="hidden" name="region" value="{{ selected_region }}">{% endif %}
                 <label>
-                    Знайти сорт
+                    {% translate "Знайти сорт" %}
                     <input class="form-control"
                            type="search"
                            name="q"
                            value="{{ market_search }}"
-                           placeholder="Назва сорту">
+                           placeholder="{% translate "Назва сорту" %}">
                 </label>
                 <label>
-                    Сортувати
+                    {% translate "Сортувати" %}
                     <select class="form-select" name="sort">
-                        <option value="">За назвою</option>
-                        <option value="offers" {% if market_sort == "offers" %}selected{% endif %}>За кількістю пропозицій</option>
-                        <option value="price" {% if market_sort == "price" %}selected{% endif %}>За найнижчою ціною в грн</option>
+                        <option value="">{% translate "За назвою" %}</option>
+                        <option value="offers" {% if market_sort == "offers" %}selected{% endif %}>{% translate "За кількістю пропозицій" %}</option>
+                        <option value="price" {% if market_sort == "price" %}selected{% endif %}>{% translate "За найнижчою ціною в грн" %}</option>
                     </select>
                 </label>
-                <button class="am-market__button" type="submit">Застосувати</button>
+                <button class="am-market__button" type="submit">{% translate "Застосувати" %}</button>
                 <a href="{% url 'market:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% endif %}"
-                   class="align-self-end">Скинути</a>
+                   class="align-self-end">{% translate "Скинути" %}</a>
             </form>
             <div class="am-market__rows">
                 {% for variety in varieties %}
@@ -48,38 +49,46 @@
                                 <strong>{{ price.min }}{% if price.max != price.min %}–{{ price.max }}{% endif %} {{ price.currency }}</strong>
                             {% endfor %}
                         </div>
-                        <small>Пропозицій: {{ variety.market_offer_count }}
+                        <small>{% blocktranslate with count=variety.market_offer_count %}Пропозицій: {{ count }}{% endblocktranslate %}
                             <br>
-                        Продавців: {{ variety.market_seller_count }}</small>
-                        <a class="am-market__button"
-                           href="{{ variety_url }}{{ market_selection_query }}">Порівняти →</a>
-                    </article>
+                            {% blocktranslate with count=variety.market_seller_count %}Продавців: {{ count }}{% endblocktranslate %}</small>
+                            <a class="am-market__button"
+                               href="{{ variety_url }}{{ market_selection_query }}">{% translate "Порівняти →" %}</a>
+                        </article>
+                    {% empty %}
+                        <p class="am-market__empty">
+                            {% translate "За цими умовами пропозицій поки немає." %}
+                            <a href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% endif %}">{% translate "Переглянути компанії" %}</a>
+                        </p>
+                    {% endfor %}
+                </div>
+                {% include "companies/market_pagination.html" %}
+            </section>
+            <aside class="am-market__panel" aria-labelledby="am-range-title">
+                <h3 id="am-range-title">{% translate "Діапазон цін" %}{% if category %}: {{ category.value }}{% endif %}</h3>
+                {% for group in market_ranges %}
+                    <div class="am-market__range">
+                        <p class="am-market__muted">{% blocktranslate with updated=group.updated_at|date:"d.m.Y" %}Останнє спостереження · {{ updated }}{% endblocktranslate %}</p>
+                        <div class="am-market__range-values">
+                            <div><small>{% translate "Найнижча ціна" %}</small><strong>{{ group.min }} {{ group.currency }}</strong></div>
+                            <div><small>{% translate "Найвища ціна" %}</small><strong>{{ group.max }} {{ group.currency }}</strong></div>
+                        </div>
+                        <div class="am-market__range-line" aria-hidden="true"></div>
+                        <p class="am-market__muted">{% blocktranslate with offers=group.offer_count %}Усі сорти вибраної категорії · Пропозицій: {{ offers }}{% endblocktranslate %}</p>
+                    </div>
                 {% empty %}
                     <p class="am-market__empty">
-                        За цими умовами пропозицій поки немає.
-                        <a href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% endif %}">Переглянути компанії</a>
+                        {% if category %}
+                            {% translate "Актуальних цін у цій вибірці поки немає." %}
+                        {% else %}
+                            {% translate "Оберіть культуру, щоб побачити загальний діапазон її цін." %}
+                        {% endif %}
                     </p>
                 {% endfor %}
-            </div>
-            {% include "companies/market_pagination.html" %}
-        </section>
-        <aside class="am-market__panel" aria-labelledby="am-range-title">
-            <h3 id="am-range-title">Діапазон цін{% if category %}: {{ category.value }}{% endif %}</h3>
-            {% for group in market_ranges %}
-                <div class="am-market__range">
-                    <p class="am-market__muted">Останнє спостереження · {{ group.updated_at|date:"d.m.Y" }}</p>
-                    <div class="am-market__range-values">
-                        <div><small>Найнижча ціна</small><strong>{{ group.min }} {{ group.currency }}</strong></div>
-                        <div><small>Найвища ціна</small><strong>{{ group.max }} {{ group.currency }}</strong></div>
-                    </div>
-                    <div class="am-market__range-line" aria-hidden="true"></div>
-                    <p class="am-market__muted">Усі сорти вибраної категорії · Пропозицій: {{ group.offer_count }}</p>
-                </div>
-            {% empty %}
-                <p class="am-market__empty">{% if category %}Актуальних цін у цій вибірці поки немає.{% else %}Оберіть культуру, щоб побачити загальний діапазон її цін.{% endif %}</p>
-            {% endfor %}
-            {% if market_ranges %}<p class="am-market__note">Показано заявлені ціни з актуальних пропозицій. Фасування й умови продажу уточнюйте у продавців.</p>{% endif %}
-        </aside>
-    </div>
-    {% if market_text and page_obj.number == 1 %}<div class="am-market__panel site-article-body mt-3">{{ market_text|linebreaks }}</div>{% endif %}
-{% endblock market_content %}
+                {% if market_ranges %}
+                    <p class="am-market__note">{% translate "Показано заявлені ціни з актуальних пропозицій. Фасування й умови продажу уточнюйте у продавців." %}</p>
+                {% endif %}
+            </aside>
+        </div>
+        {% if market_text and page_obj.number == 1 %}<div class="am-market__panel site-article-body mt-3">{{ market_text|linebreaks }}</div>{% endif %}
+    {% endblock market_content %}

@@ -1,8 +1,12 @@
+{% load i18n %}
 <div class="site-filter-grid">
     <div class="site-filter-field">
-        <label for="country" class="site-form-label">Країна</label>
-        <select class="form-select" id="country" name="country" aria-label="Країна">
-            <option value="">Всі країни</option>
+        <label for="country" class="site-form-label">{% translate "Країна" %}</label>
+        <select class="form-select"
+                id="country"
+                name="country"
+                aria-label="{% translate "Країна" %}">
+            <option value="">{% translate "Всі країни" %}</option>
             {% for country_slug, country_name in countries.items %}
                 <option value="{{ country_slug }}"
                         {% if country_slug == request.GET.country %}selected{% endif %}>{{ country_name }}</option>
@@ -17,7 +21,7 @@
                         id="{{ filter.input_id }}"
                         name="{{ filter.param }}"
                         aria-label="{{ filter.label }}">
-                    <option value="">Всі</option>
+                    <option value="">{% translate "Всі" %}</option>
                     {% for option in filter.options %}
                         <option value="{{ option.value }}"
                                 {% if option.value in filter.selected %}selected{% endif %}>{{ option.label }} ({{ option.count }})</option>
@@ -41,7 +45,7 @@
                         id="{{ filter.input_id }}"
                         name="{{ filter.param }}"
                         aria-label="{{ filter.label }}">
-                    <option value="">Всі</option>
+                    <option value="">{% translate "Всі" %}</option>
                     {% for option in filter.options %}
                         <option value="{{ option.value }}"
                                 {% if option.value == filter.selected %}selected{% endif %}>{{ option.label }} ({{ option.count }})</option>

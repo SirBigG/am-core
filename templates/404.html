@@ -1,13 +1,11 @@
 {% extends "base.html" %}
-
+{% load i18n %}
 {% load post_extras static %}
-
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/main.css" %}">
 {% endblock scripts %}
-
 {% block content %}
     <h1 class="text-center">404</h1>
-    <h1 class="text-center">Такої сторінки не існує.</h1>
+    <h1 class="text-center">{% translate "Такої сторінки не існує." %}</h1>
 {% endblock content %}

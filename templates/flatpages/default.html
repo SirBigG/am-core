@@ -1,15 +1,29 @@
 {% extends "base.html" %}
 {% load post_extras static %}
+{% block title %}{{ flatpage.translation_metadata.title|default:flatpage.title }}{% endblock title %}
+{% block meta_description %}{{ flatpage.translation_metadata.description|default:flatpage.content|striptags|truncatechars:160|force_escape }}{% endblock meta_description %}
+{% block canonical %}
+    {% if flatpage.canonical_path %}
+        <link rel="canonical" href="{% full_url flatpage.canonical_path %}">
+        {% for locale, path in flatpage.language_alternates %}
+            <link rel="alternate" hreflang="{{ locale }}" href="{% full_url path %}">
+        {% endfor %}
+    {% else %}
+        {{ block.super }}
+    {% endif %}
+{% endblock canonical %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/main.css" %}">
 {% endblock scripts %}
 {% block extra_meta %}
     <meta content="{{ flatpage.title }}" property="og:title">
-    <meta content="{{ flatpage.content|truncatechars:300|striptags|safe }}"
+    <meta content="{{ flatpage.translation_metadata.description|default:flatpage.content|striptags|truncatechars:300|force_escape }}"
           property="og:description">
-    <meta content="{{ page_canonical_url }}" property="og:url">
+    <meta content="{% full_url flatpage.canonical_path %}" property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
 {% endblock extra_meta %}
 {% block page_title %}{{ flatpage.title }}{% endblock page_title %}
-{% block content %}{{ flatpage.content }}{% endblock content %}
+{% block content %}
+    <div lang="{{ flatpage.content_locale|default:'und' }}">{{ flatpage.content }}</div>
+{% endblock content %}

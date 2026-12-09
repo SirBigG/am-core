@@ -14,8 +14,8 @@ from django.db import models
 from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import override
 from PIL import Image
 from taggit.managers import TaggableManager
 from transliterate import slugify
@@ -23,6 +23,7 @@ from transliterate import slugify
 from core.classifier.models import Category, Country
 from core.pro_auth.models import User
 from core.services.models import MetaData
+from core.utils.localization import original_post_path
 
 WORK_STATUS = (
     (1, _("Translate")),
@@ -97,7 +98,7 @@ class Post(models.Model):
 
     hits = models.IntegerField(default=0, verbose_name=_("count of views"))
 
-    status = models.BooleanField(default=True, verbose_name=_("post status"))
+    status = models.BooleanField(default=False, verbose_name=_("post status"))
 
     rubric = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name=_("post category"))
 
@@ -152,36 +153,27 @@ class Post(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title.lower(), get_language())
+            self.slug = slugify(self.title.lower(), settings.LANGUAGE_CODE)
             if self.__class__.objects.filter(slug=self.slug).first():
                 self.slug = self.slug + "".join(random.choice(string.ascii_lowercase) for _ in range(4))  # nosec
         # always upgrade absolute url on save
         if self.pk and self.rubric_id and self.rubric.parent_id:
-            self.absolute_url = reverse(
-                "post-detail",
-                args=(
-                    self.rubric.parent.slug,
-                    self.rubric.slug,
-                    self.slug,
-                    self.pk,
-                ),
-            )
+            self.absolute_url = self._canonical_path()
+            fields = kwargs.get("update_fields")
+            if fields and {"rubric", "rubric_id", "slug"}.intersection(fields):
+                kwargs["update_fields"] = {*fields, "absolute_url"}
         super().save(*args, **kwargs)
+
+    def _canonical_path(self):
+        with override(settings.LANGUAGE_CODE):
+            return reverse("post-detail", args=(self.rubric.parent.slug, self.rubric.slug, self.slug, self.pk))
 
     def get_absolute_url(self):
         if self.absolute_url:
-            return self.absolute_url
+            return original_post_path(self.absolute_url)
         # Set absolute url value for quick get
         # Upgrade absolute url if not set
-        self.absolute_url = reverse(
-            "post-detail",
-            args=(
-                self.rubric.parent.slug,
-                self.rubric.slug,
-                self.slug,
-                self.pk,
-            ),
-        )
+        self.absolute_url = self._canonical_path()
         self.save()
         return self.absolute_url
 

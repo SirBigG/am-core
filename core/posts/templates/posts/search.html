@@ -1,31 +1,32 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
 {% block title %}
-    Пошук на сайті
+    {% translate "Пошук на сайті" %}
 {% endblock title %}
 {% block extra_meta %}
 {% endblock extra_meta %}
 {% block page_title %}
-    Пошук
+    {% translate "Пошук" %}
 {% endblock page_title %}
 {% block content %}
     <section class="site-form-panel site-search-panel"
              aria-labelledby="siteSearchTitle">
         <div class="site-form-panel__header">
             <div>
-                <h2 class="site-form-panel__title" id="siteSearchTitle">Пошук на сайті</h2>
-                <p class="site-form-panel__lead">Знайдіть новини, оголошення, компанії, події або довідкові матеріали.</p>
+                <h2 class="site-form-panel__title" id="siteSearchTitle">{% translate "Пошук на сайті" %}</h2>
+                <p class="site-form-panel__lead">{% translate "Знайдіть новини, оголошення, компанії, події або довідкові матеріали." %}</p>
             </div>
         </div>
         <form class="site-search-form"
               action="{% url 'post-search-list' %}"
               method="get"
               role="search">
-            <label class="site-form-label" for="siteSearchInput">Що шукаємо?</label>
+            <label class="site-form-label" for="siteSearchInput">{% translate "Що шукаємо?" %}</label>
             <div class="site-search-form__row">
                 <div class="site-form-field site-search-form__field">
                     <input class="form-control"
@@ -34,13 +35,13 @@
                            type="search"
                            value="{{ search_query }}"
                            maxlength="255"
-                           placeholder="Наприклад: насіння, базилік, події"
+                           placeholder="{% translate "Наприклад: насіння, базилік, події" %}"
                            autocomplete="off"
                            enterkeyhint="search" />
                 </div>
                 <button type="submit" class="btn btn-success site-search-form__submit">
                     <i class="icon-search" aria-hidden="true"></i>
-                    <span>Шукати</span>
+                    <span>{% translate "Шукати" %}</span>
                 </button>
             </div>
         </form>
@@ -49,9 +50,9 @@
         {% include "posts/helpers/object_list.html" %}
     {% elif search_query %}
         <div class="site-form-panel site-search-empty">
-            <h2 class="site-form-panel__title">Нічого не знайшли</h2>
+            <h2 class="site-form-panel__title">{% translate "Нічого не знайшли" %}</h2>
             <p class="site-form-panel__lead">
-                Напишіть <a href="{% url 'feedback-form' %}">нам</a> і ми додамо інформацію найближчим часом.
+                {% url "feedback-form" as feedback_url %}{% blocktranslate with feedback_url=feedback_url %}<a href="{{ feedback_url }}">Напишіть нам</a>, і ми додамо інформацію найближчим часом.{% endblocktranslate %}
             </p>
         </div>
     {% endif %}

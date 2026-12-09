@@ -1,34 +1,36 @@
 {% extends "pro_auth/profile/profile_base.html" %}
+{% load i18n %}
 {% load static %}
 {% load post_extras %}
 {% block profile_layout_class %}profile-layout-row--full{% endblock profile_layout_class %}
-{% block profile_sidebar %}{% endblock profile_sidebar %}
+{% block profile_sidebar %}
+{% endblock profile_sidebar %}
 {% block profile_content %}
     <div class="profile-page-panel profile-form-panel profile-diary-form-panel">
         <a class="profile-diary-detail-back"
            href="{% url 'pro_auth:profile-diary-detail' pk=diary.id %}">
             <span aria-hidden="true">←</span>
-            <span>Назад до щоденника</span>
+            <span>{% translate "Назад до щоденника" %}</span>
         </a>
         <h1 class="profile-page-title">
             {% if is_edit_mode %}
-                Змінити дію
+                {% translate "Змінити дію" %}
             {% else %}
-                Додати дію
+                {% translate "Додати дію" %}
             {% endif %}
         </h1>
         <p class="profile-page-lead">
             {% if is_edit_mode %}
-                Онови дію, щоб виправити текст, дату, швидку дію або додати фото.
+                {% translate "Онови дію, щоб виправити текст, дату, швидку дію або додати фото." %}
             {% else %}
-                Зафіксуй подію, щоб у стрічці рослини зберігалися дата, нотатки й фото.
+                {% translate "Зафіксуй подію, щоб у стрічці рослини зберігалися дата, нотатки й фото." %}
             {% endif %}
         </p>
         <p class="profile-page-helper">
             {% if is_edit_mode %}
-                Зміни в цьому записі одразу оновлять історію щоденника.
+                {% translate "Зміни в цьому записі одразу оновлять історію щоденника." %}
             {% else %}
-                Якщо дія не для всіх рослин, зніми галочку й вибери лише ті рослини, до яких вона стосується.
+                {% translate "Якщо дія не для всіх рослин, зніми галочку й вибери лише ті рослини, до яких вона стосується." %}
             {% endif %}
         </p>
         {% include "diary/profile/_diary_item_form_fields.html" with is_modal=False %}

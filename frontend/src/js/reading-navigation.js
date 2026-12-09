@@ -15,10 +15,10 @@
         if (headings.length >= 3) {
             toc = document.createElement('nav');
             toc.className = 'publication-toc';
-            toc.setAttribute('aria-label', 'Зміст публікації');
+            toc.setAttribute('aria-label', body.dataset.contentsLabel);
             details = document.createElement('details');
             const summary = document.createElement('summary');
-            summary.textContent = 'Зміст публікації';
+            summary.textContent = body.dataset.contentsLabel;
             details.append(summary);
             const list = document.createElement('ul');
             headings.forEach((heading, index) => {

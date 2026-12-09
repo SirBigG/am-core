@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load post_extras %}
 {% if object_list %}
     <div class="row">
@@ -18,7 +19,7 @@
                             <div class="carousel-caption">
                                 <h5>{{ event.title }}</h5>
                                 <a class="btn btn-success stretched-link"
-                                   href="{{ event.get_absolute_url }}">Читати далі</a>
+                                   href="{{ event.get_absolute_url }}">{% translate "Читати далі" %}</a>
                             </div>
                         </div>
                     {% endfor %}

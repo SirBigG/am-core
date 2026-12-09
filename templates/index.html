@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras events_extras cache static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -20,34 +21,34 @@
                                 <span class="year">AgroMega</span>
                             </h1>
                             <p>
-                                Український агропортал про культури, сорти, події, компанії та оголошення. Шукайте
-                                потрібну інформацію, ведіть щоденник рослин і додавайте власні матеріали.
+                                {% translate "Український агропортал про культури, сорти, події, компанії та оголошення. Шукайте потрібну інформацію, ведіть щоденник рослин і додавайте власні матеріали." %}
                             </p>
                             <div class="search-bar">
                                 <fieldset>
                                     {# djlint:off D018 #}
                                     <form class="search-form" action="/search/" method="get" role="search">
                                         <div class="form-group">
-                                            <label class="sr-only" for="homeSearchInput">Пошук на сайті</label>
+                                            <label class="sr-only" for="homeSearchInput">{% translate "Пошук на сайті" %}</label>
                                             <input type="search"
                                                    id="homeSearchInput"
                                                    name="q"
                                                    class="form-control"
-                                                   placeholder="Що шукаєте?"
+                                                   placeholder="{% translate "Що шукаєте?" %}"
                                                    autocomplete="off"
                                                    enterkeyhint="search">
                                         </div>
                                         <button class="btn btn-common btn-success" type="submit">
                                             <i class="icon-search" aria-hidden="true"></i>
-                                            <span>Шукати</span>
+                                            <span>{% translate "Шукати" %}</span>
                                         </button>
                                     </form>
                                 </fieldset>
                             </div>
-                            <div class="home-hero-actions" aria-label="Популярні дії">
-                                <a class="btn btn-success" href="{% url 'add' %}">Створити</a>
-                                <a class="btn btn-outline-light" href="{% url 'categories' %}">Категорії</a>
-                                <a class="btn btn-outline-light" href="{% url 'plant-diary' %}">Щоденник рослин</a>
+                            <div class="home-hero-actions"
+                                 aria-label="{% translate "Популярні дії" %}">
+                                <a class="btn btn-success" href="{% url 'add' %}">{% translate "Створити" %}</a>
+                                <a class="btn btn-outline-light" href="{% url 'categories' %}">{% translate "Категорії" %}</a>
+                                <a class="btn btn-outline-light" href="{% url 'plant-diary' %}">{% translate "Щоденник рослин" %}</a>
                             </div>
                         </div>
                     </div>
@@ -60,7 +61,7 @@
             <section class="home-section">
                 <div class="container">
                     <div class="home-section__header">
-                        <h2 class="home-section__title">Найближчі події</h2>
+                        <h2 class="home-section__title">{% translate "Найближчі події" %}</h2>
                     </div>
                     <div class="home-card-grid">
                         {% for event in events %}
@@ -97,7 +98,7 @@
                 <section class="home-section">
                     <div class="container">
                         <div class="home-section__header">
-                            <h2 class="home-section__title">Популярні категорії</h2>
+                            <h2 class="home-section__title">{% translate "Популярні категорії" %}</h2>
                         </div>
                         <div class="home-card-grid">
                             {% for category in categories %}
@@ -128,10 +129,9 @@
                 <section class="home-section">
                     <div class="container">
                         <div class="home-section__header">
-                            <h2 class="home-section__title">Розділи AgroMega</h2>
+                            <h2 class="home-section__title">{% translate "Розділи AgroMega" %}</h2>
                             <p class="home-section__intro">
-                                Основні напрямки сайту зібрані так, щоб швидко перейти до читання, пошуку, публікації або ведення
-                                власних записів.
+                                {% translate "Основні напрямки сайту зібрані так, щоб швидко перейти до читання, пошуку, публікації або ведення власних записів." %}
                             </p>
                         </div>
                         <div class="home-product-grid">
@@ -142,9 +142,9 @@
                                 </span>
                                 <h3 class="home-product-card__title">
                                     {# djlint:off D018 #}
-                                    <a href="/categories/">Публікації</a>
+                                    <a href="{% url 'categories' %}">{% translate "Публікації" %}</a>
                                 </h3>
-                                <p class="home-product-card__text">Матеріали про рослинництво, садівництво, тваринництво, породи, сорти та догляд.</p>
+                                <p class="home-product-card__text">{% translate "Матеріали про рослинництво, садівництво, тваринництво, породи, сорти та догляд." %}</p>
                             </article>
                             {#          <!-- Services item -->#}
                             <article class="home-product-card">
@@ -153,10 +153,10 @@
                                 </span>
                                 <h3 class="home-product-card__title">
                                     {# djlint:off D018 #}
-                                    <a href="/events/">Події</a>
+                                    <a href="{% url 'events:event-list' %}">{% translate "Події" %}</a>
                                 </h3>
                                 <p class="home-product-card__text">
-                                    Агроподії з датами, місцем проведення й короткою інформацією для швидкого планування.
+                                    {% translate "Агроподії з датами, місцем проведення й короткою інформацією для швидкого планування." %}
                                 </p>
                             </article>
                             {#          <!-- Services item -->#}
@@ -166,9 +166,9 @@
                                 </span>
                                 <h3 class="home-product-card__title">
                                     {# djlint:off D018 #}
-                                    <a href="/news/">Новини</a>
+                                    <a href="{% url 'news:news-list' %}">{% translate "Новини" %}</a>
                                 </h3>
-                                <p class="home-product-card__text">Останні новини агросфери, тренди та корисні оновлення в одному місці.</p>
+                                <p class="home-product-card__text">{% translate "Останні новини агросфери, тренди та корисні оновлення в одному місці." %}</p>
                             </article>
                             {#          <!-- Services item -->#}
                             <article class="home-product-card">
@@ -177,10 +177,10 @@
                                 </span>
                                 <h3 class="home-product-card__title">
                                     {# djlint:off D018 #}
-                                    <a href="/adverts/">Оголошення</a>
+                                    <a href="{% url 'adverts:list' %}">{% translate "Оголошення" %}</a>
                                 </h3>
                                 <p class="home-product-card__text">
-                                    Пропозиції від користувачів: техніка, рослини, тварини, послуги та інші аграрні товари.
+                                    {% translate "Пропозиції від користувачів: техніка, рослини, тварини, послуги та інші аграрні товари." %}
                                 </p>
                             </article>
                             {#           <!-- Services item -->#}
@@ -190,10 +190,10 @@
                                 </span>
                                 <h3 class="home-product-card__title">
                                     {# djlint:off D018 #}
-                                    <a href="{% url 'market:list' %}">Агромаркет</a>
+                                    <a href="{% url 'market:list' %}">{% translate "Агромаркет" %}</a>
                                 </h3>
                                 <p class="home-product-card__text">
-                                    Каталог компаній, продуктів і контактів для тих, хто шукає партнерів або постачальників.
+                                    {% translate "Каталог компаній, продуктів і контактів для тих, хто шукає партнерів або постачальників." %}
                                 </p>
                             </article>
                             {#           <!-- Services item -->#}
@@ -202,10 +202,10 @@
                                     <i class="lni-leaf"></i>
                                 </span>
                                 <h3 class="home-product-card__title">
-                                    <a href="{% url 'plant-diary' %}">Щоденник рослин</a>
+                                    <a href="{% url 'plant-diary' %}">{% translate "Щоденник рослин" %}</a>
                                 </h3>
                                 <p class="home-product-card__text">
-                                    Особиста сторінка для рослин, поливу, догляду та швидкого контролю актуальних записів.
+                                    {% translate "Особиста сторінка для рослин, поливу, догляду та швидкого контролю актуальних записів." %}
                                 </p>
                             </article>
                             {#           <!-- Services item -->#}
@@ -219,7 +219,7 @@
                                        target="_blank">Telegram</a>
                                 </h3>
                                 <p class="home-product-card__text">
-                                    Бот допомагає стежити за оновленнями AgroMega та швидко повертатися до важливого.
+                                    {% translate "Бот допомагає стежити за оновленнями AgroMega та швидко повертатися до важливого." %}
                                 </p>
                             </article>
                         </div>
@@ -229,15 +229,16 @@
                 <section class="home-section">
                     <div class="container">
                         <div class="home-section__header">
-                            <h2 class="home-section__title">Нещодавно додане</h2>
+                            <h2 class="home-section__title">{% translate "Нещодавно додане" %}</h2>
                         </div>
                         <div class="home-card-grid">
-                            {% for post in object_list %}
+                            {% for post in object_list|localized_post_cards %}
                                 {% with primary_photo=post.primary_photo %}
                                     {% thumbnail primary_photo 350 280 as post_image %}
                                         {% thumbnail primary_photo 700 560 as post_image_2x %}
                                             <article class="home-card">
-                                                <a class="home-card__link" href="{{ post.get_absolute_url }}">
+                                                <a class="home-card__link"
+                                                   href="{{ post.display_url|default:post.get_absolute_url }}">
                                                     {% if primary_photo %}
                                                         <span class="home-card__media">
                                                             <img class="home-card__image"
@@ -266,15 +267,16 @@
                         <section class="home-section">
                             <div class="container">
                                 <div class="home-section__header">
-                                    <h2 class="home-section__title">Цікавинки на додачу</h2>
+                                    <h2 class="home-section__title">{% translate "Цікавинки на додачу" %}</h2>
                                 </div>
                                 <div class="home-card-grid">
-                                    {% for post in random_posts %}
+                                    {% for post in random_posts|localized_post_cards %}
                                         {% with primary_photo=post.primary_photo %}
                                             {% thumbnail primary_photo 350 280 as post_image %}
                                                 {% thumbnail primary_photo 700 560 as post_image_2x %}
                                                     <article class="home-card">
-                                                        <a class="home-card__link" href="{{ post.get_absolute_url }}">
+                                                        <a class="home-card__link"
+                                                           href="{{ post.display_url|default:post.get_absolute_url }}">
                                                             {% if primary_photo %}
                                                                 <span class="home-card__media">
                                                                     <img class="home-card__image"
@@ -304,7 +306,7 @@
                                     <section class="home-section">
                                         <div class="container">
                                             <div class="home-section__header">
-                                                <h2 class="home-section__title">Оголошення</h2>
+                                                <h2 class="home-section__title">{% translate "Оголошення" %}</h2>
                                             </div>
                                             <div class="home-card-grid">
                                                 {% for advert in random_adverts %}

@@ -1,13 +1,14 @@
 {% extends "posts/parent_index.html" %}
+{% load i18n %}
 {% block title %}
-    Всі агроподії
+    {% translate "Всі агроподії" %}
 {% endblock title %}
 {% block meta_description %}
 {% endblock meta_description %}
 {% load post_extras static %}
 {% block extra_meta %}
-    <meta content="Події агросфери" property="og:title">
-    <meta content="Виставки, зустрічі, навчання та інші події для аграрної спільноти."
+    <meta content="{% translate "Події агросфери" %}" property="og:title">
+    <meta content="{% translate "Виставки, зустрічі, навчання та інші події для аграрної спільноти." %}"
           property="og:description">
     <meta content="{% default_og_image %}" property="og:image">
     <meta content="{{ page_canonical_url }}" property="og:url">
@@ -24,19 +25,18 @@
 {% block content %}
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
-            <p class="site-catalog-hero__eyebrow">Агроподії</p>
-            <h1 class="site-catalog-hero__title">Події агросфери</h1>
+            <p class="site-catalog-hero__eyebrow">{% translate "Агроподії" %}</p>
+            <h1 class="site-catalog-hero__title">{% translate "Події агросфери" %}</h1>
             <p class="site-catalog-hero__text">
-                Виставки, зустрічі, навчання та інші події для аграрної спільноти. Додавайте подію, щоб її побачили
-                користувачі AgroMega.
+                {% translate "Виставки, зустрічі, навчання та інші події для аграрної спільноти. Додавайте подію, щоб її побачили користувачі AgroMega." %}
             </p>
-            <ul class="site-catalog-stats" aria-label="Огляд подій">
-                <li class="site-catalog-stats__item">{{ page_obj.paginator.count }} подій</li>
+            <ul class="site-catalog-stats" aria-label="{% translate "Огляд подій" %}">
+                <li class="site-catalog-stats__item">{% blocktranslate with count=page_obj.paginator.count %}Подій: {{ count }}{% endblocktranslate %}</li>
             </ul>
             <div>
                 <a href="{% url 'events:event-form' %}" class="btn btn-success">
                     <i class="icon-plus" aria-hidden="true"></i>
-                    Опублікувати подію
+                    {% translate "Опублікувати подію" %}
                 </a>
             </div>
         </header>

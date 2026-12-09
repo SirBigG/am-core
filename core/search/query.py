@@ -6,10 +6,10 @@ from .models import SearchDocument, SearchIndexState
 from .sources import normalize, visible_documents
 
 
-def search_documents(query, *, archive=False):
+def search_documents(query, *, archive=False, locale=None):
     query = normalize(query)[:MAX_QUERY_LENGTH]
     generation = SearchIndexState.objects.filter(pk=1).values("active_generation")[:1]
-    documents = visible_documents(SearchDocument.objects.filter(generation=generation), archive=archive)
+    documents = visible_documents(SearchDocument.objects.filter(generation=generation), archive=archive, locale=locale)
     if not query:
         return documents.none()
     tsquery = SearchQuery(query, config="simple", search_type="plain")

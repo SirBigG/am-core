@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.cache import cache
+from django.utils.translation import get_language
 
 from core.classifier.models import Category
 
@@ -39,4 +40,15 @@ def public_navigation(request):
             if category["level"] == 0
         ]
         cache.set(ROOT_CATEGORY_LINKS_CACHE_KEY, links, ROOT_CATEGORY_LINKS_CACHE_TTL)
+    language = get_language()
+    if language and language != settings.LANGUAGE_CODE:
+        prefix = f"/{language}"
+        links = [
+            {
+                **item,
+                "url": prefix + item["url"],
+                "children": [{**child, "url": prefix + child["url"]} for child in item["children"]],
+            }
+            for item in links
+        ]
     return {"root_category_links": links}

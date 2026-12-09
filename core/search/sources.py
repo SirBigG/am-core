@@ -10,7 +10,7 @@ from html import unescape
 from urllib.parse import urlsplit
 
 from django.conf import settings
-from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models import Exists, Func, OuterRef, Prefetch, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
@@ -20,7 +20,9 @@ from core.companies.market import market_offers, summarize_offers
 from core.companies.models import Company
 from core.events.models import Event
 from core.posts.crop_hub import public_categories, public_posts
+from core.posts.localized_content import eligible_translation_publications
 from core.posts.models import Post
+from core.utils.localization import original_post_path
 
 from .models import ResourceType
 
@@ -81,7 +83,7 @@ def eligible_sources(*, archive=False):
 def post_url(post):
     # Derive from current taxonomy; never call get_absolute_url(), which may save.
     if post.absolute_url:
-        return post.absolute_url
+        return original_post_path(post.absolute_url)
     if not post.rubric.parent_id:
         return ""
     return reverse("post-detail", args=[post.rubric.parent.slug, post.rubric.slug, post.slug, post.pk])
@@ -109,6 +111,16 @@ def projections(kind):
                 " ".join(value for value in aliases if value),
                 post.rubric.value,
             )
+        if kind == ResourceType.POST:
+            # Visibility is enforced during search. A category visibility toggle
+            # should restore the current document without rebuilding the index.
+            translations = eligible_translation_publications(include_hidden_categories=True)
+            for entry in translations.select_related("translation").iterator(chunk_size=200):
+                revision = entry.translation
+                yield document(kind, entry.post_id, revision.title, entry.canonical_path, revision.body) | {
+                    "locale": entry.content_locale,
+                    "revision_id": revision.pk,
+                }
     elif kind == ResourceType.CATEGORY:
         for category in public_categories().filter(level__gt=0).select_related("meta").iterator():
             yield document(
@@ -172,14 +184,26 @@ def document(kind, source_id, title, url, body="", aliases="", taxonomy=""):
     }
 
 
-def visible_documents(queryset, *, archive=False):
+def visible_documents(queryset, *, archive=False, locale=None):
     # Correlated EXISTS avoids materializing all public IDs in Python.
-    from django.db.models import Q
-
     condition = Q(pk__in=[])
     for kind, sources in eligible_sources(archive=archive).items():
-        condition |= Q(resource_type=kind) & Q(Exists(sources.filter(pk=OuterRef("source_id"))))
-    return queryset.filter(condition)
+        sources = sources.filter(pk=OuterRef("source_id"))
+        if kind == ResourceType.POST:
+            sources = sources.alias(current_path=Func("absolute_url", function="posts_unprefixed_article_path")).filter(
+                current_path=OuterRef("canonical_url")
+            )
+        condition |= Q(resource_type=kind, locale="") & Q(Exists(sources))
+    translations = eligible_translation_publications()
+    if locale is not None:
+        translations = translations.filter(content_locale=locale)
+    published = translations.filter(
+        post_id=OuterRef("source_id"),
+        content_locale=OuterRef("locale"),
+        translation_id=OuterRef("revision_id"),
+        canonical_path=OuterRef("canonical_url"),
+    )
+    return queryset.filter(condition | (~Q(locale="") & Q(resource_type=ResourceType.POST) & Q(Exists(published))))
 
 
 def hydrate_market(documents):

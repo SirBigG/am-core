@@ -12,7 +12,8 @@ class PostCanonicalRedirectTests(SimpleTestCase):
     def setUp(self):
         self.factory = RequestFactory()
         self.canonical = reverse("post-detail", args=("kartoplya", "hvoroby-kartopli", "parsha", 3926))
-        self.post = SimpleNamespace(get_absolute_url=Mock(return_value=self.canonical))
+        self.post = SimpleNamespace(get_absolute_url=Mock(return_value=self.canonical), publication_approvals=Mock())
+        self.post.publication_approvals.filter.return_value.exists.return_value = False
 
     def response(self, path, method="get"):
         request = getattr(self.factory, method)(path)
@@ -21,6 +22,8 @@ class PostCanonicalRedirectTests(SimpleTestCase):
             patch.object(PostDetail, "get_object", return_value=self.post) as get_object,
             patch.object(PostDetail, "get_context_data", return_value={}) as context,
             patch.object(PostDetail, "render_to_response", return_value=HttpResponse("article")) as render,
+            patch("core.posts.views.post_language_publications", return_value=[]),
+            patch("core.posts.views.material_digest", return_value="digest"),
         ):
             response = match.func(request, **match.kwargs)
         get_object.assert_called_once_with()
@@ -45,7 +48,7 @@ class PostCanonicalRedirectTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("Location", response.headers)
         context.assert_called_once_with(object=self.post)
-        render.assert_called_once_with({})
+        render.assert_called_once_with({"publication_locale": "und", "publication_alternates": []})
 
     def test_head_of_old_category_redirects(self):
         old = reverse("post-detail", args=("koreneplidni", "koreneplidni-user", "parsha", 3926))

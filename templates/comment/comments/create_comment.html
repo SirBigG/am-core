@@ -57,7 +57,7 @@
             {% if oauth %}
                 {% block oauth %}
                     <div class="comment-oauth-links"
-                         aria-label="Увійти через соціальну мережу">
+                         aria-label="{% translate "Увійти через соціальну мережу" %}">
                         {% include "pro_auth/social_login_form.html" with backend="github" label="GitHub" button_class="comment-oauth-link github-color" next=request.path %}
                         {% include "pro_auth/social_login_form.html" with backend="facebook" label="Facebook" button_class="comment-oauth-link facebook-color" next=request.path %}
                         {% include "pro_auth/social_login_form.html" with backend="twitter" label="Twitter" button_class="comment-oauth-link twitter-color" next=request.path %}

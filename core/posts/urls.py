@@ -1,5 +1,5 @@
+from django.conf import settings
 from django.urls import path
-from django.utils.translation import get_language
 from taggit.models import TagBase
 from transliterate import slugify
 
@@ -18,7 +18,7 @@ from core.search.views import UnifiedSearchView
 
 # TODO: Updated this hack contribute to library
 def custom_slugify(self, tag, i=None):
-    slug = slugify(tag, language_code=get_language())
+    slug = slugify(tag, language_code=settings.LANGUAGE_CODE)
     if i is not None:
         slug += "_%d" % i
     return slug

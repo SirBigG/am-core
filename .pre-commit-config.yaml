@@ -23,6 +23,7 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
+        exclude: ^locale/(?!en/)[^/]+/LC_MESSAGES/[^/]+\.po$
         args: [
           "--skip=*.json",
           "--skip=uv.lock" ,

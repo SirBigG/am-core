@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load cache post_extras news_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -18,26 +19,24 @@
     </style>
 {% endblock scripts %}
 {% block extra_meta %}
-    <meta content="Всі аграрні оголошення {% if category %}в категорії {{ category.value }}{% endif %}"
-          property="og:title">
-    <meta content="Свіжі оголошення аграрної тематики{% if category %} в категорії {{ category.value }}{% endif %}."
-          property="og:description">
+    <meta content="{% translate "Всі аграрні оголошення" %} {% if category %}{% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}" property="og:title">
+    <meta content="{% translate "Свіжі оголошення аграрної тематики" %}{% if category %} {% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}." property="og:description">
     {% if request.GET.page %}
         <meta name="robots" content="noindex,follow">
     {% endif %}
 {% endblock extra_meta %}
 {% block title %}
-    Всі аграрні оголошення
-    {% if category %}в категорії {{ category.value }}{% endif %}
+    {% translate "Всі аграрні оголошення" %}
+    {% if category %}{% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}
 {% endblock title %}
 {% block page_title %}
-    Всі аграрні оголошення
-    {% if category %}в категорії {{ category.value }}{% endif %}
+    {% translate "Всі аграрні оголошення" %}
+    {% if category %}{% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}
 {% endblock page_title %}
 {% block base_content_block %}
     <div class="col-12 p-0">
         <div class="col-lg-4 col-12 mb-3">
-            {% cache 1800 'categories_filter_block' %}
+            {% cache 1800 'news_categories_filter_block' request.LANGUAGE_CODE %}
             {% categories_filter %}
         {% endcache %}
     </div>
@@ -72,14 +71,14 @@
                                             data-toggle="collapse"
                                             data-target="#advert{{ forloop.counter|multiply:'a' }}{{ external_loop_counter|multiply:'b' }}"
                                             aria-expanded="false"
-                                            onclick="ga('send', 'event', 'description', 'clicked');">Читати опис</button>
+                                            onclick="ga('send', 'event', 'description', 'clicked');">{% translate "Читати опис" %}</button>
                                 {% endif %}
                                 <div class="row align-content-between">
                                     <div class="col-6 p-0"><span class="btn text-success">{{ obj.data.price }}</span></div>
                                     <div class="col-6 p-0">
                                         <button class="btn text-success"
                                                 onclick="ga('send', 'event', '{{ obj.link|get_domain }}', 'clicked'); window.open('{{ obj.link }}?ref=agromega.in.ua', '_blank')">
-                                            Докладніше
+                                            {% translate "Докладніше" %}
                                         </button>
                                     </div>
                                 </div>

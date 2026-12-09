@@ -8,6 +8,7 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from api.v1.content.serializers import CategoryTreeSerializer, ContentPostSerializer, CountrySerializer
 from core.classifier.models import Category, Country
 from core.posts.models import Post
+from core.posts.original_editorial import DETAIL_VISIBILITY
 
 
 class ContentTokenMixin:
@@ -41,6 +42,8 @@ class PostListCreateView(ContentTokenMixin, ListCreateAPIView):
 
     def get_queryset(self):
         queryset = Post.objects.select_objects().prefetch_related("tags").order_by("-id")
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(DETAIL_VISIBILITY | Q(publisher=self.request.user))
         rubric = self.request.query_params.get("rubric")
         country = self.request.query_params.get("country")
         if rubric:

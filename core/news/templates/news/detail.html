@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -42,7 +43,7 @@
             <div class="col-12 p-0">
                 <div class="m-3 post-wrapper">
                     {{ object.description|safe }}
-                    <p class="m-0"><span class="h6">Дата публікації: {{ object.created }}</span></p>
+                    <p class="m-0"><span class="h6">{% translate "Дата публікації:" %} {{ object.created }}</span></p>
                 </div>
             </div>
         </div>

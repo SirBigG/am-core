@@ -1,18 +1,20 @@
 {% extends "pro_auth/profile/profile_base.html" %}
+{% load i18n %}
 {% load static %}
 {% load post_extras %}
 {% block profile_layout_class %}profile-layout-row--full{% endblock profile_layout_class %}
-{% block profile_sidebar %}{% endblock profile_sidebar %}
+{% block profile_sidebar %}
+{% endblock profile_sidebar %}
 {% block profile_content %}
     <div class="profile-page-panel profile-form-panel profile-diary-form-panel profile-diary-form-panel--wide">
         <a class="profile-diary-detail-back"
            href="{% url 'pro_auth:profile-diary-list' %}">
             <span aria-hidden="true">←</span>
-            <span>Назад до щоденників</span>
+            <span>{% translate "Назад до щоденників" %}</span>
         </a>
-        <h1 class="profile-page-title">Додати щоденник</h1>
-        <p class="profile-page-lead">Створи щоденник для грядки, вазона або теплички, а потім прив’яжи до нього одну або кілька рослин.</p>
-        <p class="profile-page-helper">Щоденник збере в одному місці рослини, історію дій і підказки саме для цієї зони вирощування.</p>
+        <h1 class="profile-page-title">{% translate "Додати щоденник" %}</h1>
+        <p class="profile-page-lead">{% translate "Створи щоденник для грядки, вазона або теплички, а потім прив’яжи до нього одну або кілька рослин." %}</p>
+        <p class="profile-page-helper">{% translate "Щоденник збере в одному місці рослини, історію дій і підказки саме для цієї зони вирощування." %}</p>
         <form method="post"
               action="{% url 'pro_auth:profile-diary-add' %}"
               enctype="multipart/form-data">
@@ -23,7 +25,8 @@
             {% for field in form %}
                 {% if field.name == "title" or field.name == "description" %}
                     <div class="profile-form-group am-form-group">
-                        <label class="profile-form-label am-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <label class="profile-form-label am-form-label"
+                               for="{{ field.id_for_label }}">{{ field.label }}</label>
                         <div class="profile-form-field am-field">{{ field }}</div>
                         {% for error in field.errors %}<p class="profile-form-error">{{ error }}</p>{% endfor %}
                     </div>
@@ -31,7 +34,7 @@
             {% endfor %}
             {% include "diary/profile/plant_formset.html" %}
             <div class="profile-form-actions">
-                <button type="submit" class="btn am-btn am-btn--primary">Додати щоденник</button>
+                <button type="submit" class="btn am-btn am-btn--primary">{% translate "Додати щоденник" %}</button>
             </div>
         </form>
     </div>

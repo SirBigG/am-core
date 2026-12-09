@@ -1,8 +1,9 @@
+from rest_framework.test import APIClient, APITestCase
+
 from core.classifier.models import Category
 from core.posts.models import Photo, Post, UsefulStatistic
 from core.utils.tests.factories import CategoryFactory, PhotoFactory, PostFactory, UserFactory
 from core.utils.tests.utils import make_image
-from rest_framework.test import APIClient, APITestCase
 
 api_client = APIClient()
 
@@ -89,7 +90,18 @@ class UserPostsViewSetTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             set(response.data),
-            {"title", "text", "source", "status", "rubric", "url", "photo"},
+            {
+                "title",
+                "text",
+                "source",
+                "status",
+                "rubric",
+                "url",
+                "photo",
+                "id",
+                "editorial_revision_id",
+                "editorial_status",
+            },
         )
         self.assertEqual(response.data["rubric"], {"pk": self.post.rubric.pk, "value": str(self.post.rubric)})
         self.assertEqual(set(response.data["photo"]), {"description", "author", "source", "image"})
@@ -105,6 +117,24 @@ class UserPostsViewSetTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 1)
         self.assertEqual(response.data["results"][0]["title"], self.post.title)
+
+    def test_full_update_without_status_keeps_the_live_article(self):
+        api_client.login(email=self.user.email, password="12345")
+        original = self.post.title
+        response = api_client.put(
+            f"/api/user/posts/{self.post.pk}/",
+            data={
+                "title": "Proposed title",
+                "text": "Proposed body",
+                "rubric": self.post.rubric.parent_id,
+                "photos": [make_image()],
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["editorial_status"], "draft")
+        self.post.refresh_from_db()
+        self.assertTrue(self.post.status)
+        self.assertEqual(self.post.title, original)
 
     def test_create_post_requires_photos(self):
         root = CategoryFactory()
@@ -134,8 +164,9 @@ class UserPostsViewSetTests(APITestCase):
         # Test creating user category for parent
         self.assertTrue(Category.objects.get(slug="pigeon-user"))
         # Test returns url for created post
-        response = api_client.get(response.data["url"])
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["url"], "")
+        self.assertEqual(response.data["editorial_status"], "draft")
+        self.assertEqual(response.data["id"], Post.objects.get(title="тайтл").pk)
 
 
 class PostViewTests(APITestCase):

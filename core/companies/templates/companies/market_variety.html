@@ -1,30 +1,32 @@
 {% extends "companies/market_base.html" %}
+{% load i18n %}
 {% block market_content %}
+    {% translate "Валюта не вказана" as currency_unavailable %}
     {% url 'market:category' variety.rubric.slug as back_url %}
     <div class="am-market__selection">
         <a class="am-market__link"
-           href="{{ back_url }}{{ market_selection_query }}">← Усі сорти</a>
+           href="{{ back_url }}{{ market_selection_query }}">{% translate "← Усі сорти" %}</a>
         <a class="am-market__button"
-           href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% else %}?category={{ variety.rubric.slug|urlencode }}{% endif %}">Каталог компаній <span aria-hidden="true">→</span></a>
+           href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% else %}?category={{ variety.rubric.slug|urlencode }}{% endif %}">{% translate "Каталог компаній" %} <span aria-hidden="true">→</span></a>
     </div>
     <div class="am-market__layout">
         <div class="am-market__main-column">
             <section class="am-market__panel" aria-labelledby="am-offers-title">
-                <h2 id="am-offers-title">Пропозиції продавців</h2>
-                <p class="am-market__muted">Пропозицій: {{ variety.market_offer_count }} · Продавців: {{ variety.market_seller_count }}</p>
+                <h2 id="am-offers-title">{% translate "Пропозиції продавців" %}</h2>
+                <p class="am-market__muted">{% blocktranslate with offers=variety.market_offer_count sellers=variety.market_seller_count %}Пропозицій: {{ offers }} · Продавців: {{ sellers }}{% endblocktranslate %}</p>
                 <form method="get" class="am-market__controls">
                     {% if selected_hub %}<input type="hidden" name="hub" value="{{ selected_hub }}">{% endif %}
                     {% if selected_region %}<input type="hidden" name="region" value="{{ selected_region }}">{% endif %}
                     {% if period == 90 %}<input type="hidden" name="period" value="90">{% endif %}
                     <label>
-                        Сортувати
+                        {% translate "Сортувати" %}
                         <select class="form-select" name="sort">
-                            <option value="company">За назвою продавця</option>
-                            <option value="asc" {% if market_sort == "asc" %}selected{% endif %}>Від нижчої ціни</option>
-                            <option value="desc" {% if market_sort == "desc" %}selected{% endif %}>Від вищої ціни</option>
+                            <option value="company">{% translate "За назвою продавця" %}</option>
+                            <option value="asc" {% if market_sort == "asc" %}selected{% endif %}>{% translate "Від нижчої ціни" %}</option>
+                            <option value="desc" {% if market_sort == "desc" %}selected{% endif %}>{% translate "Від вищої ціни" %}</option>
                         </select>
                     </label>
-                    <button type="submit" class="am-market__button">Застосувати</button>
+                    <button type="submit" class="am-market__button">{% translate "Застосувати" %}</button>
                 </form>
                 <div class="am-market__rows">
                     {% for offer in variety.market_offers %}
@@ -34,25 +36,25 @@
                                 <small>{{ offer.company.location.value }}</small>
                             </div>
                             <div class="am-market__rate">
-                                <strong>{{ offer.market_price_min }}{% if offer.market_price_min != offer.market_price_max %}–{{ offer.market_price_max }}{% endif %} {{ offer.get_currency_display|default:"Валюта не вказана" }}</strong>
+                                <strong>{{ offer.market_price_min }}{% if offer.market_price_min != offer.market_price_max %}–{{ offer.market_price_max }}{% endif %} {{ offer.get_currency_display|default:currency_unavailable }}</strong>
                                 <small>{{ offer.name }} · {{ offer.price_updated_at|date:"d.m.Y" }}</small>
                             </div>
                             {% if offer.link %}
                                 <a class="am-market__button"
                                    href="{{ offer.link }}"
                                    target="_blank"
-                                   rel="nofollow noopener">Умови <span aria-hidden="true">→</span></a>
+                                   rel="nofollow noopener">{% translate "Умови" %} <span aria-hidden="true">→</span></a>
                             {% else %}
-                                <a class="am-market__button" href="{{ offer.company.get_absolute_url }}">Контакти →</a>
+                                <a class="am-market__button" href="{{ offer.company.get_absolute_url }}">{% translate "Контакти →" %}</a>
                             {% endif %}
                         </article>
                     {% endfor %}
                 </div>
-                <p class="am-market__note">Сортування групує ціни за валютою. Фасування, наявність і доставку уточнюйте у продавця.</p>
+                <p class="am-market__note">{% translate "Сортування групує ціни за валютою. Фасування, наявність і доставку уточнюйте у продавця." %}</p>
             </section>
             <section class="am-market__panel am-market__specs"
                      aria-labelledby="am-specs-title">
-                <h2 id="am-specs-title">Характеристики сорту</h2>
+                <h2 id="am-specs-title">{% translate "Характеристики сорту" %}</h2>
                 {% for group in attributes %}
                     {% if attributes|length > 1 %}<h3 class="am-market__specs-group">{{ group.title }}</h3>{% endif %}
                     <dl class="am-market__specs-grid">
@@ -64,9 +66,9 @@
                         {% endfor %}
                     </dl>
                 {% empty %}
-                    <p class="am-market__muted">Структуровані характеристики ще доповнюються.</p>
+                    <p class="am-market__muted">{% translate "Структуровані характеристики ще доповнюються." %}</p>
                 {% endfor %}
-                <a class="am-market__link" href="{{ variety.get_absolute_url }}">Повний опис сорту <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
+                <a class="am-market__link" href="{{ variety.get_absolute_url }}">{% translate "Повний опис сорту" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
             </section>
         </div>
         {% include "companies/market_history.html" %}

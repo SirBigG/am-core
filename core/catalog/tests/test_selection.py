@@ -2,22 +2,28 @@ import json
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
 from api.v1.content.tests import test_catalog_bulk as bulk_tests
 from core.catalog.models import CatalogEntity
+from core.catalog.public_blocks import _page
+from core.catalog.publication_eligibility import eligible_participant_urls
 from core.catalog.relation_access import RelationAccess
 from core.catalog.relations import EntityPresentationSelection, RelationRecord
 from core.catalog.selection import _data_query, resolve_catalog_context, select_related_catalog
 from core.catalog.tests import test_applications as application_tests
-from core.classifier.publication_checks import SiteContentPolicy
+from core.classifier.publication_checks import SiteCategoryConfiguration, SiteContentPolicy
+from core.posts.localized_content import change_translation, import_translation
 from core.posts.models import Post
+from core.posts.original_editorial import stage_original
 from core.posts.publication_checks import SitePostPublication
+from core.utils.tests.factories import save_reviewed_fixture
 
 
 class SelectionTests(TestCase):
@@ -43,6 +49,7 @@ class SelectionTests(TestCase):
             content_locale=kwargs.get("locale", "uk"),
             country=kwargs.get("country", "UA"),
             page_entity=entity or self.crop_entity.pk,
+            link_locale=kwargs.get("link_locale", ""),
         )
 
     def config(self, **kwargs):
@@ -80,6 +87,79 @@ class SelectionTests(TestCase):
         )
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(self.select(), page)
+
+    def _localized_preparation(self):
+        editor = get_user_model().objects.create(
+            email="catalog-localizer@example.test", is_active=True, is_superuser=True
+        )
+        post = Post.objects.get(entity=self.preparation)
+        draft, _ = import_translation(
+            actor=editor,
+            locale="es",
+            post_id=post.pk,
+            fields={"title": "Preparado localizado", "body": "<p>Ficha editorial.</p>"},
+        )
+        return editor, post, draft
+
+    def test_related_links_follow_only_the_current_published_translation(self):
+        self.approved_record()
+        SiteContentPolicy.objects.filter(site=self.site).update(content_locales=["uk", "es"])
+        with override_settings(SITE_ID=self.site.pk, RELATED_CATALOG_MARKETS={self.site.pk: "UA"}):
+            actor, post, draft = self._localized_preparation()
+            original = post.get_absolute_url()
+            translated = "/es" + original
+            spanish = self.context(link_locale="es")
+            self.assertEqual(self.select(context=spanish)["results"][0]["url"], original)
+            self.assertIsNone(_page(post, translated, category=False))
+            for action in ("submit", "approve", "publish"):
+                change_translation(actor=actor, revision_id=draft.pk, action=action, confirm_language=True)
+            card = self.select(context=spanish)["results"][0]
+            self.assertEqual((card["url"], card["title"]), (translated, "Preparado localizado"))
+            self.assertEqual(self.select()["results"][0]["url"], original)
+            page = _page(post, translated, category=False)
+            self.assertEqual((page.locale, page.link_locale), ("uk", "es"))
+            hidden = SiteCategoryConfiguration.objects.create(
+                site=self.site,
+                category=post.rubric.parent,
+                content_locale="es",
+                visible=False,
+                canonical_path="/es/hidden/",
+            )
+            self.assertEqual(self.select(context=spanish)["results"][0]["url"], original)
+            hidden.delete()
+            change_translation(actor=actor, revision_id=draft.pk, action="unpublish")
+            self.assertEqual(self.select(context=spanish)["results"][0]["url"], original)
+            self.assertIsNone(_page(post, translated, category=False))
+
+    def test_translation_keeps_its_catalog_site_policy_and_can_be_an_explicit_destination(self):
+        self.approved_record()
+        with override_settings(SITE_ID=self.site.pk):
+            actor, post, draft = self._localized_preparation()
+            original = post.get_absolute_url()
+            for action in ("submit", "approve", "publish"):
+                change_translation(actor=actor, revision_id=draft.pk, action=action, confirm_language=True)
+            self.assertEqual(self.select(context=self.context(link_locale="es"))["results"][0]["url"], original)
+            SiteContentPolicy.objects.filter(site=self.site).update(content_locales=["uk", "es"])
+            configs = list(SiteCategoryConfiguration.objects.filter(site=self.site, content_locale="uk"))
+            SiteCategoryConfiguration.objects.bulk_create(
+                [
+                    SiteCategoryConfiguration(
+                        site=self.site,
+                        category_id=row.category_id,
+                        content_locale="es",
+                        visible=True,
+                        canonical_path="/es" + row.canonical_path,
+                    )
+                    for row in configs
+                ]
+            )
+            EntityPresentationSelection.objects.create(
+                site=self.site, entity=self.preparation, post=post, content_locale="es", approved=True, updated_by=actor
+            )
+            result = eligible_participant_urls(
+                site_id=self.site.pk, content_locale="es", entity_ids=[self.preparation.pk]
+            )
+            self.assertEqual(result[self.preparation.pk], "/es" + original)
 
     def test_same_revision_counterexample_and_reverse_direction(self):
         self.approved_record()
@@ -127,7 +207,6 @@ class SelectionTests(TestCase):
         selection = EntityPresentationSelection.objects.get(entity=self.target)
         mutations = [
             (Post.objects.filter(pk=post.pk), {"status": False}),
-            (Post.objects.filter(pk=post.pk), {"text": "unreviewed replacement"}),
             (Post.objects.filter(pk=post.pk), {"publish_date": timezone.now() + timezone.timedelta(days=1)}),
             (SitePostPublication.objects.filter(post=post), {"enabled": False}),
             (
@@ -148,7 +227,15 @@ class SelectionTests(TestCase):
                 self.assertEqual(hidden["count"], 0)
                 self.assertEqual(hidden["facets"], {})
                 transaction.set_rollback(True)
-        Post.objects.filter(pk=post.pk).update(meta_title="SEO change")
+        with transaction.atomic():
+            revised = Post.objects.get(pk=post.pk)
+            revised.text = "Replacement outside the catalog review"
+            save_reviewed_fixture(revised)
+            self.assertEqual(self.select()["count"], 0)
+            self.assertEqual(self.select()["facets"], {})
+            transaction.set_rollback(True)
+        post.meta_title = "SEO change"
+        save_reviewed_fixture(post)
         self.assertEqual(self.select()["count"], 1)
         self.assertEqual(self.select(context=self.context(locale="en"))["count"], 0)
         self.assertEqual(self.select(context=self.context(country="GB"))["count"], 0)
@@ -263,6 +350,27 @@ class SelectionTests(TestCase):
         SiteContentPolicy.objects.filter(site=self.site).update(allow_legacy_und=True)
         self.assertEqual(self.select(context=ctx)["count"], 1)
         self.assertEqual(self.select()["count"], 0)
+        with override_settings(SITE_ID=self.site.pk):
+            editor, post, _ = self._localized_preparation()
+            existing = SitePostPublication.objects.get(site=self.site, post=post)
+            post = Post.objects.select_for_update().get(pk=post.pk)
+            revision = stage_original(post=post, actor=editor, fields={}, activate=True)
+            for action in ("submit", "approve", "publish"):
+                change_translation(
+                    actor=editor, revision_id=revision.pk, action=action, confirm_language=True, content_language="uk"
+                )
+            existing.refresh_from_db()
+            self.assertEqual(existing.content_locale, "uk")
+            self.assertTrue(existing.approval.language_verified)
+            self.assertEqual(self.select(context=ctx)["results"][0]["url"], existing.canonical_path)
+            url = eligible_participant_urls(
+                site_id=self.site.pk, content_locale="und", entity_ids=[self.preparation.pk], lock=True
+            )
+            self.assertEqual(url[self.preparation.pk], existing.canonical_path)
+            SiteContentPolicy.objects.filter(site=self.site).update(allow_legacy_und=False)
+            self.assertEqual(self.select(context=ctx)["count"], 0)
+            with self.assertRaises(ValidationError):
+                eligible_participant_urls(site_id=self.site.pk, content_locale="und", entity_ids=[self.preparation.pk])
 
     def test_source_quarantine_omits_other_sources_until_reconciled(self):
         from core.catalog.relation_service import reconcile_source_scope, withdraw_source

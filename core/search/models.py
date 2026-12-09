@@ -16,6 +16,8 @@ class SearchDocument(models.Model):
     generation = models.UUIDField()
     resource_type = models.CharField(max_length=16, choices=ResourceType)
     source_id = models.PositiveBigIntegerField()
+    locale = models.CharField(max_length=35, blank=True, default="")
+    revision_id = models.PositiveBigIntegerField(null=True)
     canonical_url = models.CharField(max_length=1500)
     title = models.CharField(max_length=512)
     normalized_title = models.CharField(max_length=512)
@@ -29,7 +31,7 @@ class SearchDocument(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["generation", "resource_type", "source_id"], name="search_document_identity"
+                fields=["generation", "resource_type", "source_id", "locale"], name="search_document_identity"
             ),
         ]
         indexes = [

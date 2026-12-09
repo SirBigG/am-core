@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load post_extras %}
 <div class="site-card-list">
     {% for event in object_list %}
@@ -16,7 +17,8 @@
                     <a class="site-list-card__title-link"
                        href="{{ event.get_absolute_url }}">{{ event.title }}</a>
                 </h2>
-                <ul class="site-list-card__meta" aria-label="Дані події">
+                <ul class="site-list-card__meta"
+                    aria-label="{% translate "Дані події" %}">
                     {% if event.type %}<li class="site-list-card__meta-item">{{ event.type.title }}</li>{% endif %}
                     <li class="site-list-card__meta-item">
                         <i class="icon-calendar" aria-hidden="true"></i>
@@ -25,7 +27,7 @@
                     {% if event.stop %}
                         <li class="site-list-card__meta-item">
                             <i class="icon-clock" aria-hidden="true"></i>
-                            до {{ event.stop|date:"d E Y H:i" }}
+                            {% blocktranslate with date=event.stop|date:"d E Y H:i" %}до {{ date }}{% endblocktranslate %}
                         </li>
                     {% endif %}
                     {% if event.location %}
@@ -37,14 +39,14 @@
                 </ul>
                 <p class="site-list-card__text">{{ event.text|striptags|safe|truncatechars:200 }}</p>
                 <div class="site-list-card__actions">
-                    <a class="site-list-card__link" href="{{ event.get_absolute_url }}">Докладніше</a>
+                    <a class="site-list-card__link" href="{{ event.get_absolute_url }}">{% translate "Докладніше" %}</a>
                 </div>
             </div>
         </article>
     {% empty %}
         <div class="site-form-panel site-search-empty">
-            <h2 class="site-action-panel__title">Подій поки немає</h2>
-            <p class="site-form-help">Ви можете опублікувати першу подію, і вона з'явиться в цьому списку після збереження.</p>
+            <h2 class="site-action-panel__title">{% translate "Подій поки немає" %}</h2>
+            <p class="site-form-help">{% translate "Ви можете опублікувати першу подію, і вона з'явиться в цьому списку після збереження." %}</p>
         </div>
     {% endfor %}
 </div>

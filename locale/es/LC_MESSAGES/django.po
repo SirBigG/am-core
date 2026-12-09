@@ -1,0 +1,3272 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AgroMega Core\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(count)s груп за алфавітом"
+msgstr "Grupos alfabéticos: %(count)s"
+
+msgid "%(count)s дн."
+msgstr "Días: %(count)s"
+
+msgid "%(count)s днів історії"
+msgstr "Días registrados: %(count)s"
+
+msgid "%(count)s дій за 7 днів"
+msgstr "Acciones en los últimos 7 días: %(count)s"
+
+msgid "%(count)s з описом"
+msgstr "Con descripción: %(count)s"
+
+msgid "%(count)s матеріалів"
+msgstr "Contenidos: %(count)s"
+
+msgid "%(count)s позицій"
+msgstr "Entradas: %(count)s"
+
+msgid "%(count)s підкатегорій"
+msgstr "Subcategorías: %(count)s"
+
+msgid "%(count)s розділів"
+msgstr "Secciones: %(count)s"
+
+msgid "%(count)s сортів"
+msgstr "Variedades: %(count)s"
+
+msgid "%(name)s: пропозиції"
+msgstr "%(name)s: ofertas"
+
+msgid "%(plant)s: %(reason)s. Якщо ґрунт сухий, додайте швидку дію поливу."
+msgstr ""
+"%(plant)s: %(reason)s. Si la tierra está seca, registra un riego rápido."
+
+msgid "%(price)s грн."
+msgstr "%(price)s UAH"
+
+msgid ""
+"%(recorded)s · медіана %(median)s %(currency)s · діапазон "
+"%(minimum)s–%(maximum)s %(currency)s · продавців %(sellers)s"
+msgstr ""
+"%(recorded)s · mediana %(median)s %(currency)s · intervalo "
+"%(minimum)s–%(maximum)s %(currency)s · vendedores %(sellers)s"
+
+msgid "%(title)s фото"
+msgstr "Fotos de %(title)s"
+
+msgid "%(title)s фотогалерея"
+msgstr "Galería de fotos de %(title)s"
+
+msgid "(валюту не вказано)"
+msgstr "(moneda sin indicar)"
+
+msgid "+ Додати дію"
+msgstr "+ Registrar una acción"
+
+msgid "+ Додати швидку дію"
+msgstr "+ Registrar una acción rápida"
+
+msgid "+ Додати щоденник"
+msgstr "+ Añadir un diario"
+
+msgid "+ Посадити рослину"
+msgstr "+ Plantar"
+
+msgid "0 активних · %(count)s завершених"
+msgstr "Activas: 0 · Finalizadas: %(count)s"
+
+msgid "2 активні щоденники"
+msgstr "2 diarios activos"
+
+msgid "30 днів"
+msgstr "30 días"
+
+msgid "6 травня 2026"
+msgstr "6 de mayo de 2026"
+
+msgid "90 днів"
+msgstr "90 días"
+
+msgid ""
+"<a href=\"%(feedback_url)s\">Напишіть нам</a>, і ми додамо інформацію "
+"найближчим часом."
+msgstr ""
+"<a href=\"%(feedback_url)s\">Escríbenos</a> y añadiremos la información en "
+"cuanto podamos."
+
+msgid "<a href=\"%(feedback_url)s\">Повідомте нам</a> про проблему."
+msgstr "<a href=\"%(feedback_url)s\">Avísanos</a> del problema."
+
+msgid "A title and body are required."
+msgstr "El título y el cuerpo son obligatorios."
+
+msgid "A user with that email already exists."
+msgstr "Ya existe un usuario con esa dirección de correo electrónico."
+
+msgid "AI рекомендації"
+msgstr "Recomendaciones de IA"
+
+msgid "AI-порада"
+msgstr "Consejo de IA"
+
+msgid "AI-порада · %(status)s"
+msgstr "Consejo de IA · %(status)s"
+
+msgid "AI-підказка"
+msgstr "Sugerencia de IA"
+
+msgid "Approve"
+msgstr "Aprobar"
+
+msgid "Approved"
+msgstr "Aprobado"
+
+msgid "Article ID"
+msgstr "ID del artículo"
+
+msgid "Can approve and publish translations"
+msgstr "Puede aprobar y publicar traducciones"
+
+msgid "Choose an enabled translation language."
+msgstr "Elige un idioma de traducción habilitado."
+
+msgid "Choose one article or one flat page."
+msgstr "Elige un artículo o una página."
+
+msgid "City"
+msgstr "Ciudad"
+
+msgid "Confirm password"
+msgstr "Confirma la contraseña"
+
+msgid "Confirm the language after reviewing the entire revision."
+msgstr "Confirma el idioma después de revisar el texto completo."
+
+msgid "Cookies на AgroMega"
+msgstr "Cookies en AgroMega"
+
+msgid "Create password"
+msgstr "Crea una contraseña"
+
+msgid "Current public page"
+msgstr "Página pública actual"
+
+msgid "Draft"
+msgstr "Borrador"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid ""
+"Email і пароль для входу, або швидке продовження через соціальні мережі."
+msgstr ""
+"Inicia sesión con tu correo electrónico y contraseña o continúa con una "
+"cuenta de redes sociales."
+
+msgid "Enter password"
+msgstr "Introduce tu contraseña"
+
+msgid ""
+"Enter phone in International format. Example: '+380991234567'.This field is "
+"required."
+msgstr ""
+"Introduce un número de teléfono en formato internacional, por ejemplo, "
+"+380991234567. Este campo es obligatorio."
+
+msgid "Enter the ID of one article or one flat page."
+msgstr "Introduce el ID de un artículo o de una página."
+
+msgid "Enter the same password as before, for verification."
+msgstr "Vuelve a introducir la contraseña para confirmarla."
+
+msgid "Existing revision found."
+msgstr "Se ha encontrado una revisión existente."
+
+msgid "Flat page ID"
+msgstr "ID de la página"
+
+msgid "I reviewed the complete text and confirm its language."
+msgstr "He revisado el texto completo y confirmo su idioma."
+
+msgid "Import translation"
+msgstr "Importar traducción"
+
+msgid "In review"
+msgstr "En revisión"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Password confirmation"
+msgstr "Confirmación de la contraseña"
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Please select city from list."
+msgstr "Selecciona una ciudad de la lista."
+
+msgid "Preview translation"
+msgstr "Vista previa de la traducción"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Publish"
+msgstr "Publicar"
+
+msgid "Publish the original article first."
+msgstr "Publica primero el artículo original."
+
+msgid "Reject"
+msgstr "Rechazar"
+
+msgid "Rejected"
+msgstr "Rechazado"
+
+msgid "Repeat password"
+msgstr "Repite tu contraseña"
+
+msgid "Save draft"
+msgstr "Guardar borrador"
+
+msgid "Sorry, but user with this email does not found!"
+msgstr ""
+"No se ha encontrado ningún usuario con esta dirección de correo electrónico."
+
+msgid "Submit for review"
+msgstr "Enviar a revisión"
+
+msgid "The action is unavailable for this revision status."
+msgstr "Esta acción no está disponible en el estado actual de la revisión."
+
+msgid "The selected source does not exist."
+msgstr "El original seleccionado no existe."
+
+msgid "The source changed. Review the current original before importing."
+msgstr "El original ha cambiado. Revisa la versión actual antes de importar."
+
+msgid ""
+"The source or published revision changed. Import the translation again."
+msgstr ""
+"El original o la revisión publicada ha cambiado. Vuelve a importar la "
+"traducción."
+
+msgid "The two password fields didn't match."
+msgstr "Las contraseñas no coinciden."
+
+msgid "This language already identifies an original publication."
+msgstr "Este idioma ya corresponde a una publicación original."
+
+msgid "This revision is no longer published."
+msgstr "Esta revisión ya no está publicada."
+
+msgid "This translation language is disabled."
+msgstr "Este idioma de traducción está deshabilitado."
+
+msgid "Translation draft saved."
+msgstr "Se ha guardado el borrador de la traducción."
+
+msgid "Translation status updated."
+msgstr "Se ha actualizado el estado de la traducción."
+
+msgid "Unpublish"
+msgstr "Retirar de publicación"
+
+msgid "· активний"
+msgstr "· activo"
+
+msgid "· архів"
+msgstr "· archivo"
+
+msgid "Ім'я"
+msgstr "Nombre"
+
+msgid "Ім'я допоможе іншим користувачам AgroMega впізнавати вас."
+msgstr "Tu nombre ayuda a otros usuarios de AgroMega a reconocerte."
+
+msgid "Ім’я"
+msgstr "Nombre"
+
+msgid "Інформація про публікацію"
+msgstr "Información sobre la publicación"
+
+msgid "Інше"
+msgstr "Otros"
+
+msgid "Інші варіанти"
+msgstr "Más sugerencias"
+
+msgid "Інші дії"
+msgstr "Otras acciones"
+
+msgid "Інші розділи"
+msgstr "Otras secciones"
+
+msgid "Історія"
+msgstr "Historial"
+
+msgid "Історія догляду губиться між фото, нотатками та пам’яттю"
+msgstr "El historial de cuidados se dispersa entre fotos, notas y recuerdos"
+
+msgid ""
+"Історія охоплює товари з поточної вибірки. Діапазон — мінімум і максимум "
+"збережених цін за день. Медіана розрахована за останньою збереженою "
+"пропозицією кожного продавця за день. Для ціни-діапазону використовується "
+"його середина. Фасування не приведене до спільної одиниці."
+msgstr ""
+"El historial abarca los productos de la selección actual. El intervalo "
+"muestra el precio mínimo y máximo registrado cada día. La mediana utiliza la"
+" última oferta registrada de cada vendedor ese día. Para las ofertas con "
+"precios en un intervalo se usa su punto medio. Los formatos se muestran en "
+"sus unidades originales."
+
+msgid "Історія спостережень за 30 днів · %(currency)s"
+msgstr "Historial de observaciones de 30 días · %(currency)s"
+
+msgid "Історія цін у таблиці · %(currency)s"
+msgstr "Tabla del historial de precios · %(currency)s"
+
+msgid "А-Я"
+msgstr "Alfabético"
+
+msgid "Або створити нову"
+msgstr "O crea una planta nueva"
+
+msgid "Автор"
+msgstr "Autor"
+
+msgid "Автор:"
+msgstr "Autoría:"
+
+msgid "Аграрні новини України"
+msgstr "Noticias agrícolas de Ucrania"
+
+msgid "Аграрні оголошення України"
+msgstr "Anuncios agrícolas en Ucrania"
+
+msgid "Агромаркет"
+msgstr "AgroMarket"
+
+msgid "Агромаркет · Компанії"
+msgstr "AgroMarket · Empresas"
+
+msgid "Агроподії"
+msgstr "Eventos agrícolas"
+
+msgid ""
+"Агроподії з датами, місцем проведення й короткою інформацією для швидкого "
+"планування."
+msgstr ""
+"Eventos agrícolas con fechas, ubicaciones y detalles para ayudarte a "
+"planificar."
+
+msgid "Агропортал України"
+msgstr "Portal agrícola de Ucrania"
+
+msgid "Адреса"
+msgstr "Dirección"
+
+msgid "Активне"
+msgstr "Activo"
+
+msgid "Активних оголошень поки немає."
+msgstr "Aún no hay anuncios activos."
+
+msgid "Активні рослини"
+msgstr "Plantas activas"
+
+msgid "Активувати"
+msgstr "Activar"
+
+msgid "Актуальних цін поки немає."
+msgstr "Aún no hay precios actualizados."
+
+msgid "Актуальних цін у цій вибірці поки немає."
+msgstr "Aún no hay precios recientes en esta selección."
+
+msgid "Алфавітний каталог"
+msgstr "Catálogo alfabético"
+
+msgid "Аналітика"
+msgstr "Análisis"
+
+msgid "Анонсуйте виставку, зустріч, семінар або іншу агроподію."
+msgstr "Anuncia una feria, una reunión, un seminario u otro evento agrícola."
+
+msgid "Архів"
+msgstr "Archivo"
+
+msgid ""
+"Архівовані щоденники з’являться тут і залишаться доступними для перегляду та"
+" відновлення."
+msgstr ""
+"Aquí aparecerán los diarios archivados. Podrás seguir consultándolos o "
+"restaurarlos."
+
+msgid "Архівувати"
+msgstr "Archivar"
+
+msgid "Архівувати рослину"
+msgstr "Archivar planta"
+
+msgid "Архівувати рослину?"
+msgstr "¿Archivar esta planta?"
+
+msgid "Архівувати щоденник"
+msgstr "Archivar diario"
+
+msgid "Архівувати щоденник?"
+msgstr "¿Archivar este diario?"
+
+msgid "Базилік Генуезький"
+msgstr "Albahaca genovesa"
+
+msgid "Бачите історію кожної рослини"
+msgstr "Consulta el historial de cada planta"
+
+msgid "Без дій"
+msgstr "Sin acciones registradas"
+
+msgid "Без категорії"
+msgstr "Sin categoría"
+
+msgid ""
+"Бот допомагає стежити за оновленнями AgroMega та швидко повертатися до "
+"важливого."
+msgstr ""
+"Sigue las novedades de AgroMega y vuelve rápidamente a lo importante con el "
+"bot."
+
+msgid "Ботанічний таксон"
+msgstr "Taxón botánico"
+
+msgid "Було корисно?"
+msgstr "¿Te ha resultado útil?"
+
+msgid "Більше матеріалів →"
+msgstr "Más artículos →"
+
+msgid "Більше фото"
+msgstr "Más fotos"
+
+msgid "В архіві"
+msgstr "Archivado"
+
+msgid "В архіві з %(date)s"
+msgstr "Archivada desde %(date)s"
+
+msgid "В архіві поки немає щоденників"
+msgstr "Aún no hay diarios archivados"
+
+msgid "В архіві ще немає рослин."
+msgstr "Aún no hay plantas en el archivo."
+
+msgid "В одному рядку оберіть існуючу рослину або створіть нову."
+msgstr "En cada fila, selecciona una planta existente o crea una nueva."
+
+msgid "Валюта не вказана"
+msgstr "Moneda sin especificar"
+
+msgid "Ваше ім'я або назва господарства"
+msgstr "Tu nombre o el de tu explotación"
+
+msgid "Вебсайт:"
+msgstr "Sitio web:"
+
+msgid "Верхня межа шкали: %(maximum)s %(currency)s, нижня: 0."
+msgstr "Máximo de la escala: %(maximum)s %(currency)s, mínimo: 0."
+
+msgid "Вже додано %(existing)s фото. Можна додати ще %(available)s."
+msgstr "Fotos añadidas: %(existing)s. Puedes añadir %(available)s más."
+
+msgid "Вже додано максимальну кількість фото."
+msgstr "Ya has añadido el número máximo de fotos."
+
+msgid "Ви зможете переглядати всі записи та відновити рослину пізніше."
+msgstr ""
+"Podrás seguir consultando todas las anotaciones y restaurar la planta más "
+"adelante."
+
+msgid ""
+"Ви можете опублікувати першу подію, і вона з'явиться в цьому списку після "
+"збереження."
+msgstr "Publica el primer evento y aparecerá aquí al guardarlo."
+
+msgid "Ви хочете повністю видалити цю картку з дією. Ви впевнені?"
+msgstr "¿Quieres eliminar esta acción de forma permanente?"
+
+msgid "Виберіть культуру та сорт, щоб порівняти ціни й умови продажу."
+msgstr ""
+"Elige un cultivo y una variedad para comparar precios y condiciones de "
+"venta."
+
+msgid "Вибрати категорію"
+msgstr "Elegir una categoría"
+
+msgid "Вибрати фото"
+msgstr "Elegir foto"
+
+msgid "Видалити"
+msgstr "Eliminar"
+
+msgid "Видалити дію"
+msgstr "Eliminar acción"
+
+msgid "Видалити рослину назавжди"
+msgstr "Eliminar planta de forma permanente"
+
+msgid "Видалити це оголошення назавжди?"
+msgstr "¿Eliminar este anuncio de forma permanente?"
+
+msgid "Вийти"
+msgstr "Cerrar sesión"
+
+msgid "Вирощування"
+msgstr "Cultivo"
+
+msgid "Вирощування та догляд"
+msgstr "Cultivo y cuidados"
+
+msgid "Вирощування: крок за кроком"
+msgstr "Cultivo paso a paso"
+
+msgid "Виставки, зустрічі, навчання та інші події для аграрної спільноти."
+msgstr ""
+"Ferias, reuniones, formación y otros eventos para la comunidad agrícola."
+
+msgid ""
+"Виставки, зустрічі, навчання та інші події для аграрної спільноти. Додавайте"
+" подію, щоб її побачили користувачі AgroMega."
+msgstr ""
+"Ferias, reuniones, formación y otros eventos para la comunidad agrícola. "
+"Añade un evento para compartirlo con los usuarios de AgroMega."
+
+msgid "Вкажіть 0, якщо хочете домовлятися про ціну окремо."
+msgstr "Introduce 0 si prefieres acordar el precio por separado."
+
+msgid "Вкажіть кількість зібраного урожаю."
+msgstr "Indica la cantidad cosechada."
+
+msgid ""
+"Вкажіть кількість і одиницю, щоб урожай підтягнувся у статистику щоденника."
+msgstr ""
+"Indica la cantidad y la unidad para incluir esta cosecha en las estadísticas"
+" del diario."
+
+msgid "Вкажіть номер у міжнародному форматі, наприклад +380991234567."
+msgstr ""
+"Introduce el número en formato internacional, por ejemplo, +380991234567."
+
+msgid "Власна назва"
+msgstr "Nombre personalizado"
+
+msgid "Власник"
+msgstr "Titular"
+
+msgid "Все про аграрну сферу і навіть більше."
+msgstr "Noticias, recursos y anuncios del sector agrícola."
+
+msgid ""
+"Все про аграрну сферу. Каталог знань про породи та сорти "
+"сільськогосподарських рослин. Почитати свіжі новини та подивитись оголошення"
+" можна у нас. Заходьте та насичуйтесь інформацією."
+msgstr ""
+"Explora la agricultura de Ucrania. Consulta nuestro catálogo de razas "
+"ganaderas y variedades de cultivos, lee las últimas noticias y encuentra "
+"anuncios."
+
+msgid "Все під контролем"
+msgstr "Todo está bajo control"
+
+msgid "Вся історія догляду за рослинами — перед очима"
+msgstr "Todo tu historial de cuidados de un vistazo"
+
+msgid "Всі"
+msgstr "Todos"
+
+msgid "Всі аграрні оголошення"
+msgstr "Todos los anuncios agrícolas"
+
+msgid "Всі агроподії"
+msgstr "Todos los eventos agrícolas"
+
+msgid "Всі категорії"
+msgstr "Todas las categorías"
+
+msgid "Всі країни"
+msgstr "Todos los países"
+
+msgid "Всі рослини"
+msgstr "Todas las plantas"
+
+msgid ""
+"Всі рослини з ваших щоденників, їхній стан, історія та ключові дані в одному"
+" місці."
+msgstr ""
+"Todas las plantas de tus diarios, con su estado, historial y datos "
+"principales en un mismo lugar."
+
+msgid "Всі фото %(title)s."
+msgstr "Todas las fotos de %(title)s."
+
+msgid "Вхід"
+msgstr "Iniciar sesión"
+
+msgid "Вчора"
+msgstr "Ayer"
+
+msgid "Від вищої ціни"
+msgstr "Precio más alto primero"
+
+msgid "Від найнижчої ціни"
+msgstr "Primero, el precio más bajo"
+
+msgid "Від нижчої ціни"
+msgstr "Precio más bajo primero"
+
+msgid "Відкрити"
+msgstr "Abrir"
+
+msgid "Відкрити календар"
+msgstr "Abrir calendario"
+
+msgid "Відкрити меню профілю"
+msgstr "Abrir el menú del perfil"
+
+msgid "Відкрити меню розділів"
+msgstr "Abrir el menú de secciones"
+
+msgid "Відкрити фото"
+msgstr "Abrir foto"
+
+msgid "Відкрити щоденник"
+msgstr "Abrir diario"
+
+msgid "Відкрити інші дії"
+msgstr "Ver otras acciones"
+
+msgid "Відмінити"
+msgstr "Cancelar"
+
+msgid "Відновити"
+msgstr "Restaurar"
+
+msgid "Відновити рослину з архіву"
+msgstr "Restaurar planta del archivo"
+
+msgid "Відновити щоденник"
+msgstr "Restaurar diario"
+
+msgid "Відправити"
+msgstr "Enviar"
+
+msgid "Відхилити необов'язкові"
+msgstr "Rechazar las opcionales"
+
+msgid "Вік"
+msgstr "Edad"
+
+msgid "Головна"
+msgstr "Inicio"
+
+msgid "Готуємо рекомендацію…"
+msgstr "Preparando la recomendación…"
+
+msgid ""
+"Графік показує лише збережені спостереження для товарів, що входять до "
+"поточної вибірки. Пропуски означають відсутність спостережень; зміна складу "
+"й фасування пропозицій також впливає на діапазон."
+msgstr ""
+"El gráfico solo muestra las observaciones guardadas de los productos "
+"incluidos en la selección actual. Los huecos indican que no hay "
+"observaciones. Los cambios en la composición de las ofertas o en el tamaño "
+"de los envases también afectan al intervalo."
+
+msgid "Груп за алфавітом: %(count)s"
+msgstr "Grupos alfabéticos: %(count)s"
+
+msgid "Грядка біля дому"
+msgstr "Bancal junto a la casa"
+
+msgid "ДД.ММ.РРРР"
+msgstr "DD.MM.AAAA"
+
+msgid "Далі"
+msgstr "Siguiente"
+
+msgid "Далі:"
+msgstr "A continuación:"
+
+msgid "Дані новини"
+msgstr "Detalles de la noticia"
+
+msgid "Дані оголошення"
+msgstr "Detalles del anuncio"
+
+msgid "Дані події"
+msgstr "Detalles del evento"
+
+msgid "Дані реєстру"
+msgstr "Datos del registro"
+
+msgid "Дані та методика"
+msgstr "Datos y metodología"
+
+msgid "Дата"
+msgstr "Fecha"
+
+msgid "Дата закінчення"
+msgstr "Fecha de finalización"
+
+msgid "Дата посадки"
+msgstr "Fecha de plantación"
+
+msgid "Дата початку"
+msgstr "Fecha de inicio"
+
+msgid "Дата припинення чинності державної реєстрації"
+msgstr ""
+"Fecha en que dejó de estar vigente la inscripción en el registro estatal"
+
+msgid "Дата публікації:"
+msgstr "Fecha de publicación:"
+
+msgid "Де купити"
+msgstr "Dónde comprar"
+
+msgid "Деактивувати це оголошення? Воно зникне з публічного списку."
+msgstr "¿Desactivar este anuncio? Dejará de aparecer en el listado público."
+
+msgid ""
+"Денні діапазони зафіксованих цін, %(currency)s. Точні значення в таблиці "
+"нижче."
+msgstr ""
+"Intervalos diarios de los precios observados en %(currency)s. Los valores "
+"exactos figuran en la tabla de abajo."
+
+msgid "Державний реєстр"
+msgstr "Registro estatal"
+
+msgid "Державний реєстр сортів"
+msgstr "Registro estatal de variedades"
+
+msgid "Державний реєстр сортів рослин"
+msgstr "Registro estatal de variedades vegetales"
+
+msgid "Державний реєстр сортів рослин, придатних для поширення в Україні"
+msgstr ""
+"Registro estatal de variedades vegetales aptas para su difusión en Ucrania"
+
+msgid "Детальніше"
+msgstr "Más información"
+
+msgid "Джерела"
+msgstr "Fuentes"
+
+msgid "Джерело"
+msgstr "Fuente"
+
+msgid "Для %(count)s рослин"
+msgstr "Plantas incluidas: %(count)s"
+
+msgid "Для всіх активних рослин"
+msgstr "Para todas las plantas activas"
+
+msgid "Для грядки, вазона, теплиці або будь-якої окремої зони вирощування."
+msgstr ""
+"Para un bancal, una maceta, un invernadero o cualquier zona de cultivo "
+"independiente."
+
+msgid "Для грядки, вазона, теплиці або іншої зони вирощування."
+msgstr "Para un bancal, una maceta, un invernadero u otra zona de cultivo."
+
+msgid "Для нової рослини заповніть категорію, сорт або назву."
+msgstr "Indica una categoría, una variedad o un nombre para la planta nueva."
+
+msgid "До %(date)s"
+msgstr "Hasta el %(date)s"
+
+msgid "До публікації"
+msgstr "Volver al artículo"
+
+msgid "До щоденників"
+msgstr "Volver a los diarios"
+
+msgid "Добриво"
+msgstr "Abonado"
+
+msgid "Добірка за абеткою."
+msgstr "Listado en orden alfabético."
+
+msgid "Довідник культури"
+msgstr "Guía del cultivo"
+
+msgid ""
+"Догляд за рослинами без системи часто виглядає однаково: сьогодні ви "
+"пам’ятаєте про полив, а через кілька днів уже важко згадати, що саме робили "
+"і коли."
+msgstr ""
+"Sin un registro, es fácil acordarse hoy del riego y, unos días después, "
+"olvidar qué hiciste o cuándo."
+
+msgid "Доглядайте за рослинами впевнено"
+msgstr "Cuida tus plantas con confianza"
+
+msgid "Додавай дії, щоб бачити історію догляду та поради."
+msgstr "Registra acciones para ver el historial de cuidados y los consejos."
+
+msgid ""
+"Додайте запис у timeline, і тут з’явиться коротка рекомендація по подіях у "
+"цьому щоденнику."
+msgstr ""
+"Añade una anotación a la cronología para ver una recomendación breve basada "
+"en la actividad del diario."
+
+msgid "Додайте назву, опис, місце проведення та дати події."
+msgstr "Añade el nombre, la descripción, el lugar y las fechas del evento."
+
+msgid ""
+"Додайте нову рослину до щоденника <strong>%(diary)s</strong> і зафіксуйте "
+"старт її історії."
+msgstr "Añade una planta a <strong>%(diary)s</strong> e inicia su historial."
+
+msgid "Додайте опис дії"
+msgstr "Añade una descripción de la acción"
+
+msgid "Додайте перший запис, щоб почати історію цього щоденника."
+msgstr "Añade la primera anotación para iniciar el historial del diario."
+
+msgid ""
+"Додайте першу дію, щоб бачити timeline, AI-поради і статистику по цьому "
+"щоденнику."
+msgstr ""
+"Registra la primera acción para ver la cronología, los consejos de IA y las "
+"estadísticas de este diario."
+
+msgid "Додайте рослини"
+msgstr "Añade tus plantas"
+
+msgid "Додайте хоча б одну рослину до щоденника."
+msgstr "Añade al menos una planta al diario."
+
+msgid "Додано %(date)s"
+msgstr "Fecha de incorporación: %(date)s"
+
+msgid "Додати"
+msgstr "Añadir"
+
+msgid "Додати добриво"
+msgstr "Registrar abonado"
+
+msgid "Додати дію"
+msgstr "Registrar una acción"
+
+msgid "Додати збір урожаю"
+msgstr "Registrar cosecha"
+
+msgid "Додати нотатку"
+msgstr "Añadir nota"
+
+msgid "Додати оголошення"
+msgstr "Publicar un anuncio"
+
+msgid "Додати подію"
+msgstr "Añadir un evento"
+
+msgid "Додати полив"
+msgstr "Registrar riego"
+
+msgid "Додати фото"
+msgstr "Añadir foto"
+
+msgid "Додати щоденник"
+msgstr "Añadir un diario"
+
+msgid "Додати іншу дію"
+msgstr "Registrar otra acción"
+
+msgid "Дозволяє завантажувати рекламні сервіси, зокрема Google AdSense."
+msgstr "Permite cargar servicios publicitarios como Google AdSense."
+
+msgid "Докладніше"
+msgstr "Más información"
+
+msgid "Докладніше →"
+msgstr "Más información →"
+
+msgid "Домівка"
+msgstr "Inicio"
+
+msgid "Допомагає зрозуміти відвідуваність і покращувати сайт."
+msgstr "Nos ayuda a entender cómo se usa el sitio y a mejorarlo."
+
+msgid "Досліджуйте культуру"
+msgstr "Explora este cultivo"
+
+msgid "Дякуємо за відгук!"
+msgstr "¡Gracias por tu opinión!"
+
+msgid ""
+"Діапазон заявлених цін наведено там, де продавець указав кілька цін. "
+"Сортування групує пропозиції за валютою. Фасування, призначення товару й "
+"доставку уточнюйте у продавця."
+msgstr ""
+"Se muestra un intervalo de precios cuando el vendedor indica varios precios."
+" La ordenación agrupa las ofertas por moneda. Consulta al vendedor el tamaño"
+" del envase, el uso previsto y el envío."
+
+msgid ""
+"Діапазон заявлених цін у поточних пропозиціях. Різні фасування та одиниці "
+"продажу враховані разом. Це не середня ціна і не ціна за кілограм."
+msgstr ""
+"Intervalo de los precios anunciados en las ofertas actuales. Se agrupan "
+"distintos tamaños de envase y unidades de venta. Estas cifras no representan"
+" una media ni un precio por kilogramo."
+
+msgid "Діапазон цін"
+msgstr "Intervalo de precios"
+
+msgid "Діапазон цін · %(variety)s"
+msgstr "Intervalo de precios · %(variety)s"
+
+msgid "Дій"
+msgstr "Acciones"
+
+msgid "Дій цього тижня"
+msgstr "Acciones esta semana"
+
+msgid "Дій ще немає."
+msgstr "Aún no hay acciones."
+
+msgid ""
+"Діліться фото ваших улюбленців %(title)s. Їх обов'язково подивиться багато "
+"людей."
+msgstr "Comparte tus fotos favoritas de %(title)s con la comunidad."
+
+msgid "Дії з подією"
+msgstr "Acciones del evento"
+
+msgid "Дії з рослиною"
+msgstr "Acciones de la planta"
+
+msgid "Дії зі щоденником"
+msgstr "Acciones del diario"
+
+msgid "Дії щоденника"
+msgstr "Actividad del diario"
+
+msgid "Дії щоденника %(title)s"
+msgstr "Acciones del diario %(title)s"
+
+msgid "З описом: %(count)s"
+msgstr "Con descripción: %(count)s"
+
+msgid "За замовчуванням"
+msgstr "Predeterminado"
+
+msgid "За кількістю пропозицій"
+msgstr "Por número de ofertas"
+
+msgid "За назвою"
+msgstr "Por nombre"
+
+msgid "За назвою продавця"
+msgstr "Por nombre del vendedor"
+
+msgid "За найнижчою ціною в грн"
+msgstr "Por precio más bajo en UAH"
+
+msgid "За цей період збережених цін поки немає."
+msgstr "Aún no hay precios registrados para este periodo."
+
+msgid "За цими умовами застосувань не знайдено."
+msgstr "Ningún uso cumple estos criterios."
+
+msgid "За цими умовами пропозицій поки немає."
+msgstr "Aún no hay ofertas que coincidan con estos filtros."
+
+msgid "Забуваєте про добрива, обробку або пересадку"
+msgstr "Se te olvida abonar, aplicar un tratamiento o trasplantar"
+
+msgid "Забули пароль?"
+msgstr "¿Has olvidado tu contraseña?"
+
+msgid "Завантажити фото публікації: %(title)s"
+msgstr "Subir una foto de %(title)s"
+
+msgid ""
+"Завантажте квадратне фото або логотип, щоб профіль було легше впізнати."
+msgstr ""
+"Sube una foto cuadrada o un logotipo para que sea más fácil reconocer tu "
+"perfil."
+
+msgid "Завантажуємо…"
+msgstr "Cargando…"
+
+msgid "Завершена"
+msgstr "Finalizada"
+
+msgid "Завершення"
+msgstr "Fin"
+
+msgid "Завершено"
+msgstr "Finalización"
+
+msgid "Завершити цикл"
+msgstr "Marcar como finalizada"
+
+msgid "Заголовок"
+msgstr "Título"
+
+msgid "Закрити"
+msgstr "Cerrar"
+
+msgid "Закрити форму"
+msgstr "Cerrar formulario"
+
+msgid "Закрито"
+msgstr "Cerrado"
+
+msgid "Запис про підживлення збережено."
+msgstr "Se ha guardado la anotación de abonado."
+
+msgid ""
+"Записуйте полив, добрива, фото, хвороби, пересадку та інші події в житті "
+"рослини."
+msgstr ""
+"Registra riegos, abonados, fotos, enfermedades, trasplantes y otros eventos "
+"en la vida de la planta."
+
+msgid "Заповніть категорію, сорт або назву рослини."
+msgstr "Indica una categoría, una variedad o un nombre para la planta."
+
+msgid "Заповніть основну інформацію, додайте фото та контакти для зв'язку."
+msgstr "Añade la información principal, fotos y datos de contacto."
+
+msgid "Зараз немає щоденників, які потребують уваги"
+msgstr "Ahora mismo ningún diario necesita atención"
+
+msgid "Зараз немає інших публікацій для показу."
+msgstr "En este momento no hay más artículos para mostrar."
+
+msgid "Зараз тут нічого не росте."
+msgstr "Ahora mismo no crece nada aquí."
+
+msgid "Зареєструватись"
+msgstr "Registrarse"
+
+msgid "Застосувати"
+msgstr "Aplicar"
+
+msgid "Застосувати до всіх активних рослин"
+msgstr "Aplicar a todas las plantas activas"
+
+msgid "Застосувати фільтри"
+msgstr "Aplicar filtros"
+
+msgid "Зафіксуй подію у щоденнику “%(title)s”."
+msgstr "Registra un evento en «%(title)s»."
+
+msgid ""
+"Зафіксуй подію, щоб у стрічці рослини зберігалися дата, нотатки й фото."
+msgstr ""
+"Registra el evento para guardar la fecha, las notas y las fotos en la "
+"cronología de la planta."
+
+msgid "Заявлені ціни пропозицій · фасування уточнюйте у продавця"
+msgstr "Precios anunciados · consulta el tamaño del envase al vendedor"
+
+msgid "Заявник"
+msgstr "Solicitante"
+
+msgid "Збентежений агроном"
+msgstr "Una persona que cultiva, con expresión de duda"
+
+msgid "Зберегти"
+msgstr "Guardar"
+
+msgid "Зберегти вибір"
+msgstr "Guardar preferencias"
+
+msgid "Зберегти зміни"
+msgstr "Guardar cambios"
+
+msgid "Зберегти полив"
+msgstr "Guardar el riego"
+
+msgid ""
+"Збережіть назву, категорію та дату посадки, щоб почати історію рослини."
+msgstr ""
+"Guarda el nombre, la categoría y la fecha de plantación para iniciar el "
+"historial de la planta."
+
+msgid "Зберігаємо…"
+msgstr "Guardando…"
+
+msgid "Збір урожаю"
+msgstr "Recolección"
+
+msgid "Зворотній зв'язок"
+msgstr "Comentarios y sugerencias"
+
+msgid "Зв’яжіться з нами"
+msgstr "Ponte en contacto con nosotros"
+
+msgid "Згорнути"
+msgstr "Mostrar menos"
+
+msgid ""
+"Здійсніть вхід до системи, щоб отримати доступ до персоналізованого досвіду "
+"користувача."
+msgstr "Inicia sesión para acceder a las funciones personalizadas."
+
+msgid "Зелень для щоденного збору поруч із кухнею."
+msgstr "Hortalizas de hoja junto a la cocina para cosechar a diario."
+
+msgid "Зміна даних"
+msgstr "Editar perfil"
+
+msgid "Зміни в цьому записі одразу оновлять історію щоденника."
+msgstr ""
+"Los cambios en esta anotación actualizarán el historial del diario de "
+"inmediato."
+
+msgid "Змінити"
+msgstr "Editar"
+
+msgid "Змінити дію"
+msgstr "Editar acción"
+
+msgid "Змінити оголошення"
+msgstr "Editar anuncio"
+
+msgid "Змінити фото"
+msgstr "Cambiar foto"
+
+msgid "Зміст"
+msgstr "Índice"
+
+msgid "Зміст публікації"
+msgstr "Contenido del artículo"
+
+msgid "Знайдено: %(count)s"
+msgstr "Resultados: %(count)s"
+
+msgid ""
+"Знайдіть можливу причину за ознаками або відкрийте довідник засобів захисту."
+msgstr ""
+"Busca una posible causa a partir de los síntomas o abre la guía de productos"
+" fitosanitarios."
+
+msgid "Знайдіть новини, оголошення, компанії, події або довідкові матеріали."
+msgstr ""
+"Encuentra noticias, anuncios, empresas, eventos o artículos de referencia."
+
+msgid ""
+"Знайдіть продавця за категорією товарів або регіоном. Переглядайте "
+"пропозиції та контакти компаній."
+msgstr ""
+"Busca un vendedor por categoría de producto o región. Consulta las ofertas y"
+" los datos de contacto de las empresas."
+
+msgid "Знайдіть сорт за назвою або характеристиками."
+msgstr "Busca una variedad por nombre o características."
+
+msgid "Знайомо?"
+msgstr "¿Te suena?"
+
+msgid "Знайти"
+msgstr "Buscar"
+
+msgid "Знайти сорт"
+msgstr "Buscar una variedad"
+
+msgid "Знання та Агромаркет"
+msgstr "Conocimiento y AgroMarket"
+
+msgid "Зняти"
+msgstr "Retirar"
+
+msgid "Картка події"
+msgstr "Imagen del evento"
+
+msgid "Каталог знань"
+msgstr "Catálogo de conocimiento"
+
+msgid "Каталог компаній"
+msgstr "Directorio de empresas"
+
+msgid ""
+"Каталог компаній, продуктів і контактів для тих, хто шукає партнерів або "
+"постачальників."
+msgstr ""
+"Un directorio de empresas, productos y contactos para encontrar socios o "
+"proveedores."
+
+msgid "Каталог матеріалів"
+msgstr "Catálogo de artículos"
+
+msgid "Категорія"
+msgstr "Categoría"
+
+msgid "Категорія рослини"
+msgstr "Categoría de la planta"
+
+msgid "Категорії"
+msgstr "Categorías"
+
+msgid "Категорії реєстру"
+msgstr "Categorías del registro"
+
+msgid ""
+"Керуйте своїми оголошеннями: оновлюйте дату, редагуйте, активуйте або "
+"знімайте з публікації."
+msgstr ""
+"Gestiona tus anuncios: actualiza la fecha, edítalos, actívalos o retíralos."
+
+msgid "Керуйте статусами, редагуванням і датами актуальності."
+msgstr ""
+"Gestiona el estado, la edición y las fechas de caducidad de tus anuncios."
+
+msgid ""
+"Кожен полив, кожне добриво, пересадка, фото чи нотатка зберігаються у "
+"стрічці подій. Ви бачите повну історію догляду за рослиною — від посадки до "
+"архіву або пересадки."
+msgstr ""
+"Cada riego, abonado, trasplante, foto y nota queda en la cronología. "
+"Consulta el historial de cuidados de cada planta desde que se plantó hasta "
+"que se archivó o trasplantó."
+
+msgid "Колекція рослин"
+msgstr "Colección de plantas"
+
+msgid ""
+"Коли рослини довго не матимуть поливу або першого запису, їхні щоденники "
+"з’являться тут."
+msgstr ""
+"Aquí aparecerán los diarios de las plantas que lleven demasiado tiempo sin "
+"regar o sin una primera anotación."
+
+msgid "Коментарі"
+msgstr "Comentarios"
+
+msgid "Компаній у цій категорії поки немає."
+msgstr "Aún no hay empresas en esta categoría."
+
+msgid "Компаній: %(count)s"
+msgstr "Empresas: %(count)s"
+
+msgid "Компанії"
+msgstr "Empresas"
+
+msgid "Компанії в AgroMega"
+msgstr "Empresas en AgroMega"
+
+msgid "Компанії не знайдено."
+msgstr "No se han encontrado empresas."
+
+msgid "Контакти"
+msgstr "Contacto"
+
+msgid "Контакти →"
+msgstr "Contacto →"
+
+msgid "Контакти:"
+msgstr "Contacto:"
+
+msgid "Короткий опис"
+msgstr "Descripción breve"
+
+msgid "Коротко опишіть цей щоденник"
+msgstr "Describe brevemente este diario"
+
+msgid "Коротко опишіть, що продаєте або шукаєте."
+msgstr "Describe brevemente lo que vendes o buscas."
+
+msgid "Країна"
+msgstr "País"
+
+msgid "Країна походження сорту"
+msgstr "País de origen de la variedad"
+
+msgid "Культура"
+msgstr "Cultivo"
+
+msgid "Культура:"
+msgstr "Cultivo:"
+
+msgid "Кількість урожаю має бути більшою за 0."
+msgstr "La cantidad cosechada debe ser mayor que cero."
+
+msgid "Локація"
+msgstr "Ubicación"
+
+msgid "Локація:"
+msgstr "Ubicación:"
+
+msgid "Літня теплиця для овочів і зелені з регулярним поливом."
+msgstr "Invernadero de verano para hortalizas y hierbas con riego regular."
+
+msgid "Макс."
+msgstr "Máx."
+
+msgid "Максимум"
+msgstr "Máximo"
+
+msgid "Маркет"
+msgstr "Mercado"
+
+msgid "Матеріали"
+msgstr "Artículos"
+
+msgid "Матеріали посібника готуються до публікації."
+msgstr "El contenido de la guía se está preparando para su publicación."
+
+msgid "Матеріали про захист готуються до публікації."
+msgstr ""
+"Los artículos de protección del cultivo se están preparando para su "
+"publicación."
+
+msgid ""
+"Матеріали про рослинництво, садівництво, тваринництво, породи, сорти та "
+"догляд."
+msgstr ""
+"Artículos sobre cultivos, jardinería, ganadería, razas, variedades y "
+"cuidados."
+
+msgid "Матеріали, оголошення, Агромаркет, компанії та події."
+msgstr "Artículos, anuncios, AgroMarket, empresas y eventos."
+
+msgid "Матеріалів: %(count)s"
+msgstr "Contenidos: %(count)s"
+
+msgid "Маєте акаунт?"
+msgstr "¿Ya tienes una cuenta?"
+
+msgid "Медіана"
+msgstr "Mediana"
+
+msgid ""
+"Медіанна ціна та діапазон у %(currency)s. Точні значення доступні під "
+"графіком."
+msgstr ""
+"Mediana e intervalo de precios en %(currency)s. Los valores exactos figuran "
+"debajo del gráfico."
+
+msgid ""
+"Менше хаосу, більше ясності: уся важлива інформація про рослини зібрана в "
+"одному місці."
+msgstr ""
+"Encuentra en un mismo lugar la información importante sobre tus plantas."
+
+msgid ""
+"Ми використовуємо необхідні cookies для роботи сайту. Аналітичні та рекламні"
+" cookies запускаються тільки після вашого вибору."
+msgstr ""
+"Usamos cookies necesarias para el funcionamiento del sitio. Las cookies de "
+"análisis y publicidad solo se usan con tu permiso."
+
+msgid "Минулі події замість майбутніх"
+msgstr "Mostrar eventos pasados en lugar de próximos"
+
+msgid "Мова сайту"
+msgstr "Idioma del sitio"
+
+msgid ""
+"Можна додати до %(count)s фото. Перше фото буде показане в списку оголошень."
+msgstr ""
+"Puedes añadir hasta %(count)s fotos. La primera aparecerá en el listado de "
+"anuncios."
+
+msgid "Можна додати не більше %(count)s фото. Зараз доступно: %(available)s."
+msgstr ""
+"Puedes añadir un máximo de %(count)s fotos. Espacios restantes: "
+"%(available)s."
+
+msgid "Мої Оголошення"
+msgstr "Mis anuncios"
+
+msgid "Мої Щоденники"
+msgstr "Mis diarios"
+
+msgid "Мої оголошення"
+msgstr "Mis anuncios"
+
+msgid "Мої рослини"
+msgstr "Mis plantas"
+
+msgid "Мої щоденники"
+msgstr "Mis diarios"
+
+msgid "Мін."
+msgstr "Mín."
+
+msgid "Мінімум"
+msgstr "Mínimo"
+
+msgid "Місто"
+msgstr "Ciudad"
+
+msgid "Місто/село"
+msgstr "Localidad"
+
+msgid "На цій сторінці"
+msgstr "En esta página"
+
+msgid "Навігація особистого кабінету"
+msgstr "Navegación de la cuenta"
+
+msgid "Нагору"
+msgstr "Volver arriba"
+
+msgid "Надіслати"
+msgstr "Enviar"
+
+msgid "Назад"
+msgstr "Volver"
+
+msgid "Назад до щоденника"
+msgstr "Volver al diario"
+
+msgid "Назад до щоденників"
+msgstr "Volver a los diarios"
+
+msgid "Назад до історії"
+msgstr "Volver al historial"
+
+msgid "Назва"
+msgstr "Nombre"
+
+msgid "Назва події"
+msgstr "Nombre del evento"
+
+msgid "Назва рослини"
+msgstr "Nombre de la planta"
+
+msgid "Назва сорту"
+msgstr "Nombre de la variedad"
+
+msgid "Назва сорту (мовою заявника)"
+msgstr "Nombre de la variedad (en el idioma del solicitante)"
+
+msgid "Назва сорту (українською)"
+msgstr "Nombre de la variedad (en ucraniano)"
+
+msgid "Назва щоденника"
+msgstr "Nombre del diario"
+
+msgid "Найближчі події"
+msgstr "Próximos eventos"
+
+msgid "Найвища ціна"
+msgstr "Precio más alto"
+
+msgid "Найнижча ціна"
+msgstr "Precio más bajo"
+
+msgid "Налаштування"
+msgstr "Configuración"
+
+msgid "Налаштування cookies"
+msgstr "Configuración de cookies"
+
+msgid "Налаштування профілю"
+msgstr "Ajustes del perfil"
+
+msgid "Налаштувати"
+msgstr "Personalizar"
+
+msgid "Напишіть тему, контакт для відповіді та короткий опис питання."
+msgstr ""
+"Indica un asunto, los datos de contacto para la respuesta y una breve "
+"descripción de tu consulta."
+
+msgid "Наприклад 1.2"
+msgstr "Por ejemplo, 1,2"
+
+msgid "Наприклад, Помідори на балконі"
+msgstr "Por ejemplo, Tomates del balcón"
+
+msgid "Наприклад: Саджанці яблуні Голден"
+msgstr "Por ejemplo: plantones de manzano Golden Delicious"
+
+msgid "Наприклад: картопля, Гала, саджанці"
+msgstr "Por ejemplo: patatas, Gala, plantones"
+
+msgid "Наприклад: насіння, базилік, події"
+msgstr "Por ejemplo: semillas, albahaca, eventos"
+
+msgid "Населений пункт"
+msgstr "Localidad"
+
+msgid "Наступна"
+msgstr "Siguiente"
+
+msgid "Наступна сторінка"
+msgstr "Página siguiente"
+
+msgid "Наступна →"
+msgstr "Siguiente →"
+
+msgid ""
+"Натисніть точку, щоб побачити ціни за дату. Лінія з’єднує наявні записи."
+msgstr ""
+"Selecciona un punto para ver los precios de esa fecha. La línea conecta los "
+"registros disponibles."
+
+msgid "Не вдалося зберегти голос. Спробуйте ще раз."
+msgstr "No se pudo guardar tu voto. Inténtalo de nuevo."
+
+msgid "Не ведете облік рослин і важливих записів"
+msgstr ""
+"Te cuesta llevar un registro de tus plantas y de las notas importantes"
+
+msgid "Не вказано"
+msgstr "Sin especificar"
+
+msgid "Не додана до щоденника"
+msgstr "Sin diario asociado"
+
+msgid "Не забуваєте про полив і добрива"
+msgstr "Recuerda cuándo regar y abonar"
+
+msgid "Не можна перенести рослину в архівний щоденник."
+msgstr "No se puede trasladar la planta a un diario archivado."
+
+msgid "Не пам’ятаєте, коли востаннє поливали рослини"
+msgstr "No recuerdas cuándo regaste las plantas por última vez"
+
+msgid "Неактивне"
+msgstr "Inactivo"
+
+msgid ""
+"Недостатньо історії для графіка: потрібні спостереження щонайменше за два "
+"різні дні."
+msgstr ""
+"Para mostrar el gráfico hacen falta observaciones de precios de al menos dos"
+" días distintos."
+
+msgid "Немає подій за вибраними фільтрами"
+msgstr "No hay eventos que coincidan con los filtros"
+
+msgid ""
+"Немає рослин із простроченим поливом. Хороший момент додати фото або нотатку"
+" про стан росту."
+msgstr ""
+"Ninguna planta tiene el riego pendiente. Es un buen momento para añadir una "
+"foto o una nota sobre su crecimiento."
+
+msgid "Необов'язково. Вкажіть день, місяць і рік."
+msgstr "Opcional. Indica el día, el mes y el año."
+
+msgid "Необов'язково. Додайте прізвище, якщо хочете зробити профіль повнішим."
+msgstr "Opcional. Añade tus apellidos para completar tu perfil."
+
+msgid "Необхідні"
+msgstr "Necesarias"
+
+msgid "Нещодавно додане"
+msgstr "Añadido recientemente"
+
+msgid "Новини"
+msgstr "Noticias"
+
+msgid "Номер реєстрації"
+msgstr "Número de registro"
+
+msgid "Нотатка"
+msgstr "Nota"
+
+msgid "Нотатка до посадки"
+msgstr "Nota sobre la plantación"
+
+msgid "Ні"
+msgstr "No"
+
+msgid "Нічого не знайшли"
+msgstr "No se encontraron resultados"
+
+msgid ""
+"Оберіть групу культур, щоб перейти до списку сортів у державному реєстрі."
+msgstr ""
+"Elige un grupo de cultivos para ver las variedades del registro estatal."
+
+msgid "Оберіть дію та за потреби змініть дату перед збереженням."
+msgstr ""
+"Selecciona una acción y, si hace falta, cambia la fecha antes de guardarla."
+
+msgid "Оберіть етап і відкрийте потрібні матеріали."
+msgstr "Elige una etapa para consultar los artículos correspondientes."
+
+msgid "Оберіть категорію"
+msgstr "Selecciona una categoría"
+
+msgid "Оберіть культуру"
+msgstr "Elige un cultivo"
+
+msgid ""
+"Оберіть культуру або групу культур, щоб переглянути сорти, країну походження"
+" та пов'язані описи."
+msgstr ""
+"Elige un cultivo o un grupo de cultivos para consultar sus variedades, el "
+"país de origen y las descripciones relacionadas."
+
+msgid "Оберіть культуру, щоб побачити загальний діапазон її цін."
+msgstr "Elige un cultivo para ver su intervalo general de precios."
+
+msgid "Оберіть одиницю"
+msgstr "Selecciona una unidad"
+
+msgid "Оберіть одиницю виміру урожаю."
+msgstr "Selecciona una unidad de medida para la cosecha."
+
+msgid "Оберіть одну або кілька рослин, якщо дія не для всіх."
+msgstr ""
+"Selecciona una o varias plantas si la acción solo corresponde a algunas."
+
+msgid "Оберіть тип публікації, а далі ми покажемо потрібну форму."
+msgstr ""
+"Selecciona un tipo de publicación para abrir el formulario correspondiente."
+
+msgid ""
+"Оберіть хоча б одну рослину або застосуйте дію до всіх активних рослин."
+msgstr ""
+"Selecciona al menos una planta o aplica la acción a todas las plantas "
+"activas."
+
+msgid "Оберіть швидку дію"
+msgstr "Selecciona una acción rápida"
+
+msgid "Оберіть щоденник"
+msgstr "Selecciona un diario"
+
+msgid "Оберіть інший щоденник для перенесення."
+msgstr "Selecciona otro diario al que trasladar la planta."
+
+msgid "Оберіть, які рослини підлили у щоденнику “%(title)s”."
+msgstr "Selecciona las plantas que has regado en «%(title)s»."
+
+msgid "Обрати рослини"
+msgstr "Seleccionar plantas"
+
+msgid "Обрати існуючу рослину"
+msgstr "Seleccionar una planta existente"
+
+msgid "Огляд"
+msgstr "Resumen"
+
+msgid "Огляд догляду"
+msgstr "Resumen de cuidados"
+
+msgid "Огляд категорії"
+msgstr "Resumen de la categoría"
+
+msgid "Огляд матеріалів"
+msgstr "Resumen de los contenidos"
+
+msgid "Огляд подій"
+msgstr "Resumen de eventos"
+
+msgid "Огляд посібника"
+msgstr "Resumen de la guía"
+
+msgid "Огляд профілю"
+msgstr "Resumen del perfil"
+
+msgid "Огляд реєстру"
+msgstr "Resumen del registro"
+
+msgid "Огляд списку"
+msgstr "Resumen de la lista"
+
+msgid "Огляд списку сортів"
+msgstr "Resumen de la lista de variedades"
+
+msgid "Огляд цін за сортами"
+msgstr "Resumen de precios por variedad"
+
+msgid "Огляд щоденника"
+msgstr "Resumen del diario"
+
+msgid "Оголошення"
+msgstr "Anuncios"
+
+msgid ""
+"Оголошення аграрної сфери від бізнесу та приватних осіб. Оголошення з усіх "
+"куточків України. Додати, подивитись оголошення ви можете на нашому сайті"
+msgstr ""
+"Anuncios agrícolas de empresas y particulares de toda Ucrania. Consulta o "
+"publica un anuncio en nuestro sitio."
+
+msgid "Огірок · Томат · Базилік"
+msgstr "Pepino · Tomate · Albahaca"
+
+msgid "Огірок Роднічок F1"
+msgstr "Pepino Rodnichok F1"
+
+msgid "Огірок, томат, базилік"
+msgstr "Pepino, tomate y albahaca"
+
+msgid "Окремі щоденники для різних зон"
+msgstr "Diarios separados para distintas zonas de cultivo"
+
+msgid "Онлайн-щоденник для догляду за рослинами"
+msgstr "Diario de cuidados de plantas en línea"
+
+msgid ""
+"Онлайн-щоденник для рослин допомагає вести облік рослин, поливу, добрив, "
+"пересадки, фото й нотаток без хаосу в сезоні."
+msgstr ""
+"Mantén al día las plantas, los riegos, el abonado, los trasplantes, las "
+"fotos y las notas durante toda la temporada."
+
+msgid ""
+"Онлайн-щоденник для рослин і городу: ведіть облік поливу, добрив, пересадки,"
+" фото та нотаток. Зберігайте всю історію догляду за рослинами в одному "
+"місці."
+msgstr ""
+"Un diario en línea para tus plantas y tu huerto. Registra el riego, el "
+"abonado y los trasplantes, y reúne fotos, notas y todo el historial de "
+"cuidados en un mismo lugar."
+
+msgid "Онлайн-щоденник рослин, який спрощує догляд"
+msgstr "Un diario de plantas en línea que facilita los cuidados"
+
+msgid "Онови дію, щоб виправити текст, дату, швидку дію або додати фото."
+msgstr ""
+"Edita la acción para cambiar el texto, la fecha o el tipo de acción, o para "
+"añadir una foto."
+
+msgid "Онови опис щоденника або прив’яжи до нього додаткові рослини."
+msgstr "Actualiza la descripción del diario o vincúlale más plantas."
+
+msgid "Оновити"
+msgstr "Actualizar"
+
+msgid "Оновити щоденник"
+msgstr "Actualizar diario"
+
+msgid "Оновлено"
+msgstr "Actualizado"
+
+msgid "Оновлено:"
+msgstr "Actualizado:"
+
+msgid "Оновіть контакти, місто, фото профілю та базові дані."
+msgstr ""
+"Actualiza tus datos de contacto, ciudad, foto de perfil y datos básicos."
+
+msgid "Оновіть контактні дані, місто та фото профілю."
+msgstr "Actualiza tus datos de contacto, ciudad y foto de perfil."
+
+msgid "Опис"
+msgstr "Descripción"
+
+msgid "Опис оголошення"
+msgstr "Descripción del anuncio"
+
+msgid "Опис події"
+msgstr "Descripción del evento"
+
+msgid "Опис рослини"
+msgstr "Descripción de la planta"
+
+msgid "Опис ще не додано."
+msgstr "Aún no hay descripción."
+
+msgid "Опис:"
+msgstr "Descripción:"
+
+msgid "Опубліковано:"
+msgstr "Publicado:"
+
+msgid "Опублікувати"
+msgstr "Publicar"
+
+msgid "Опублікувати подію"
+msgstr "Publicar un evento"
+
+msgid "Опублікувати у фейсбук"
+msgstr "Compartir en Facebook"
+
+msgid "Опублікуйте пропозицію або оновіть інформацію для покупців."
+msgstr "Publica una oferta o actualiza la información para los compradores."
+
+msgid "Опублікуйте пропозицію, товар, послугу або запит для спільноти."
+msgstr ""
+"Publica una oferta, un producto, un servicio o una solicitud para la "
+"comunidad."
+
+msgid "Основні дії"
+msgstr "Acciones principales"
+
+msgid ""
+"Основні напрямки сайту зібрані так, щоб швидко перейти до читання, пошуку, "
+"публікації або ведення власних записів."
+msgstr ""
+"Lee artículos, busca en el sitio, publica contenido o lleva tus propios "
+"registros."
+
+msgid ""
+"Особиста сторінка для рослин, поливу, догляду та швидкого контролю "
+"актуальних записів."
+msgstr ""
+"Un espacio personal para registrar plantas, riegos y cuidados y consultar "
+"las últimas anotaciones."
+
+msgid "Особистий кабінет"
+msgstr "Mi cuenta"
+
+msgid "Остання дія"
+msgstr "Última acción"
+
+msgid "Останнє спостереження ·"
+msgstr "Última observación ·"
+
+msgid "Останнє спостереження · %(updated)s"
+msgstr "Última observación · %(updated)s"
+
+msgid "Останнє спостереження ціни:"
+msgstr "Última observación del precio:"
+
+msgid "Останні новини агросфери, тренди та корисні оновлення в одному місці."
+msgstr ""
+"Las últimas noticias, tendencias y novedades del sector agrícola en un solo "
+"lugar."
+
+msgid "Останні новини з аграрної сфери України."
+msgstr "Las últimas noticias del sector agrícola ucraniano."
+
+msgid "Останній запис історії ·"
+msgstr "Último registro del historial ·"
+
+msgid "Останній полив"
+msgstr "Último riego"
+
+msgid "Пароль"
+msgstr "Contraseña"
+
+msgid "Перевірених свіжих пропозицій поки немає."
+msgstr "Aún no hay ofertas recientes verificadas."
+
+msgid ""
+"Перевірені збіги назв сортів у свіжих пропозиціях AgroMega. Один продавець і"
+" сорт — одна пропозиція. Це огляд спостережуваних оголошень, а не всього "
+"ринку України."
+msgstr ""
+"Coincidencias verificadas de nombres de variedades en ofertas recientes de "
+"AgroMega. Cada vendedor cuenta una vez por variedad. Este resumen abarca los"
+" anuncios observados en AgroMega."
+
+msgid "Перевірте полив"
+msgstr "Revisa el riego"
+
+msgid "Переглядайте матеріали списком або перемкніться на алфавітний режим."
+msgstr "Consulta la lista o cambia a la vista alfabética."
+
+msgid "Переглянути"
+msgstr "Consultar"
+
+msgid "Переглянути всі рослини"
+msgstr "Ver todas las plantas"
+
+msgid "Переглянути компанії"
+msgstr "Ver empresas"
+
+msgid "Переглянути пропозиції"
+msgstr "Ver ofertas"
+
+msgid "Переглянути пропозиції в Агромаркеті →"
+msgstr "Ver ofertas en AgroMarket →"
+
+msgid "Переглянути пропозиції →"
+msgstr "Ver ofertas →"
+
+msgid "Переглянути пропозиції → %(entity_name)s"
+msgstr "Ver ofertas de %(entity_name)s →"
+
+msgid "Перегляньте активні рослини та швидко відкрийте їхні щоденники."
+msgstr "Consulta tus plantas activas y abre rápidamente sus diarios."
+
+msgid "Перегляньте корисні матеріали й пов'язані записи в цій категорії."
+msgstr "Consulta los artículos y las entradas relacionadas de esta categoría."
+
+msgid "Перегляньте профілі продавців цієї культури."
+msgstr "Consulta los perfiles de los vendedores de este cultivo."
+
+msgid ""
+"Перегляньте сорти за алфавітом і відкрийте публікації з описом, якщо вони "
+"доступні."
+msgstr ""
+"Consulta las variedades por orden alfabético y abre las descripciones "
+"disponibles."
+
+msgid ""
+"Перегляньте ціни продавців на всі сорти в таблиці або виберіть один сорт."
+msgstr ""
+"Consulta en la tabla los precios de los vendedores para todas las variedades"
+" o selecciona una sola."
+
+msgid "Перегляньте ціни та пропозиції продавців в Агромаркеті."
+msgstr "Consulta los precios y las ofertas de los vendedores en AgroMarket."
+
+msgid "Перейти до літери"
+msgstr "Ir a una letra"
+
+msgid "Перейти до продавця"
+msgstr "Ir al vendedor"
+
+msgid "Перейти до спільноти через ваш AgroMega акаунт."
+msgstr "Accede a la comunidad con tu cuenta de AgroMega."
+
+msgid "Перенести в щоденник"
+msgstr "Trasladar a un diario"
+
+msgid "Перенести рослину"
+msgstr "Trasladar planta"
+
+msgid "Пересадити"
+msgstr "Trasplantar"
+
+msgid "Пересадити рослину"
+msgstr "Trasplantar planta"
+
+msgid "Період"
+msgstr "Periodo"
+
+msgid "Період історії цін"
+msgstr "Periodo del historial de precios"
+
+msgid "Побачити більше"
+msgstr "Mostrar más"
+
+msgid "Побачити всі пропозиції"
+msgstr "Ver todas las ofertas"
+
+msgid "Пов'язані товари"
+msgstr "Productos relacionados"
+
+msgid "Повернутися до добірки"
+msgstr "Volver a la selección"
+
+msgid "Повернутися до редагування категорії"
+msgstr "Volver a la edición de la categoría"
+
+msgid "Повернутися на початок сторінки"
+msgstr "Volver al inicio de la página"
+
+msgid "Повна історія кожної рослини"
+msgstr "El historial completo de cada planta"
+
+msgid "Повний опис сорту"
+msgstr "Descripción completa de la variedad"
+
+msgid "Повідомлення відправлено! Дякуємо!"
+msgstr "Hemos enviado tu mensaje. ¡Gracias!"
+
+msgid "Подій поки немає"
+msgstr "Aún no hay eventos"
+
+msgid "Подій: %(count)s"
+msgstr "Eventos: %(count)s"
+
+msgid "Поділитись фото %(title)s"
+msgstr "Compartir una foto de %(title)s"
+
+msgid "Поділитися"
+msgstr "Compartir"
+
+msgid "Поділитися у Facebook"
+msgstr "Compartir en Facebook"
+
+msgid "Поділіться фото ваших улюбленців %(title)s з іншими користувачами"
+msgstr "Comparte tus fotos de %(title)s con otros usuarios"
+
+msgid "Подію"
+msgstr "Un evento"
+
+msgid "Подія закінчилась"
+msgstr "Este evento ha finalizado"
+
+msgid "Події"
+msgstr "Eventos"
+
+msgid "Події агросфери"
+msgstr "Eventos agrícolas"
+
+msgid "Позицій: %(count)s"
+msgstr "Entradas: %(count)s"
+
+msgid ""
+"Показано заявлені ціни з актуальних пропозицій. Фасування й умови продажу "
+"уточнюйте у продавців."
+msgstr ""
+"Se muestran los precios anunciados en las ofertas activas. Consulta el "
+"tamaño del envase y las condiciones de venta a los vendedores."
+
+msgid "Показати"
+msgstr "Mostrar"
+
+msgid "Показати застосування"
+msgstr "Mostrar usos"
+
+msgid "Показати ↓"
+msgstr "Mostrar ↓"
+
+msgid "Поки немає пропозицій."
+msgstr "Aún no hay ofertas."
+
+msgid "Полив"
+msgstr "Riego"
+
+msgid "Полив був %(date)s. Перевірте вологість ґрунту перед наступною дією."
+msgstr ""
+"Último riego: %(date)s. Comprueba la humedad de la tierra antes de la "
+"siguiente acción."
+
+msgid "Полив зафіксовано в щоденнику."
+msgstr "Se ha registrado el riego en el diario."
+
+msgid "Полив краще провести ввечері, щоб волога довше трималась у ґрунті."
+msgstr ""
+"Prueba a regar al atardecer para que la tierra conserve la humedad durante "
+"más tiempo."
+
+msgid "Полив, добрива, фото, нотатки, пересадка та важливі події поруч."
+msgstr ""
+"Reúne riegos, abonados, fotos, notas, trasplantes y otros eventos "
+"importantes."
+
+msgid "Поливів за тиждень"
+msgstr "Riegos esta semana"
+
+msgid "Політика cookies"
+msgstr "Política de cookies"
+
+msgid "Політика конфіденційності"
+msgstr "Política de privacidad"
+
+msgid "Попередня"
+msgstr "Anterior"
+
+msgid "Попередня сторінка"
+msgstr "Página anterior"
+
+msgid "Попередня історія в цьому щоденнику залишиться доступною."
+msgstr "Su historial anterior se podrá seguir consultando en este diario."
+
+msgid "Попередні сезони та завершені рослини збережені окремо."
+msgstr ""
+"Las temporadas anteriores y las plantas que ya no están activas se guardan "
+"por separado."
+
+msgid "Попередній перегляд"
+msgstr "Vista previa"
+
+msgid ""
+"Попередній перегляд збережених публічних матеріалів. Незбережені зміни не "
+"відображаються."
+msgstr ""
+"Vista previa del contenido público guardado. Los cambios sin guardar no se "
+"muestran."
+
+msgid "Попередній перегляд фото"
+msgstr "Vista previa de la foto"
+
+msgid "Популярні дії"
+msgstr "Acciones populares"
+
+msgid "Популярні категорії"
+msgstr "Categorías populares"
+
+msgid "Порада дня"
+msgstr "Consejo del día"
+
+msgid "Порівняння цін"
+msgstr "Comparación de precios"
+
+msgid "Порівняти ціни ↓"
+msgstr "Comparar precios ↓"
+
+msgid "Порівняти →"
+msgstr "Comparar →"
+
+msgid "Посаджено"
+msgstr "Plantación"
+
+msgid "Посади першу рослину і зафіксуй дату посадки."
+msgstr "Planta por primera vez y registra la fecha de plantación."
+
+msgid "Посадити рослину"
+msgstr "Plantar"
+
+msgid ""
+"Посадіть нову рослину або архівуйте щоденник, якщо він завершив своє "
+"призначення."
+msgstr "Planta una nueva planta o archiva el diario si ya no lo necesitas."
+
+msgid "Посилання скопійовано."
+msgstr "Enlace copiado."
+
+msgid "Послідовність практичних матеріалів готується."
+msgstr "Estamos preparando la serie de artículos prácticos."
+
+msgid "Поточне фото профілю"
+msgstr "Foto de perfil actual"
+
+msgid "Поточні фото оголошення"
+msgstr "Fotos actuales del anuncio"
+
+msgid "Потребують уваги"
+msgstr "Necesitan atención"
+
+msgid "Потрібне перенесення"
+msgstr "Hay que trasladarla"
+
+msgid "Потрібне уточнення:"
+msgstr "Falta información:"
+
+msgid "Потрібні для роботи сайту, безпеки, форм і збереження вашого вибору."
+msgstr ""
+"Son necesarias para el funcionamiento del sitio, la seguridad, los "
+"formularios y para guardar tus preferencias."
+
+msgid ""
+"Почати легко: створіть щоденник, додайте рослини і фіксуйте все, що важливо "
+"для догляду."
+msgstr ""
+"Empezar es fácil: crea un diario, añade plantas y registra lo que importa "
+"para sus cuidados."
+
+msgid "Початок"
+msgstr "Inicio"
+
+msgid "Почитати"
+msgstr "Leer artículos"
+
+msgid "Почніть вводити категорію"
+msgstr "Empieza a escribir una categoría"
+
+msgid "Почніть вводити місто"
+msgstr "Empieza a escribir el nombre de una ciudad"
+
+msgid "Почніть вводити назву та виберіть місто зі списку."
+msgstr "Empieza a escribir el nombre y selecciona una ciudad de la lista."
+
+msgid "Почніть вводити назву, сорт або категорію"
+msgstr "Empieza a escribir un nombre, una variedad o una categoría"
+
+msgid "Почніть вести щоденник рослин вже сьогодні 🌱"
+msgstr "Empieza hoy tu diario de plantas 🌱"
+
+msgid "Почніть історію"
+msgstr "Inicia el historial"
+
+msgid "Пошук"
+msgstr "Buscar"
+
+msgid "Пошук готується до роботи. Спробуйте трохи пізніше."
+msgstr "La búsqueda se está preparando. Vuelve a intentarlo más tarde."
+
+msgid "Пошук на сайті"
+msgstr "Buscar en el sitio"
+
+msgid "Пошук у подіях"
+msgstr "Buscar en los eventos"
+
+msgid "Правила оголошень"
+msgstr "Normas de los anuncios"
+
+msgid "Правила публікацій"
+msgstr "Normas de publicación"
+
+msgid "Практичний посібник"
+msgstr "Guía práctica"
+
+msgid "Прибрати"
+msgstr "Quitar"
+
+msgid ""
+"Призначення товару та фасування уточнюйте у продавця. Засоби захисту та "
+"добрива не враховуються як сорти."
+msgstr ""
+"Consulta al vendedor sobre el uso del producto y el tamaño del envase. El "
+"recuento de variedades excluye los fitosanitarios y los fertilizantes."
+
+msgid "Прийняти всі"
+msgstr "Aceptar todas"
+
+msgid "Приховати банер щоденника рослин"
+msgstr "Ocultar el aviso del diario de plantas"
+
+msgid "Про нас"
+msgstr "Quiénes somos"
+
+msgid "Про сорт →"
+msgstr "Sobre la variedad →"
+
+msgid "Продавець"
+msgstr "Vendedor"
+
+msgid "Продавців"
+msgstr "Vendedores"
+
+msgid "Продавців:"
+msgstr "Vendedores:"
+
+msgid "Продавців: %(count)s"
+msgstr "Vendedores: %(count)s"
+
+msgid "Пропозицій"
+msgstr "Ofertas"
+
+msgid "Пропозицій %(offers)s · продавців %(sellers)s"
+msgstr "Ofertas: %(offers)s · Vendedores: %(sellers)s"
+
+msgid "Пропозицій поки немає"
+msgstr "Aún no hay ofertas"
+
+msgid "Пропозицій:"
+msgstr "Ofertas:"
+
+msgid "Пропозицій: %(count)s"
+msgstr "Ofertas: %(count)s"
+
+msgid "Пропозицій: %(offers)s · Компаній: %(sellers)s"
+msgstr "Ofertas: %(offers)s · Empresas: %(sellers)s"
+
+msgid "Пропозицій: %(offers)s · Продавців: %(sellers)s"
+msgstr "Ofertas: %(offers)s · Vendedores: %(sellers)s"
+
+msgid "Пропозиція"
+msgstr "Oferta"
+
+msgid "Пропозиції"
+msgstr "Ofertas"
+
+msgid "Пропозиції (%(offers)s) · Продавці (%(sellers)s)"
+msgstr "Ofertas (%(offers)s) · Vendedores (%(sellers)s)"
+
+msgid ""
+"Пропозиції від користувачів: техніка, рослини, тварини, послуги та інші "
+"аграрні товари."
+msgstr ""
+"Anuncios de usuarios sobre maquinaria, plantas, animales, servicios y otros "
+"productos agrícolas."
+
+msgid ""
+"Пропозиції з вибраної категорії Агромаркету. Наявність, призначення товару "
+"та фасування уточнюйте у продавця."
+msgstr ""
+"Ofertas de la categoría de AgroMarket seleccionada. Consulta al vendedor la "
+"disponibilidad, el uso previsto y el tamaño del envase."
+
+msgid "Пропозиції продавців"
+msgstr "Ofertas de vendedores"
+
+msgid "Пропозиції продавців: %(entity_name)s"
+msgstr "Ofertas de vendedores: %(entity_name)s"
+
+msgid "Пропозиції сорту"
+msgstr "Ofertas de esta variedad"
+
+msgid "Пропозиції сорту %(title)s →"
+msgstr "Ofertas de %(title)s →"
+
+msgid "Профіль"
+msgstr "Perfil"
+
+msgid "Профіль →"
+msgstr "Perfil →"
+
+msgid "Прізвище"
+msgstr "Apellidos"
+
+msgid "Публікації"
+msgstr "Publicaciones"
+
+msgid "Публікації в категорії"
+msgstr "Artículos de esta categoría"
+
+msgid "Публікації в категорії %(category)s"
+msgstr "Publicaciones de la categoría %(category)s"
+
+msgid "Публікації за категоріями"
+msgstr "Publicaciones por categoría"
+
+msgid "Підказка з’явиться після першої дії"
+msgstr "El consejo aparecerá tras la primera acción"
+
+msgid "Підкатегорій: %(count)s"
+msgstr "Subcategorías: %(count)s"
+
+msgid "Підлив"
+msgstr "Riego"
+
+msgid "Підлити всі активні рослини"
+msgstr "Regar todas las plantas activas"
+
+msgid "Підрозділи категорії"
+msgstr "Secciones de la categoría"
+
+msgid "Підтвердження видалення"
+msgstr "Confirmar eliminación"
+
+msgid "Підтвердити перенесення"
+msgstr "Confirmar traslado"
+
+msgid "Підходить для грядок, теплиць, вазонів і домашніх рослин"
+msgstr "Para bancales, invernaderos, macetas y plantas de interior"
+
+msgid "Підібрати сорт"
+msgstr "Elegir una variedad"
+
+msgid "Після входу ми повернемо вас на цю форму."
+msgstr "Volverás a este formulario después de iniciar sesión."
+
+msgid ""
+"Після пересадки рослина зникне зі списку тих, що ростуть у цьому щоденнику, "
+"але її попередня історія тут залишиться доступною."
+msgstr ""
+"Tras el trasplante, la planta saldrá de la lista En crecimiento de este "
+"diario. Aquí podrás seguir consultando su historial anterior."
+
+msgid ""
+"Після посадки рослина з’явиться у вкладці Ростуть, а в історії щоденника "
+"збережеться перший запис із датою посадки."
+msgstr ""
+"Tras plantarla, aparecerá en En crecimiento. La primera anotación del "
+"historial guardará la fecha de plantación."
+
+msgid "РРРР-ММ-ДД"
+msgstr "AAAA-MM-DD"
+
+msgid "Регіон"
+msgstr "Región"
+
+msgid "Регіон компанії"
+msgstr "Región de la empresa"
+
+msgid "Редагувати"
+msgstr "Editar"
+
+msgid "Редагувати щоденник"
+msgstr "Editar diario"
+
+msgid "Редиска, рукола, салат"
+msgstr "Rábano, rúcula y lechuga"
+
+msgid "Режим перегляду"
+msgstr "Modo de visualización"
+
+msgid "Реклама"
+msgstr "Publicidad"
+
+msgid "Рекомендація для: %(target)s"
+msgstr "Recomendación para: %(target)s"
+
+msgid "Рекомендована зона для вирощування"
+msgstr "Zona de cultivo recomendada"
+
+msgid "Реєстр"
+msgstr "Registro"
+
+msgid "Реєстрація"
+msgstr "Registrarse"
+
+msgid "Розділи"
+msgstr "Secciones"
+
+msgid "Розділи AgroMega"
+msgstr "Explora AgroMega"
+
+msgid "Розділи Агромаркету"
+msgstr "Secciones de AgroMarket"
+
+msgid "Розділи культури"
+msgstr "Secciones del cultivo"
+
+msgid "Розділи особистого кабінету"
+msgstr "Secciones de la cuenta"
+
+msgid "Розділи посібника"
+msgstr "Secciones de la guía"
+
+msgid "Розділів: %(count)s"
+msgstr "Secciones: %(count)s"
+
+msgid "Рослин поки немає"
+msgstr "Aún no hay plantas"
+
+msgid "Рослина"
+msgstr "Planta"
+
+msgid ""
+"Рослина <strong>%(plant)s</strong> буде повністю видалена разом з її "
+"історією, діями та пов’язаними записами. Цю дію не можна скасувати."
+msgstr ""
+"<strong>%(plant)s</strong> se eliminará de forma permanente junto con su "
+"historial, su actividad y las anotaciones relacionadas. Esta acción no se "
+"puede deshacer."
+
+msgid ""
+"Рослина <strong>%(plant)s</strong> буде прибрана з щоденника "
+"<strong>%(diary)s</strong> і прив’язана до іншого активного щоденника."
+msgstr ""
+"Se quitará <strong>%(plant)s</strong> de <strong>%(diary)s</strong> y se "
+"vinculará a otro diario activo."
+
+msgid ""
+"Рослина <strong>%(plant)s</strong> зникне зі списку тих, що ростуть зараз, "
+"але її історія збережеться в архіві."
+msgstr ""
+"<strong>%(plant)s</strong> saldrá de la lista En crecimiento y su historial "
+"se conservará en el archivo."
+
+msgid ""
+"Рослина <strong>%(plant)s</strong> знову з’явиться серед тих, що ростуть, і "
+"для неї можна буде додавати нові дії."
+msgstr ""
+"<strong>%(plant)s</strong> volverá a la lista En crecimiento y podrás "
+"registrar nuevas acciones."
+
+msgid ""
+"Рослина перейде в Архів, зникне зі списку тих, що ростуть зараз, але її "
+"історія та всі попередні дії залишаться доступними."
+msgstr ""
+"La planta pasará de la lista En crecimiento al Archivo. Podrás seguir "
+"consultando su historial y las acciones anteriores."
+
+msgid "Рослини"
+msgstr "Plantas"
+
+msgid "Рослини в дії"
+msgstr "Plantas de esta acción"
+
+msgid "Рослини в щоденнику"
+msgstr "Plantas del diario"
+
+msgid ""
+"Рослини з історією не видаляються повністю. Їх можна завершити, і вони "
+"залишаться доступними в історії та фільтрах."
+msgstr ""
+"Las plantas con historial se conservan. Puedes darlas por finalizadas y "
+"seguirán disponibles en el historial y los filtros."
+
+msgid "Рослини щоденника"
+msgstr "Plantas del diario"
+
+msgid "Рослини:"
+msgstr "Plantas:"
+
+msgid "Росте"
+msgstr "En crecimiento"
+
+msgid "Ростуть"
+msgstr "En crecimiento"
+
+msgid "Ростуть 3"
+msgstr "3 en crecimiento"
+
+msgid "Ростуть зараз"
+msgstr "En crecimiento"
+
+msgid "Рік державної реєстрації"
+msgstr "Año de inscripción en el registro estatal"
+
+msgid "Свіжі оголошення аграрної тематики"
+msgstr "Anuncios agrícolas recientes"
+
+msgid "Селекціонер"
+msgstr "Obtentor"
+
+msgid "Скасувати"
+msgstr "Cancelar"
+
+msgid "Скинути"
+msgstr "Restablecer"
+
+msgid "Скинути фільтри"
+msgstr "Restablecer filtros"
+
+msgid "Скопіювати посилання"
+msgstr "Copiar enlace"
+
+msgid "Скопіюйте посилання вручну:"
+msgstr "Copia el enlace manualmente:"
+
+msgid "Скільки зібрали?"
+msgstr "¿Cuánto has cosechado?"
+
+msgid "Сорт"
+msgstr "Variedad"
+
+msgid "Сорт у реєстрі"
+msgstr "Variedad en el registro"
+
+msgid "Сорти"
+msgstr "Variedades"
+
+msgid "Сорти з каталогу"
+msgstr "Variedades del catálogo"
+
+msgid "Сорти з найбільшою кількістю актуальних пропозицій."
+msgstr "Variedades con más ofertas vigentes."
+
+msgid "Сортування"
+msgstr "Orden"
+
+msgid ""
+"Сортування групує ціни за валютою. Фасування, наявність і доставку уточнюйте"
+" у продавця."
+msgstr ""
+"Los precios se ordenan dentro de cada moneda. Consulta al vendedor sobre el "
+"tamaño del envase, las existencias y el envío."
+
+msgid "Сортувати"
+msgstr "Ordenar"
+
+msgid "Сортувати за ціною"
+msgstr "Ordenar por precio"
+
+msgid "Сортів за цими умовами не знайдено."
+msgstr "Ninguna variedad cumple estos criterios."
+
+msgid "Сортів із пропозиціями: %(count)s"
+msgstr "Variedades con ofertas: %(count)s"
+
+msgid "Сортів: %(count)s"
+msgstr "Variedades: %(count)s"
+
+msgid "Соцмережі"
+msgstr "Redes sociales"
+
+msgid "Список"
+msgstr "Lista"
+
+msgid "Список доступних категорій."
+msgstr "Lista de categorías disponibles."
+
+msgid "Список матеріалів"
+msgstr "Lista de contenidos"
+
+msgid "Спостереження AgroMega"
+msgstr "Observaciones de AgroMega"
+
+msgid "Спробувати"
+msgstr "Pruébalo"
+
+msgid "Спробувати ➜"
+msgstr "Pruébalo ➜"
+
+msgid "Спробуйте змінити фільтри або скинути їх, щоб побачити більше записів."
+msgstr "Cambia o restablece los filtros para ver más anotaciones."
+
+msgid "Спробуйте іншу назву, коротший запит або виберіть «Усе»."
+msgstr "Prueba con otro nombre, una búsqueda más corta o selecciona «Todo»."
+
+msgid "Спільнота"
+msgstr "Comunidad"
+
+msgid "Сталася помилка або сторінка ще в розробці."
+msgstr "Se ha producido un error o la página aún está en desarrollo."
+
+msgid "Статистика рослин"
+msgstr "Estadísticas de plantas"
+
+msgid "Статистика щоденника"
+msgstr "Estadísticas del diario"
+
+msgid "Статус оголошення:"
+msgstr "Estado del anuncio:"
+
+msgid ""
+"Створи щоденник для грядки, вазона або теплички, а потім прив’яжи до нього "
+"одну або кілька рослин."
+msgstr ""
+"Crea un diario para un bancal, una maceta o un invernadero y vincúlale una o"
+" varias plantas."
+
+msgid "Створи щоденник для грядки, вазона або теплички."
+msgstr "Crea un diario para un bancal, una maceta o un invernadero."
+
+msgid "Створити"
+msgstr "Crear"
+
+msgid "Створити акаунт"
+msgstr "Crear una cuenta"
+
+msgid "Створити оголошення"
+msgstr "Crear un anuncio"
+
+msgid ""
+"Створюйте окремі щоденники для грядок, вазонів і теплиць, додавайте рослини "
+"та фіксуйте полив, добрива, пересадку, фото й нотатки. Уся історія догляду "
+"зберігається в одному місці, щоб ви завжди бачили повну картину сезону."
+msgstr ""
+"Crea diarios distintos para bancales, macetas e invernaderos. Añade tus "
+"plantas, registra el riego, el abonado y los trasplantes, y guarda fotos y "
+"notas. Todos los registros quedan en un mismo lugar para que puedas ver cómo"
+" ha ido la temporada."
+
+msgid "Створіть новий щоденник для грядки, вазона або зони вирощування."
+msgstr "Crea un diario para un bancal, una maceta o una zona de cultivo."
+
+msgid ""
+"Створіть перше оголошення, щоб користувачі могли знайти вашу пропозицію."
+msgstr ""
+"Crea tu primer anuncio para que otros usuarios puedan encontrar tu oferta."
+
+msgid ""
+"Створіть свій перший щоденник і зберігайте всю історію догляду в одному "
+"місці."
+msgstr ""
+"Crea tu primer diario y guarda todo el historial de cuidados en un mismo "
+"lugar."
+
+msgid "Створіть щоденник"
+msgstr "Crea un diario"
+
+msgid ""
+"Створіть щоденник і додайте першу рослину — вона з’явиться тут автоматично."
+msgstr ""
+"Crea un diario y añade tu primera planta. Aparecerá aquí automáticamente."
+
+msgid "Сторінка %(current)s з %(total)s"
+msgstr "Página %(current)s de %(total)s"
+
+msgid "Сторінки результатів"
+msgstr "Páginas de resultados"
+
+msgid "Строк дії минув"
+msgstr "Caducado"
+
+msgid "Структуровані характеристики ще доповнюються."
+msgstr "Seguimos añadiendo características estructuradas."
+
+msgid "Сьогодні"
+msgstr "Hoy"
+
+msgid "Сьогодні варто перевірити %(count)s рослин"
+msgstr "Plantas que conviene revisar hoy: %(count)s"
+
+msgid "Сьогодні варто перевірити %(count)s рослин."
+msgstr "Plantas que conviene revisar hoy: %(count)s."
+
+msgid ""
+"Сьогодні варто перевірити %(count)s рослин. Останній полив був %(date)s."
+msgstr "Plantas que conviene revisar hoy: %(count)s. Último riego: %(date)s."
+
+msgid "Так"
+msgstr "Sí"
+
+msgid "Такої сторінки не існує."
+msgstr "Esta página no existe."
+
+msgid "Текст"
+msgstr "Texto"
+
+msgid "Телефон"
+msgstr "Teléfono"
+
+msgid "Телефон, email або інший спосіб зв'язку"
+msgstr "Teléfono, correo electrónico u otro medio de contacto"
+
+msgid "Теплиця"
+msgstr "Invernadero"
+
+msgid "Тип"
+msgstr "Tipo"
+
+msgid "Тип дії"
+msgstr "Tipo de acción"
+
+msgid "Тип ресурсу"
+msgstr "Tipo de resultado"
+
+msgid "Товари"
+msgstr "Productos"
+
+msgid "Томат"
+msgstr "Tomate"
+
+msgid "Томат де Барао"
+msgstr "Tomate De Barao"
+
+msgid "Топ щоденник"
+msgstr "Diario destacado"
+
+msgid "У вас поки немає активних щоденників"
+msgstr "Aún no tienes diarios activos"
+
+msgid "У вас поки немає оголошень"
+msgstr "Aún no tienes anuncios"
+
+msgid "У вибраній категорії поки немає актуальних пропозицій із цінами."
+msgstr "Aún no hay ofertas vigentes con precios en la categoría seleccionada."
+
+msgid ""
+"У вкладці Ростуть — рослини, за якими ви доглядаєте зараз. В Архіві — "
+"завершені рослини з доступною історією та можливістю відновлення."
+msgstr ""
+"En crecimiento muestra las plantas que cuidas ahora. En Archivo puedes "
+"consultar el historial de las plantas que ya no están activas y "
+"restaurarlas."
+
+msgid ""
+"У догляді все спокійно. Продовжуйте фіксувати полив, фото, врожай і важливі "
+"зміни."
+msgstr ""
+"Tus plantas van bien. Sigue registrando los riegos, las fotos, las cosechas "
+"y los cambios importantes."
+
+msgid ""
+"У кілька простих кроків ви переходите від хаотичних згадок до зрозумілої "
+"системи, де вся історія рослин завжди перед очима."
+msgstr ""
+"En unos pocos pasos, tus notas dispersas se convierten en un diario donde es"
+" fácil consultar todo el historial de las plantas."
+
+msgid "У цьому щоденнику зараз немає активних рослин"
+msgstr "No hay plantas activas en este diario"
+
+msgid "У цьому щоденнику немає активних рослин"
+msgstr "No hay plantas activas en este diario"
+
+msgid ""
+"У цьому щоденнику немає активних рослин. Додайте нову рослину, щоб створити "
+"дію."
+msgstr ""
+"Este diario no tiene plantas activas. Añade una planta nueva antes de "
+"registrar una acción."
+
+msgid "У цій категорії немає пропозицій."
+msgstr "No hay ofertas en esta categoría."
+
+msgid "У цій категорії поки немає активних оголошень."
+msgstr "Aún no hay anuncios activos en esta categoría."
+
+msgid "У цій категорії поки немає актуальних пропозицій із цінами."
+msgstr "Aún no hay ofertas vigentes con precios en esta categoría."
+
+msgid "У цій категорії поки немає пропозицій за правилами Агромаркету."
+msgstr ""
+"Aún no hay ofertas en esta categoría que cumplan las normas de AgroMarket."
+
+msgid "Увага"
+msgstr "Necesita atención"
+
+msgid ""
+"Увійдіть, щоб оголошення було прив'язане до профілю і його можна було "
+"редагувати."
+msgstr ""
+"Inicia sesión para vincular el anuncio a tu perfil y poder editarlo después."
+
+msgid "Увійдіть, якщо хочете керувати подією з профілю"
+msgstr "Inicia sesión para gestionar el evento desde tu perfil"
+
+msgid "Увійти"
+msgstr "Iniciar sesión"
+
+msgid "Увійти або зареєструватися"
+msgstr "Inicia sesión o regístrate"
+
+msgid "Увійти в обліковий запис"
+msgstr "Accede a tu cuenta"
+
+msgid "Увійти через соціальну мережу"
+msgstr "Inicia sesión con una cuenta de redes sociales"
+
+msgid "Увімкніть JavaScript, щоб побачити випадкові публікації."
+msgstr "Habilita JavaScript para ver sugerencias de artículos."
+
+msgid ""
+"Український агропортал про культури, сорти, події, компанії та оголошення. "
+"Шукайте потрібну інформацію, ведіть щоденник рослин і додавайте власні "
+"матеріали."
+msgstr ""
+"Portal agrícola de Ucrania sobre cultivos, variedades, eventos, empresas y "
+"anuncios. Busca información, lleva un diario de plantas y publica tu propio "
+"contenido."
+
+msgid "Умови"
+msgstr "Condiciones"
+
+msgid "Умови користування"
+msgstr "Condiciones de uso"
+
+msgid "Урожай"
+msgstr "Cosecha"
+
+msgid "Урожай сезону"
+msgstr "Cosecha de la temporada"
+
+msgid "Усе"
+msgstr "Todo"
+
+msgid "Усе в розділі «%(title)s»"
+msgstr "Todo en «%(title)s»"
+
+msgid "Усе під контролем"
+msgstr "Todo bajo control"
+
+msgid "Усміхнений агроном"
+msgstr "Una persona que cultiva, con una sonrisa"
+
+msgid "Усі"
+msgstr "Todo"
+
+msgid "Усі дії в одному місці"
+msgstr "Todas tus acciones en un mismo lugar"
+
+msgid "Усі записи зберігаються в одному місці"
+msgstr "Guarda todas las anotaciones en un lugar"
+
+msgid "Усі записи зберігаються в таймлайні й доступні в будь-який момент."
+msgstr ""
+"Todas las anotaciones se guardan en la cronología y se pueden consultar en "
+"cualquier momento."
+
+msgid ""
+"Усі записи про догляд за рослинами зберігаються в одному місці, щоб ви "
+"бачили повну історію кожної рослини та кожної зони вирощування."
+msgstr ""
+"Todos los registros de cuidados quedan en un mismo lugar para que puedas "
+"consultar el historial completo de cada planta y zona de cultivo."
+
+msgid "Усі категорії"
+msgstr "Todas las categorías"
+
+msgid "Усі матеріали"
+msgstr "Todos los artículos"
+
+msgid "Усі оголошення категорії"
+msgstr "Todos los anuncios de esta categoría"
+
+msgid "Усі пропозиції категорії →"
+msgstr "Todas las ofertas de la categoría →"
+
+msgid "Усі регіони"
+msgstr "Todas las regiones"
+
+msgid "Усі рослини завершені. Посадіть нову рослину або архівуйте щоденник."
+msgstr ""
+"Todas las plantas han completado su ciclo. Planta algo nuevo o archiva el "
+"diario."
+
+msgid "Усі сорти"
+msgstr "Todas las variedades"
+
+msgid "Усі сорти вибраної категорії · Пропозицій: %(offers)s"
+msgstr ""
+"Todas las variedades de la categoría seleccionada · Ofertas: %(offers)s"
+
+msgid "Файл не вибрано"
+msgstr "Ningún archivo seleccionado"
+
+msgid "Фасування та одиницю уточнюйте у продавця."
+msgstr "Consulta el tamaño del envase y la unidad al vendedor."
+
+msgid "Фото"
+msgstr "Foto"
+
+msgid "Фото %(number)s додано"
+msgstr "Se ha añadido la foto %(number)s"
+
+msgid "Фото 2"
+msgstr "Foto 2"
+
+msgid "Фото 3"
+msgstr "Foto 3"
+
+msgid "Фото 4"
+msgstr "Foto 4"
+
+msgid "Фото не обрано"
+msgstr "Ninguna foto seleccionada"
+
+msgid "Фото рослини"
+msgstr "Foto de la planta"
+
+msgid "Фіксуйте дії"
+msgstr "Registra tus acciones"
+
+msgid "Фіксуйте полив, догляд, фото, урожай і стан рослин."
+msgstr ""
+"Registra los riegos, los cuidados, las fotos, la cosecha y el estado de las "
+"plantas."
+
+msgid "Фільтр"
+msgstr "Filtro"
+
+msgid "Фільтр щоденників"
+msgstr "Filtrar diarios"
+
+msgid "Фільтри"
+msgstr "Filtros"
+
+msgid "Фільтрувати"
+msgstr "Filtrar"
+
+msgid "Характеристики"
+msgstr "Características"
+
+msgid "Характеристики сорту"
+msgstr "Características de la variedad"
+
+msgid "Хвороби й захист"
+msgstr "Enfermedades y protección del cultivo"
+
+msgid "Хвороби, шкідники та захист"
+msgstr "Enfermedades, plagas y protección del cultivo"
+
+msgid ""
+"Це допомагає швидко перевірити попередній догляд, не забути важливі дії й "
+"краще розуміти, що впливає на ріст рослин."
+msgstr ""
+"Consulta rápidamente los cuidados anteriores, recuerda las tareas "
+"importantes y entiende mejor qué influye en el crecimiento de las plantas."
+
+msgid ""
+"Це незворотна дія: рослина буде повністю видалена разом з її історією та "
+"пов’язаними записами."
+msgstr ""
+"Esta acción es irreversible. Se eliminarán la planta, su historial y las "
+"anotaciones relacionadas."
+
+msgid "Цей email використовується для входу та повідомлень облікового запису."
+msgstr "Este correo se usa para iniciar sesión y recibir avisos de la cuenta."
+
+msgid "Цей переклад ще недоступний. Показано оригінал."
+msgstr "Esta traducción no está disponible. Estás viendo el original."
+
+msgid "Ці контакти побачать користувачі, які зацікавляться оголошенням."
+msgstr "Las personas interesadas en el anuncio verán estos datos de contacto."
+
+msgid "Цікавинки на додачу"
+msgstr "Más por descubrir"
+
+msgid "Цін для порівняння поки немає."
+msgstr "Aún no hay precios que comparar."
+
+msgid "Ціна"
+msgstr "Precio"
+
+msgid "Ціна потребує оновлення."
+msgstr "El precio está pendiente de actualizar."
+
+msgid "Ціна продавця"
+msgstr "Precio del vendedor"
+
+msgid "Ціна:"
+msgstr "Precio:"
+
+msgid "Ціни"
+msgstr "Precios"
+
+msgid "Ціни відсортовано в межах кожної валюти."
+msgstr "Los precios se ordenan dentro de cada moneda."
+
+msgid "Ціни серед пропозицій AgroMega"
+msgstr "Precios de las ofertas de AgroMega"
+
+msgid "Чинних пропозицій немає."
+msgstr "No hay ofertas vigentes."
+
+msgid "Чинних пропозицій продавців поки немає."
+msgstr "Aún no hay ofertas activas de vendedores."
+
+msgid "Читати"
+msgstr "Leer"
+
+msgid "Читати далі"
+msgstr "Seguir leyendo"
+
+msgid "Читати опис"
+msgstr "Leer la descripción"
+
+msgid "Чому варто вести щоденник рослин"
+msgstr "Por qué llevar un diario de plantas"
+
+msgid ""
+"Швидкий доступ до ваших оголошень, щоденників рослин, налаштувань профілю та"
+" форуму AgroMega."
+msgstr ""
+"Acceso rápido a tus anuncios, diarios de plantas, ajustes del perfil y al "
+"foro de AgroMega."
+
+msgid ""
+"Швидкий доступ до зон вирощування, останніх дій і рослин, які ростуть зараз."
+msgstr ""
+"Acceso rápido a las zonas de cultivo, la actividad reciente y las plantas en"
+" crecimiento."
+
+msgid ""
+"Швидко знайдіть матеріал за першою літерою або відфільтруйте записи за "
+"країною."
+msgstr "Busca entradas por su letra inicial o fíltralas por país."
+
+msgid "Швидку дію “Підлив” додано до історії"
+msgstr "Se ha añadido el riego al historial"
+
+msgid "Швидкі дії"
+msgstr "Acciones rápidas"
+
+msgid "Шукати"
+msgstr "Buscar"
+
+msgid "Ще корисні матеріали"
+msgstr "Más artículos útiles"
+
+msgid "Ще немає"
+msgstr "Aún no hay"
+
+msgid "Ще немає дій"
+msgstr "Aún no hay acciones"
+
+msgid "Ще немає жодної дії"
+msgstr "Aún no se ha registrado ninguna acción"
+
+msgid "Що робимо сьогодні?"
+msgstr "¿Qué quieres hacer hoy?"
+
+msgid "Що сталося?"
+msgstr "¿Qué ha pasado?"
+
+msgid "Що хочете додати?"
+msgstr "¿Qué quieres añadir?"
+
+msgid "Що шукаємо?"
+msgstr "¿Qué estás buscando?"
+
+msgid "Що шукаєте?"
+msgstr "¿Qué estás buscando?"
+
+msgid "Щоденник"
+msgstr "Diario"
+
+msgid ""
+"Щоденник буде перенесено в архів. Його рослини, дії та історія залишаться "
+"доступними для перегляду. Ви зможете знайти його у вкладці Архів."
+msgstr ""
+"El diario se moverá a la pestaña Archivo. Podrás seguir consultando sus "
+"plantas, acciones e historial."
+
+msgid "Щоденник для городу: полив, догляд і історія рослин."
+msgstr "Diario del huerto: riego, cuidados e historial de las plantas."
+
+msgid "Щоденник для рослин"
+msgstr "Diario de plantas"
+
+msgid ""
+"Щоденник збере в одному місці рослини, історію дій і підказки саме для цієї "
+"зони вирощування."
+msgstr ""
+"El diario reúne las plantas, el historial de acciones y los consejos para "
+"esa zona de cultivo."
+
+msgid "Щоденник рослин"
+msgstr "Diario de plantas"
+
+msgid ""
+"Щоденник рослин зберігає полив, добрива, фото, пересадку та всю історію "
+"догляду в одному місці, щоб ви бачили актуальний стан рослин без хаосу в "
+"записах і згадках з памʼяті."
+msgstr ""
+"El diario reúne riegos, abonados, fotos, trasplantes y todo el historial de "
+"cuidados para que sepas cómo están tus plantas sin buscar entre notas "
+"dispersas."
+
+msgid ""
+"Щоденник рослин онлайн — догляд за рослинами, полив, добрива та історія "
+"догляду"
+msgstr ""
+"Diario de plantas en línea para el riego, el abonado y el historial de "
+"cuidados"
+
+msgid ""
+"Щоденник рослин працює просто: спочатку створи зону вирощування, потім "
+"посади рослину і додавай дії в історію."
+msgstr ""
+"El diario es sencillo: crea una zona de cultivo, añade una planta y registra"
+" las acciones."
+
+msgid "Щоденник уже доступний — порада завантажиться окремо."
+msgstr "El diario ya está disponible. El consejo se cargará por separado."
+
+msgid "Щоденник ще не має жодної дії"
+msgstr "Aún no hay acciones en este diario"
+
+msgid "Щоденники"
+msgstr "Diarios"
+
+msgid "Щоденники користувачів"
+msgstr "Diarios de usuarios"
+
+msgid "Щоденники користувачів по вирощування рослин та догляду за тваринами"
+msgstr ""
+"Diarios de usuarios sobre el cultivo de plantas y el cuidado de animales."
+
+msgid "Як вирощувати"
+msgstr "Cómo cultivar"
+
+msgid "Як почати"
+msgstr "Cómo empezar"
+
+msgid "Як працює щоденник рослин?"
+msgstr "¿Cómo funciona el diario de plantas?"
+
+msgid ""
+"Якщо дія не для всіх рослин, зніми галочку й вибери лише ті рослини, до яких"
+" вона стосується."
+msgstr ""
+"Si la acción no es para todas las plantas, desmarca la casilla y selecciona "
+"solo las plantas a las que se aplica."
+
+msgid ""
+"Якщо щоденник знову знадобиться, його можна буде відновити пізніше без "
+"втрати історії."
+msgstr "Podrás restaurar este diario más adelante y conservar su historial."
+
+msgid "Якщо ґрунт сухий, додайте швидку дію поливу."
+msgstr "Si la tierra está seca, registra un riego rápido."
+
+msgid "або через email"
+msgstr "o usa tu correo electrónico"
+
+msgid "активних рослин без записів"
+msgstr "plantas activas sin anotaciones"
+
+msgid "активні рослини"
+msgstr "plantas activas"
+
+msgid "в категорії"
+msgstr "en la categoría"
+
+msgid "в категорії %(category)s"
+msgstr "en %(category)s"
+
+msgid "від %(minimum)s"
+msgstr "desde %(minimum)s"
+
+msgid "грн."
+msgstr "UAH"
+
+msgid "до"
+msgstr "hasta"
+
+msgid "до %(date)s"
+msgstr "hasta el %(date)s"
+
+msgid "до %(maximum)s"
+msgstr "hasta %(maximum)s"
+
+msgid "додайте збір урожаю"
+msgstr "registra una cosecha"
+
+msgid "додайте перші дії"
+msgstr "registra tus primeras acciones"
+
+msgid "дій"
+msgstr "acciones"
+
+msgid "з %(date)s"
+msgstr "desde %(date)s"
+
+msgid "з цього щоденника"
+msgstr "de este diario"
+
+msgid "завершені"
+msgstr "finalizadas"
+
+msgid "наша facebook сторінка"
+msgstr "Nuestra página de Facebook"
+
+msgid "немає термінових сигналів"
+msgstr "sin avisos urgentes"
+
+msgid "опис готується"
+msgstr "Descripción en preparación"
+
+msgid "останній %(date)s"
+msgstr "último: %(date)s"
+
+msgid "останній збір · %(date)s"
+msgstr "última cosecha · %(date)s"
+
+msgid "останній полив був %(date)s"
+msgstr "último riego: %(date)s"
+
+msgid "почніть з першої дії"
+msgstr "empieza por registrar una acción"
+
+msgid "рослин чекають першого запису"
+msgstr "plantas que esperan su primera anotación"
+
+msgid "ростуть"
+msgstr "en crecimiento"
+
+msgid "у %(count)s щоденниках"
+msgstr "Diarios: %(count)s"
+
+msgid "усього"
+msgstr "en total"
+
+msgid "усі активні рослини мають історію"
+msgstr "todas las plantas activas tienen historial"
+
+msgid "усі рослини мають історію"
+msgstr "todas las plantas tienen historial"
+
+msgid "ще не було"
+msgstr "ninguno aún"
+
+msgid "ще не збирали"
+msgstr "todavía sin cosechas"
+
+msgid "і зафіксуйте старт її історії."
+msgstr "e inicia su historial."
+
+msgid "← Попередня"
+msgstr "← Anterior"
+
+msgid "← Усі сорти"
+msgstr "← Todas las variedades"
+
+msgid "↻ Повернути 90°"
+msgstr "↻ Girar 90°"
+
+msgid "▣ Усі активні"
+msgstr "▣ Todas las plantas activas"
+
+msgid "☑ Обрати рослини"
+msgstr "☑ Seleccionar plantas"
+
+msgid "💧 Підлив"
+msgstr "💧 Riego"
+
+msgid "Завантажте оригінал перед збереженням чернетки перекладу."
+msgstr "Cargue el original antes de guardar el borrador de la traducción."
+
+msgid "Оригінал"
+msgstr "Original"
+
+msgid "Завантажити оригінал"
+msgstr "Cargar original"
+
+msgid "Актуальність джерела"
+msgstr "Vigencia de la fuente"
+
+msgid "Актуальне"
+msgstr "Actualizada"
+
+msgid "Потребує звірки"
+msgstr "Requiere revisión"

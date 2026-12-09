@@ -1,49 +1,54 @@
 {% extends "pro_auth/profile/profile_base.html" %}
+{% load i18n %}
 {% block profile_content %}
+    {% translate "Без категорії" as no_category %}
+    {% translate "Не вказано" as unspecified %}
     <div class="profile-plant-library">
         <header class="profile-plant-library__hero">
             <div>
                 <a class="profile-diary-detail-back"
                    href="{% url 'pro_auth:profile-diary-list' %}">
                     <span aria-hidden="true">←</span>
-                    <span>До щоденників</span>
+                    <span>{% translate "До щоденників" %}</span>
                 </a>
-                <p class="profile-diary-eyebrow">Колекція рослин</p>
-                <h1>Мої рослини</h1>
+                <p class="profile-diary-eyebrow">{% translate "Колекція рослин" %}</p>
+                <h1>{% translate "Мої рослини" %}</h1>
                 <p class="profile-plant-library__lead">
-                    Всі рослини з ваших щоденників, їхній стан, історія та ключові дані в одному місці.
+                    {% translate "Всі рослини з ваших щоденників, їхній стан, історія та ключові дані в одному місці." %}
                 </p>
             </div>
-            <div class="profile-plant-library__summary" aria-label="Статистика рослин">
+            <div class="profile-plant-library__summary"
+                 aria-label="{% translate "Статистика рослин" %}">
                 <div>
                     <strong>{{ plants|length }}</strong>
-                    <span>усього</span>
+                    <span>{% translate "усього" %}</span>
                 </div>
                 <div>
                     <strong>{{ active_plants|length }}</strong>
-                    <span>ростуть</span>
+                    <span>{% translate "ростуть" %}</span>
                 </div>
                 <div>
                     <strong>{{ completed_plants|length }}</strong>
-                    <span>завершені</span>
+                    <span>{% translate "завершені" %}</span>
                 </div>
             </div>
         </header>
         {% if plants %}
-            <section class="profile-plant-library__grid" aria-label="Всі рослини">
+            <section class="profile-plant-library__grid"
+                     aria-label="{% translate "Всі рослини" %}">
                 {% for plant in plants %}
                     <article class="profile-plant-library-card profile-plant-library-card--{{ plant.status }}">
                         <header class="profile-plant-library-card__header">
                             <span class="profile-plant-library-card__icon" aria-hidden="true">{{ plant.plant_emoji }}</span>
                             <div class="profile-plant-library-card__heading">
-                                <p>{{ plant.category.value|default:"Без категорії" }}</p>
+                                <p>{{ plant.category.value|default:no_category }}</p>
                                 <h2>{{ plant.display_name }}</h2>
                             </div>
                             <span class="profile-plant-library-card__status">
                                 {% if plant.status == "active" %}
-                                    Росте
+                                    {% translate "Росте" %}
                                 {% else %}
-                                    Завершена
+                                    {% translate "Завершена" %}
                                 {% endif %}
                             </span>
                         </header>
@@ -51,64 +56,66 @@
                             <p class="profile-plant-library-card__description">{{ plant.description|striptags|truncatechars:180 }}</p>
                         {% else %}
                             <p class="profile-plant-library-card__description profile-plant-library-card__description--empty">
-                                Опис ще не додано.
+                                {% translate "Опис ще не додано." %}
                             </p>
                         {% endif %}
                         <dl class="profile-plant-library-card__facts">
                             <div>
-                                <dt>Сорт</dt>
+                                <dt>{% translate "Сорт" %}</dt>
                                 <dd>
-                                    {{ plant.variety|default:"Не вказано" }}
+                                    {{ plant.variety|default:unspecified }}
                                 </dd>
                             </div>
                             <div>
-                                <dt>Власна назва</dt>
+                                <dt>{% translate "Власна назва" %}</dt>
                                 <dd>
-                                    {{ plant.title|default:"Не вказано" }}
+                                    {{ plant.title|default:unspecified }}
                                 </dd>
                             </div>
                             <div>
-                                <dt>Посаджено</dt>
+                                <dt>{% translate "Посаджено" %}</dt>
                                 <dd>
                                     {{ plant.plant_date|date:"d.m.Y" }}
                                 </dd>
                             </div>
                             <div>
-                                <dt>Вік</dt>
+                                <dt>{% translate "Вік" %}</dt>
                                 <dd>
-                                    {{ plant.age_days }} дн.
+                                    {% blocktranslate with count=plant.age_days %}{{ count }} дн.{% endblocktranslate %}
                                 </dd>
                             </div>
                             {% if plant.completed_at %}
                                 <div>
-                                    <dt>Завершено</dt>
+                                    <dt>{% translate "Завершено" %}</dt>
                                     <dd>
                                         {{ plant.completed_at|date:"d.m.Y" }}
                                     </dd>
                                 </div>
                             {% endif %}
                             <div>
-                                <dt>Дій</dt>
+                                <dt>{% translate "Дій" %}</dt>
                                 <dd>
                                     {{ plant.diary_items_count }}
                                 </dd>
                             </div>
                         </dl>
                         <div class="profile-plant-library-card__diaries">
-                            <p>Щоденники</p>
+                            <p>{% translate "Щоденники" %}</p>
                             <div>
                                 {% for diary in plant.profile_diaries %}
                                     <a href="{% url 'pro_auth:profile-diary-detail' pk=diary.id %}">
                                         {{ diary.title }}
-                                        {% if diary.is_archived %}· архів{% endif %}
+                                        {% if diary.is_archived %}
+                                            {% translate "· архів" %}
+                                        {% endif %}
                                     </a>
                                 {% empty %}
-                                    <span>Не додана до щоденника</span>
+                                    <span>{% translate "Не додана до щоденника" %}</span>
                                 {% endfor %}
                             </div>
                         </div>
                         <div class="profile-plant-library-card__latest">
-                            <p>Остання дія</p>
+                            <p>{% translate "Остання дія" %}</p>
                             {% if plant.latest_diary_item %}
                                 <div class="profile-plant-library-card__latest-main">
                                     <strong>{{ plant.latest_diary_item.get_action_type_display }}</strong>
@@ -121,14 +128,14 @@
                                     <span>{{ plant.latest_diary_item.description|striptags|truncatechars:100 }}</span>
                                 {% endif %}
                             {% else %}
-                                <span>Дій ще немає.</span>
+                                <span>{% translate "Дій ще немає." %}</span>
                             {% endif %}
                         </div>
                         <footer class="profile-plant-library-card__footer">
-                            <span>Додано {{ plant.created|date:"d.m.Y" }}</span>
+                            <span>{% blocktranslate with date=plant.created|date:"d.m.Y" %}Додано {{ date }}{% endblocktranslate %}</span>
                             {% if plant.profile_diaries %}
                                 <a href="{% url 'pro_auth:profile-diary-detail' pk=plant.profile_diaries.0.id %}">
-                                    Відкрити щоденник <span aria-hidden="true">→</span>
+                                    {% translate "Відкрити щоденник" %} <span aria-hidden="true">→</span>
                                 </a>
                             {% endif %}
                         </footer>
@@ -138,10 +145,10 @@
         {% else %}
             <section class="profile-plant-library__empty">
                 <span aria-hidden="true">🌱</span>
-                <h2>Рослин поки немає</h2>
-                <p>Створіть щоденник і додайте першу рослину — вона з’явиться тут автоматично.</p>
+                <h2>{% translate "Рослин поки немає" %}</h2>
+                <p>{% translate "Створіть щоденник і додайте першу рослину — вона з’явиться тут автоматично." %}</p>
                 <a class="btn am-btn am-btn--primary"
-                   href="{% url 'pro_auth:profile-diary-add' %}">+ Додати щоденник</a>
+                   href="{% url 'pro_auth:profile-diary-add' %}">{% translate "+ Додати щоденник" %}</a>
             </section>
         {% endif %}
     </div>

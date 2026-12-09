@@ -3,9 +3,11 @@ import json
 from ckeditor.widgets import CKEditorWidget
 from dal import autocomplete
 from django import forms
-from django.contrib import admin
-from django.core.exceptions import PermissionDenied
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.db.models import Count
+from django.urls import reverse
 from django.utils.html import format_html
 from mptt.admin import TreeRelatedFieldListFilter
 from mptt.forms import TreeNodeChoiceField
@@ -23,6 +25,7 @@ from .category_attributes import (
     set_category_attributes_for_post,
 )
 from .guide_admin_permissions import require_guide_placement_deletion
+from .localized_content import clean_rich_text
 from .models import (
     CategoryAttributeChoice,
     CategoryAttributeField,
@@ -36,6 +39,7 @@ from .models import (
     SearchStatistic,
     UsefulStatistic,
 )
+from .original_editorial import MATERIAL_FIELDS, save_original_fields, stage_original
 
 
 class PhotoInLine(admin.TabularInline):
@@ -64,6 +68,12 @@ class AdminPostForm(forms.ModelForm):
             if field.field_type == CategoryAttributeFieldType.RANGE:
                 initial = range_value_to_display(initial)
             self.fields[field_name].initial = initial
+
+    def clean_text(self):
+        body = self.cleaned_data["text"]
+        if "text" in self.changed_data and not clean_rich_text(body, original=True).strip():
+            raise forms.ValidationError("A title and body are required.")
+        return body
 
     def clean(self):
         cleaned_data = super().clean()
@@ -132,9 +142,18 @@ class HasPhotoFilter(admin.SimpleListFilter):
                 return queryset.annotate(photo_count=Count("photo")).filter(photo_count=0)
 
 
-@admin.action(description="Activate selected posts")
+@admin.action(description="Prepare selected originals for publication review")
+@transaction.atomic
 def activate_posts(modelsadmin, request, queryset):
-    queryset.update(status=True)
+    count = 0
+    for post in queryset.order_by("pk").select_for_update():
+        try:
+            stage_original(post=post, actor=request.user, fields={}, activate=True)
+        except ValidationError:
+            modelsadmin.message_user(request, f"Article {post.pk} requires a title and body.", messages.WARNING)
+        else:
+            count += 1
+    modelsadmin.message_user(request, f"Prepared {count} original revisions for review.", messages.SUCCESS)
 
 
 class TestTaggit(autocomplete.TaggitSelect2):
@@ -235,7 +254,21 @@ class PostAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         if self.has_own_post_permission(request) and not request.user.has_perm("posts.change_post"):
             obj.publisher = request.user
+        if change:
+            current = Post.objects.select_for_update().get(pk=obj.pk)
+            desired = {key: getattr(obj, key) for key in form.changed_data if key in (*MATERIAL_FIELDS, "status")}
+            revision = save_original_fields(current, request.user, desired)
+            for key in MATERIAL_FIELDS:
+                setattr(obj, key, getattr(current, key))
+            obj.status = desired.get("status", current.status)
+        else:
+            obj.status = False
         super().save_model(request, obj, form, change)
+        if not change:
+            revision = stage_original(post=obj, actor=request.user, fields={}, new=True)
+        if revision:
+            url = reverse("admin:posts_localizedrevision_change", args=[revision.pk])
+            self.message_user(request, format_html('<a href="{}">Open original draft</a>', url))
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [
@@ -468,3 +501,7 @@ class PhotoAdmin(admin.ModelAdmin):
 # setup admin site headers
 admin.site.site_header = "AgroMega"
 admin.site.site_title = "AgroMega"
+
+
+# Register the editorial workflow alongside the other Posts admin screens.
+from . import localized_admin  # noqa: E402, F401

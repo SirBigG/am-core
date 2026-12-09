@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static cache registry_extras %}
 {% block scripts %}
     <script async src="{% static "posts/j-index.js" %}"></script>
@@ -35,11 +36,11 @@
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
             <div class="site-catalog-hero__breadcrumbs">
-                {% cache 3600 'breadcrumbs' view.kwargs.parent category.slug %}
+                {% cache 3600 'registry_breadcrumbs' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
                 {% registry_breadcrumbs category %}
             {% endcache %}
         </div>
-        <p class="site-catalog-hero__eyebrow">Державний реєстр сортів</p>
+        <p class="site-catalog-hero__eyebrow">{% translate "Державний реєстр сортів" %}</p>
         <h1 class="site-catalog-hero__title">
             {% if category.meta %}
                 {{ category.meta.title }}
@@ -51,17 +52,19 @@
             <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
         {% else %}
             <p class="site-catalog-hero__text">
-                Перегляньте сорти за алфавітом і відкрийте публікації з описом, якщо вони доступні.
+                {% translate "Перегляньте сорти за алфавітом і відкрийте публікації з описом, якщо вони доступні." %}
             </p>
         {% endif %}
-        <ul class="site-catalog-stats" aria-label="Огляд списку сортів">
-            <li class="site-catalog-stats__item">{{ variety_count }} сортів</li>
-            <li class="site-catalog-stats__item">{{ linked_variety_count }} з описом</li>
-            <li class="site-catalog-stats__item">{{ group_count }} груп за алфавітом</li>
+        <ul class="site-catalog-stats"
+            aria-label="{% translate "Огляд списку сортів" %}">
+            <li class="site-catalog-stats__item">{% blocktranslate with count=variety_count %}Сортів: {{ count }}{% endblocktranslate %}</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=linked_variety_count %}З описом: {{ count }}{% endblocktranslate %}</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=group_count %}Груп за алфавітом: {{ count }}{% endblocktranslate %}</li>
         </ul>
     </header>
     {% if posts %}
-        <nav class="site-alpha-nav" aria-label="Перейти до літери">
+        <nav class="site-alpha-nav"
+             aria-label="{% translate "Перейти до літери" %}">
             {% for group in posts %}
                 <a class="site-alpha-nav__item" href="#letter-{{ forloop.counter }}">{{ group.0 }}</a>
             {% endfor %}
@@ -99,7 +102,7 @@
                                              height="14"
                                              width="20" />
                                     {% else %}
-                                        <span class="site-variety-row__status">опис готується</span>
+                                        <span class="site-variety-row__status">{% translate "опис готується" %}</span>
                                     {% endif %}
                                 </span>
                             {% endif %}

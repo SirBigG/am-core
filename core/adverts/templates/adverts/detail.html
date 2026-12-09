@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static_push cache post_extras comment_tags static %}
 {% block title %}
     {{ object.title }}
@@ -79,18 +80,18 @@
                 {% endif %}
             {% endif %}
             <p class="site-catalog-hero__eyebrow">
-                Оголошення
+                {% translate "Оголошення" %}
                 {% if object.category %}· {{ object.category.value }}{% endif %}
             </p>
             <h1 class="site-detail-hero__title">{{ object.title }}</h1>
-            {% if advert.price %}<p class="site-detail-price">{{ advert.price }} грн.</p>{% endif %}
+            {% if advert.price %}<p class="site-detail-price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>{% endif %}
             <ul class="site-article-meta">
                 <li class="site-article-meta__item">
                     <i class="icon-calendar" aria-hidden="true"></i>
-                    <span>Оновлено: {{ object.updated|date:"d b Y" }}</span>
+                    <span>{% translate "Оновлено:" %} {{ object.updated|date:"d b Y" }}</span>
                 </li>
                 <li class="site-article-meta__item">
-                    <span>Статус оголошення: {{ object.public_status }}</span>
+                    <span>{% translate "Статус оголошення:" %} {{ object.public_status }}</span>
                 </li>
                 {% if advert.location %}
                     <li class="site-article-meta__item">
@@ -101,32 +102,32 @@
             </ul>
         </header>
         <section class="site-content-section">
-            <h2 class="site-content-section__title">Контакти</h2>
+            <h2 class="site-content-section__title">{% translate "Контакти" %}</h2>
             <dl class="site-detail-meta">
                 {% if advert.author %}
                     <div class="site-detail-meta__item">
-                        <dt class="site-detail-meta__label">Автор</dt>
+                        <dt class="site-detail-meta__label">{% translate "Автор" %}</dt>
                         <dd class="site-detail-meta__value">
                             {{ advert.author }}
                         </dd>
                     </div>
                 {% endif %}
                 <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">Контакти</dt>
+                    <dt class="site-detail-meta__label">{% translate "Контакти" %}</dt>
                     <dd class="site-detail-meta__value">
                         {{ advert.contact }}
                     </dd>
                 </div>
                 {% if advert.location %}
                     <div class="site-detail-meta__item">
-                        <dt class="site-detail-meta__label">Локація</dt>
+                        <dt class="site-detail-meta__label">{% translate "Локація" %}</dt>
                         <dd class="site-detail-meta__value">
                             {{ advert.location }}
                         </dd>
                     </div>
                 {% endif %}
                 <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">Оновлено</dt>
+                    <dt class="site-detail-meta__label">{% translate "Оновлено" %}</dt>
                     <dd class="site-detail-meta__value">
                         {{ object.updated|date:"d b Y" }}
                     </dd>
@@ -135,19 +136,19 @@
         </section>
         {% if object.description %}
             <section class="site-content-section">
-                <h2 class="site-content-section__title">Опис оголошення</h2>
+                <h2 class="site-content-section__title">{% translate "Опис оголошення" %}</h2>
                 <div class="site-detail-content post-wrapper">{{ object.description|safe }}</div>
             </section>
         {% endif %}
         <section class="site-content-section">
-            <h2 class="site-content-section__title">Поділитися</h2>
+            <h2 class="site-content-section__title">{% translate "Поділитися" %}</h2>
             <div class="site-share-actions">
                 <a class="site-share-actions__link"
                    tabindex="-1"
                    target="Share-in-facebook"
                    onclick="window.open(this.href, 'Share-in-facebook' , 'width=400, height=400'); return false;"
                    href="https://www.facebook.com/sharer/sharer.php?u={% full_url object.get_absolute_url %}"
-                   aria-label="Опублікувати у фейсбук">
+                   aria-label="{% translate "Опублікувати у фейсбук" %}">
                     <i class="icon-facebook"></i>
                 </a>
             </div>

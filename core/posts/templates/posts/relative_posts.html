@@ -1,7 +1,8 @@
+{% load i18n %}
 {% load post_extras %}
 {% if posts %}
     <section class="site-content-section site-random-posts">
-        <h2 class="site-content-section__title">Публікації в категорії</h2>
+        <h2 class="site-content-section__title">{% translate "Публікації в категорії" %}</h2>
         <div class="site-random-posts__grid">
             {% for item in posts %}
                 <article class="site-random-posts__item">

@@ -1,23 +1,23 @@
+{% load i18n %}
 <div class="dropdown-menu dropdown-menu-end">
-    <a class="dropdown-item text-success" href="{{ forum_sso_url }}">Спільнота</a>
+    <a class="dropdown-item text-success" href="{{ forum_sso_url }}">{% translate "Спільнота" %}</a>
     <div class="dropdown-divider"></div>
     <a class="dropdown-item text-success"
-       href="{% url 'pro_auth:dashboard' %}"><i class="icon-home"></i> Огляд профілю</a>
+       href="{% url 'pro_auth:dashboard' %}"><i class="icon-home"></i> {% translate "Огляд профілю" %}</a>
     <div class="dropdown-divider"></div>
     <a class="dropdown-item text-success"
-       href="{% url 'pro_auth:profile-adverts' %}">Мої
-    Оголошення</a>
+       href="{% url 'pro_auth:profile-adverts' %}">{% translate "Мої Оголошення" %}</a>
     <a class="dropdown-item text-success"
-       href="{% url 'pro_auth:profile-adverts-create' %}"><i class="icon-plus"></i> Додати оголошення</a>
+       href="{% url 'pro_auth:profile-adverts-create' %}"><i class="icon-plus"></i> {% translate "Додати оголошення" %}</a>
     <div class="dropdown-divider"></div>
     <a class="dropdown-item text-success"
-       href="{% url 'pro_auth:profile-diary-list' %}">Мої Щоденники</a>
+       href="{% url 'pro_auth:profile-diary-list' %}">{% translate "Мої Щоденники" %}</a>
     <a class="dropdown-item text-success"
-       href="{% url 'pro_auth:profile-plant-list' %}">Мої рослини</a>
+       href="{% url 'pro_auth:profile-plant-list' %}">{% translate "Мої рослини" %}</a>
     <div class="dropdown-divider"></div>
     <a class="dropdown-item text-success"
-       href="{% url 'pro_auth:change-profile' %}">Налаштування</a>
+       href="{% url 'pro_auth:change-profile' %}">{% translate "Налаштування" %}</a>
     <a class="dropdown-item text-danger"
        href="{% url 'pro_auth:logout' %}"
-       title="Вийти">Вийти</a>
+       title="{% translate "Вийти" %}">{% translate "Вийти" %}</a>
 </div>

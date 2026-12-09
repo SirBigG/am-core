@@ -22,7 +22,7 @@ from django.utils import timezone
 from core.posts.publication_checks import material_digest
 
 from .models import CatalogEntityKind
-from .publication_eligibility import _canonical
+from .publication_eligibility import _canonical, is_link_locale_enabled, translated_post_path
 from .relations import RelationTypeVersion
 
 _CONTEXT = object()
@@ -37,9 +37,10 @@ class CatalogContext:
     country: str
     page_entity: str
     _verified: object
+    link_locale: str = ""
 
 
-def resolve_catalog_context(*, site, content_locale, country, page_entity):
+def resolve_catalog_context(*, site, content_locale, country, page_entity, link_locale=""):
     """Use a Site selected by trusted routing/market policy, never a raw Host.
 
     Content language and country must come from that route's verified
@@ -55,7 +56,9 @@ def resolve_catalog_context(*, site, content_locale, country, page_entity):
         or not re.fullmatch(r"[A-Z]{2}", country)
     ):
         raise ValidationError("An explicit resolved site, content language and country are required.")
-    return CatalogContext(site.pk, content_locale, country, _uuid(page_entity), _CONTEXT)
+    if link_locale and not is_link_locale_enabled(link_locale):
+        raise ValidationError("The destination language is unavailable.")
+    return CatalogContext(site.pk, content_locale, country, _uuid(page_entity), _CONTEXT, link_locale)
 
 
 def _uuid(value):
@@ -124,6 +127,9 @@ SELECT jsonb_build_object(
     'id', e.id, 'kind', e.kind, 'state', e.state, 'provenance', e.provenance,
     'role', p.role, 'ordinal', p.ordinal, 'selection', to_jsonb(s),
     'post', to_jsonb(t), 'publication', to_jsonb(pub), 'approval', to_jsonb(ap),
+    'translation', (SELECT jsonb_build_object('id', tr.id, 'title', tr.title, 'import_digest', tr.import_digest)
+                    FROM posts_localizedrevision tr WHERE tr.id=pub.translation_id AND tr.status='approved'),
+    /* localized fields */
     'category', to_jsonb(c), 'category_config', to_jsonb(cc),
     'ancestry_ok', c.id IS NOT NULL AND NOT EXISTS (
        SELECT 1 FROM classifier_category a
@@ -138,9 +144,16 @@ SELECT jsonb_build_object(
  LEFT JOIN catalog_entitypresentationselection s ON s.entity_id=e.id AND s.site_id=%(site)s
     AND s.content_locale=%(locale)s AND s.approved
  LEFT JOIN post t ON t.id=s.post_id
- LEFT JOIN posts_sitepostpublication pub ON pub.post_id=t.id AND pub.site_id=%(site)s
-    AND pub.content_locale=%(locale)s
+ LEFT JOIN LATERAL (
+    SELECT candidate.* FROM posts_sitepostpublication candidate
+    WHERE candidate.post_id=t.id AND candidate.site_id=%(site)s
+      AND (candidate.content_locale=%(locale)s
+           OR (%(locale)s='und' AND policy.allow_legacy_und AND candidate.retains_legacy_catalog_scope))
+    ORDER BY (candidate.content_locale=%(locale)s) DESC, candidate.id
+    LIMIT 1
+ ) pub ON TRUE
  LEFT JOIN posts_postpublicationapproval ap ON ap.id=pub.approval_id
+ /* localized joins */
  LEFT JOIN classifier_category c ON c.id=COALESCE(t.rubric_id,s.category_id)
  LEFT JOIN classifier_sitecategoryconfiguration cc ON cc.category_id=c.id
     AND cc.site_id=%(site)s AND cc.content_locale=%(locale)s
@@ -170,17 +183,44 @@ WHERE l.site_id=%(site)s AND l.enabled AND NOT r.archived AND NOT r.withdrawn
    WHERE cx.revision_id=v.id AND cx.role=%(context_role)s AND cx.entity_id=%(page)s::uuid)
 """
 
+_LOCALIZED_JOINS = """
+ LEFT JOIN posts_sitepostpublication lp ON lp.post_id=t.id AND lp.site_id=%(site)s
+    AND lp.content_locale=%(link_locale)s AND policy.content_locales ? %(link_locale)s
+    AND lp.category_id=t.rubric_id AND lp.enabled AND lp.publish_at<=%(as_of)s
+    AND NOT EXISTS (
+        SELECT 1 FROM classifier_category candidate
+        JOIN classifier_category ancestor ON ancestor.tree_id=candidate.tree_id
+           AND ancestor.lft<=candidate.lft AND ancestor.rght>=candidate.rght
+        JOIN classifier_sitecategoryconfiguration lc ON lc.category_id=ancestor.id
+           AND lc.site_id=%(site)s AND lc.content_locale=%(link_locale)s
+        WHERE candidate.id=t.rubric_id AND NOT lc.visible
+    )
+ LEFT JOIN posts_postpublicationapproval la ON la.id=lp.approval_id AND la.language_verified
+    AND la.reviewed_at<=%(as_of)s
+ LEFT JOIN posts_localizedrevision lr ON lr.id=lp.translation_id AND lr.status='approved'
+    AND la.provenance->>'translation_revision'=lr.id::text AND la.provenance->>'import_digest'=lr.import_digest
+"""
+
 
 def _data_query(context, config, filters):
     params = dict(
         site=context.site_id,
         locale=context.content_locale,
+        link_locale=context.link_locale,
+        as_of=timezone.now(),
         type=config["type"],
         context_role=config["context_role"],
         page=context.page_entity,
         country=context.country,
     )
-    sql = _SQL
+    sql = _SQL.replace(
+        "/* localized fields */",
+        (
+            "'localized_path', lp.canonical_path, 'localized_title', lr.title,"
+            if context.link_locale
+            else "'localized_path', NULL, 'localized_title', NULL,"
+        ),
+    ).replace("/* localized joins */", _LOCALIZED_JOINS if context.link_locale else "")
     if config["type"] == "plant_protection_application":
         sql += " AND v.country=%(country)s"
         params["country"] = context.country
@@ -210,25 +250,44 @@ def _card(p, context, now, allow_und):
             or pub["category_id"] != post["rubric_id"]
             or not ap
             or ap["post_id"] != post["id"]
-            or ap["content_locale"] != context.content_locale
+            or ap["content_locale"] != pub["content_locale"]
             or _dt(ap["reviewed_at"]) > now
             or not ap["provenance"]
-            or ap["content_digest"] != material_digest(SimpleNamespace(**post))
             or not _canonical(pub["canonical_path"])
+        ):
+            return None
+        title = post["title"]
+        if pub["translation_id"]:
+            translation = p["translation"]
+            if (
+                not is_link_locale_enabled(context.content_locale)
+                or not translation
+                or not ap["language_verified"]
+                or ap["provenance"].get("translation_revision") != translation["id"]
+                or ap["provenance"].get("import_digest") != translation["import_digest"]
+                or pub["canonical_path"] != translated_post_path(post["absolute_url"], context.content_locale)
+            ):
+                return None
+            title = translation["title"]
+        elif (
+            ap["content_digest"] != material_digest(SimpleNamespace(**post))
             or pub["canonical_path"] != post["absolute_url"]
         ):
             return None
-        if context.content_locale == "und":
-            if (
-                not allow_und
-                or not ap["legacy_published"]
-                or ap["language_verified"]
-                or ap["legacy_site_id"] != context.site_id
-            ):
+        elif context.content_locale == "und":
+            legacy = ap["legacy_published"] and not ap["language_verified"] and ap["legacy_site_id"] == context.site_id
+            confirmed = pub["retains_legacy_catalog_scope"] and ap["language_verified"]
+            if not allow_und or not (legacy or confirmed):
                 return None
         elif not ap["language_verified"]:
             return None
-        title, url = post["title"], pub["canonical_path"]
+        url = pub["canonical_path"]
+        if (
+            p.get("localized_title")
+            and _canonical(p["localized_path"])
+            and p["localized_path"] == translated_post_path(post["absolute_url"], context.link_locale)
+        ):
+            title, url = p["localized_title"], p["localized_path"]
     elif s["category_id"] and p["kind"] == "crop" and c["entity_id"] == p["id"]:
         cfg = p["category_config"]
         if not cfg or not cfg["visible"] or not _canonical(cfg["canonical_path"]):
@@ -288,6 +347,7 @@ def select_related_catalog(context, block_config, *, filters=None, cursor=None):
             {
                 "site": context.site_id,
                 "locale": context.content_locale,
+                **({"link_locale": context.link_locale} if context.link_locale else {}),
                 "country": context.country,
                 "page": context.page_entity,
                 "config": block_config,

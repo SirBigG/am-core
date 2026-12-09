@@ -1,16 +1,15 @@
+{% load i18n %}
 <div class="profile-plant-formset__row"
      data-plant-form-row
      data-plant-remove-mode="{{ plant_form.remove_mode }}"
      data-plant-remove-message="{{ plant_form.remove_message|escapejs }}">
     <div class="profile-plant-formset__row-header">
-        <h3 class="profile-plant-formset__row-title">Рослина</h3>
+        <h3 class="profile-plant-formset__row-title">{% translate "Рослина" %}</h3>
         <button type="button"
                 class="btn am-btn am-btn--danger profile-plant-formset__remove"
                 data-plant-form-remove
                 {% if plant_form.remove_is_disabled %}disabled aria-disabled="true"{% endif %}
-                title="{{ plant_form.remove_label }}">
-            {{ plant_form.remove_label }}
-        </button>
+                title="{{ plant_form.remove_label }}">{{ plant_form.remove_label }}</button>
     </div>
     {% if plant_form.non_field_errors %}
         {% for error in plant_form.non_field_errors %}<p class="profile-form-error">{{ error }}</p>{% endfor %}
@@ -25,7 +24,7 @@
         <div class="profile-form-field am-field am-field--select">{{ plant_form.existing_plant }}</div>
         {% for error in plant_form.existing_plant.errors %}<p class="profile-form-error">{{ error }}</p>{% endfor %}
     </div>
-    <div class="profile-plant-formset__divider">Або створити нову</div>
+    <div class="profile-plant-formset__divider">{% translate "Або створити нову" %}</div>
     <div class="profile-form-group am-form-group">
         <label class="profile-form-label am-form-label"
                for="{{ plant_form.plant_category.id_for_label }}">{{ plant_form.plant_category.label }}</label>

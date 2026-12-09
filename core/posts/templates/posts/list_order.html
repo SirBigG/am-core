@@ -1,4 +1,5 @@
 {% extends "posts/parent_index.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script async src="{% static "posts/j-index.js" %}"></script>
@@ -11,11 +12,12 @@
         <header class="site-catalog-hero clearfix">
             <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
                 <div class="site-catalog-hero__breadcrumbs">{% breadcrumbs category %}</div>
-                <ul class="site-catalog-stats ms-auto mb-0" aria-label="Огляд матеріалів">
-                    <li class="site-catalog-stats__item">{{ post_count }} позицій</li>
+                <ul class="site-catalog-stats ms-auto mb-0"
+                    aria-label="{% translate "Огляд матеріалів" %}">
+                    <li class="site-catalog-stats__item">{% blocktranslate with count=post_count %}Позицій: {{ count }}{% endblocktranslate %}</li>
                 </ul>
             </div>
-            <p class="site-catalog-hero__eyebrow">Алфавітний каталог</p>
+            <p class="site-catalog-hero__eyebrow">{% translate "Алфавітний каталог" %}</p>
             <h1 class="site-catalog-hero__title">
                 {% if category.meta and category.meta.h1 %}
                     {{ category.meta.h1 }}
@@ -26,23 +28,26 @@
             {% if category.meta and category.meta.text %}
                 <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
             {% else %}
-                <p class="site-catalog-hero__text">Швидко знайдіть матеріал за першою літерою або відфільтруйте записи за країною.</p>
+                <p class="site-catalog-hero__text">{% translate "Швидко знайдіть матеріал за першою літерою або відфільтруйте записи за країною." %}</p>
             {% endif %}
             <details {% if has_active_filters %}open{% endif %}>
-                <summary class="btn btn-outline-success btn-sm">Фільтри</summary>
+                <summary class="btn btn-outline-success btn-sm">{% translate "Фільтри" %}</summary>
                 <form class="mt-3"
                       id="category-filters"
                       method="get"
                       action="{{ request.path }}">
                     {% include "posts/includes/category_filter_fields.html" %}
                     <div class="site-form-actions">
-                        <input type="submit" class="btn btn-success" value="Фільтрувати">
+                        <input type="submit"
+                               class="btn btn-success"
+                               value="{% translate "Фільтрувати" %}">
                     </div>
                 </form>
             </details>
         </header>
         {% if posts %}
-            <nav class="site-alpha-nav" aria-label="Перейти до літери">
+            <nav class="site-alpha-nav"
+                 aria-label="{% translate "Перейти до літери" %}">
                 {% for group in posts %}
                     <a class="site-alpha-nav__item" href="#letter-{{ forloop.counter }}">{{ group.0 }}</a>
                 {% endfor %}
@@ -53,9 +58,10 @@
                 <section class="site-alpha-section" id="letter-{{ forloop.counter }}">
                     <h2 class="site-alpha-section__title">{{ group.0 }}</h2>
                     <ul class="site-variety-list">
-                        {% for post in group.1 %}
+                        {% for post in group.1|localized_post_cards %}
                             <li>
-                                <a class="site-variety-row" href="{{ post.absolute_url }}">
+                                <a class="site-variety-row"
+                                   href="{{ post.display_url|default:post.absolute_url }}">
                                     <span class="site-variety-row__main">
                                         <span class="site-variety-row__title">{{ post.title }}</span>
                                     </span>

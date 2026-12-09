@@ -1,6 +1,7 @@
+{% load i18n %}
 {% if adverts %}
     <section class="site-content-section site-random-posts">
-        <h2 class="site-content-section__title">Оголошення</h2>
+        <h2 class="site-content-section__title">{% translate "Оголошення" %}</h2>
         <div class="site-random-posts__grid">
             {% for advert_item in adverts %}
                 <article class="site-random-posts__item">

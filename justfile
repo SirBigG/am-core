@@ -94,7 +94,7 @@ messages:
 
 # Compile Ukrainian translation messages inside core.
 compilemessages:
-    {{manage}} compilemessages -l uk --settings={{settings}}
+    {{manage}} compilemessages --settings={{settings}}
 
 # Run Django's system check with test settings.
 check:

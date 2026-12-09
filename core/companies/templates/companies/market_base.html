@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 {% block title %}{{ market_title }}{% endblock title %}
 {% block meta_description %}{{ market_description }}{% endblock meta_description %}
@@ -11,15 +12,19 @@
 {% endblock robots %}
 {% block scripts %}
     <script defer src="{% static 'posts/j-index.js' %}"></script>
-    <script defer src="{% static 'posts/j-market.js' %}?v=20261124-history"></script>
+    <script defer src="{% static 'posts/j-market.js' %}?v=20261209-localization"></script>
     <link rel="stylesheet"
-          href="{% static 'posts/list.css' %}?v=20261124-history">
+          href="{% static 'posts/list.css' %}?v=20261209-localization">
 {% endblock scripts %}
 {% block content %}
     <div class="am-market">
         <div class="am-market__crumb">
-            <a href="{% url 'index' %}">Головна</a><span aria-hidden="true">›</span>
-            {% if variety or category %}<a href="{% url 'market:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% endif %}">Агромаркет</a>{% else %}<span>Агромаркет</span>{% endif %}
+            <a href="{% url 'index' %}">{% translate "Головна" %}</a><span aria-hidden="true">›</span>
+            {% if variety or category %}
+                <a href="{% url 'market:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% endif %}">{% translate "Агромаркет" %}</a>
+            {% else %}
+                <span>{% translate "Агромаркет" %}</span>
+            {% endif %}
             {% if category %}<span aria-hidden="true">›</span><span>{{ category.value }}</span>{% endif %}
         </div>
         <header class="am-market__hero">
@@ -34,11 +39,11 @@
             <div class="am-market__intro">
                 {% if variety %}<p class="am-market__context">{{ variety.rubric.value }}</p>{% endif %}
                 <h1>{% if variety %}{{ variety.title }}{% else %}{{ market_heading }}{% endif %}</h1>
-                <p>Виберіть культуру та сорт, щоб порівняти ціни й умови продажу.</p>
+                <p>{% translate "Виберіть культуру та сорт, щоб порівняти ціни й умови продажу." %}</p>
             </div>
             {% include "companies/market_picker.html" %}
         </header>
-        {% if crop_hub_category %}<p class="am-market__context mt-3">Культура: <a href="{{ crop_hub_category.absolute_url }}">{{ crop_hub_category.value }}</a></p>{% endif %}
+        {% if crop_hub_category %}<p class="am-market__context mt-3">{% translate "Культура:" %} <a href="{{ crop_hub_category.absolute_url }}">{{ crop_hub_category.value }}</a></p>{% endif %}
         <div class="am-market__results" id="market-results">
             {% block market_content %}
             {% endblock market_content %}

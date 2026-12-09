@@ -1,12 +1,10 @@
 {% extends "base.html" %}
-
+{% load i18n %}
 {% load post_extras static %}
-
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/main.css" %}">
 {% endblock scripts %}
-
 {% block content %}
-    <h2 class="text-center text-success">Повідомлення відправлено! Дякуємо!</h2>
+    <h2 class="text-center text-success">{% translate "Повідомлення відправлено! Дякуємо!" %}</h2>
 {% endblock content %}

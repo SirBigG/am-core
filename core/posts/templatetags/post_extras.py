@@ -8,16 +8,20 @@ from django.core.files.storage import storages
 from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
+from django.utils.translation import get_language_from_path
 from lxml import etree, html
 
 from core.adverts.models import Advert
 from core.classifier.models import Category
+from core.posts.localized_views import card_publications, localized_guide_posts, localized_post_cards
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Post
 from core.utils.images import imgproxy_url as build_image_url
 from core.utils.rotating import get_rotating_ids, order_by_id_list, rotation_bucket
 
 register = template.Library()
+register.filter("localized_post_cards", localized_post_cards)
+register.filter("localized_guide_posts", localized_guide_posts)
 
 
 def _json_ld(data):
@@ -177,7 +181,7 @@ def collection_structured_data(context, title, objects):
 
 
 @register.simple_tag
-def article_structured_data(post, category, image_url="", author_name=""):
+def article_structured_data(post, category, image_url="", author_name="", locale="", canonical_url=""):
     metadata = resolve_publication_metadata(post)
     data = {
         "@context": "https://schema.org",
@@ -186,10 +190,12 @@ def article_structured_data(post, category, image_url="", author_name=""):
         "description": metadata["description"],
         "datePublished": post.publish_date.isoformat(),
         "dateModified": post.update_date.isoformat(),
-        "mainEntityOfPage": public_url(post.get_absolute_url()),
+        "mainEntityOfPage": canonical_url or public_url(post.get_absolute_url()),
         "author": {"@type": "Person", "name": str(post.author or author_name)},
         "publisher": {"@id": f"{settings.HOST.rstrip('/')}/#organization"},
     }
+    if locale and locale != "und":
+        data["inLanguage"] = locale
     if image_url:
         data["image"] = [image_url]
     return _json_ld(data)
@@ -238,8 +244,12 @@ def event_structured_data(event):
 
 @register.simple_tag
 def canonical_url(request, page=None):
-    """Keep only the resolved page number on opted-in public lists."""
-    path = request.path or "/"
+    """Consolidate UI-only locale URLs and keep resolved pagination."""
+    path = getattr(request, "path", "") or "/"
+    match = getattr(request, "resolver_match", None)
+    has_localized_content = match and match.url_name == "plant-diary"
+    if not has_localized_content and (locale := get_language_from_path(path)):
+        path = path[len(locale) + 1 :] or "/"
     if page and page > 1:
         path += f"?page={page}"
     return public_url(path)
@@ -255,6 +265,11 @@ def public_url(path):
 @register.simple_tag
 def robots_content(request, page=None):
     """Keep private workflows, search, and query variants out of the index."""
+    path = getattr(request, "path", "")
+    if not path:
+        return "noindex,nofollow"
+    if locale := get_language_from_path(path):
+        path = path[len(locale) + 1 :] or "/"
     non_indexable_prefixes = (
         "/adverts/create/",
         "/confirm/",
@@ -267,7 +282,7 @@ def robots_content(request, page=None):
         "/service/feedback/",
         "/user/",
     )
-    if request.path.startswith(non_indexable_prefixes) or (request.GET and not page):
+    if path.startswith(non_indexable_prefixes) or (request.GET and not page):
         return "noindex,follow"
     return "index,follow"
 
@@ -367,9 +382,12 @@ def _rotating_post_cards(queryset, scope, limit):
         ]
         cache.set(cache_key, cards, 3660)
 
+    publications = card_publications([card["id"] for card in cards])
     rendered_cards = []
     for card in cards:
         rendered_card = dict(card)
+        if publication := publications.get(card["id"]):
+            rendered_card.update(title=publication.translation.title, absolute_url=publication.canonical_path)
         if rendered_card["photo__image"]:
             rendered_card["photo__image"] = imgproxy_url(
                 storages["default"].url(rendered_card["photo__image"]),

@@ -8,7 +8,13 @@ from lxml import html
 from core.posts.admin import PostAdmin
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Post
-from core.utils.tests.factories import CategoryFactory, MetaDataFactory, PostFactory, StaffUserFactory
+from core.utils.tests.factories import (
+    CategoryFactory,
+    MetaDataFactory,
+    PostFactory,
+    StaffUserFactory,
+    save_reviewed_fixture,
+)
 
 
 class MetadataResolverTests(SimpleTestCase):
@@ -77,7 +83,7 @@ class PublicationMetadataTests(TestCase):
         self.post.meta_title = 'Гала <особлива> "&"'
         self.post.meta_description = 'Опис </script><script>alert("x")</script> & "цитата"'
         self.post.meta = MetaDataFactory(title="Legacy title", description="Legacy description")
-        self.post.save()
+        save_reviewed_fixture(self.post)
         document = self.check_surfaces(self.post.meta_title, self.post.meta_description)
         self.assertNotIn('alert("x")', document.xpath("//script[not(@type)]/text()"))
         self.post.refresh_from_db()
@@ -88,21 +94,21 @@ class PublicationMetadataTests(TestCase):
         self.post.meta = MetaDataFactory(title="Legacy title", description="Legacy description")
         self.post.meta_title = "  "
         self.post.meta_description = None
-        self.post.save()
+        save_reviewed_fixture(self.post)
         self.check_surfaces("Гала", "Текст для опису.")
         self.post.meta_description = "Окремий опис"
-        self.post.save()
+        save_reviewed_fixture(self.post)
         self.check_surfaces("Гала", "Окремий опис")
         self.post.meta_title = "Мета-заголовок"
         self.post.meta_description = ""
-        self.post.save()
+        save_reviewed_fixture(self.post)
         self.check_surfaces("Мета-заголовок", "Текст для опису.")
 
     def test_deleting_archived_metadata_does_not_delete_publication(self):
         legacy = MetaDataFactory()
         self.post.meta = legacy
         self.post.meta_title = "Прямий заголовок"
-        self.post.save()
+        save_reviewed_fixture(self.post)
         legacy.delete()
         self.post.refresh_from_db()
         self.assertIsNone(self.post.meta_id)

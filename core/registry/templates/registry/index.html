@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load registry_extras cache static post_extras %}
 {% block extra_meta %}
-    <meta content="Державний реєстр сортів рослин, придатних для поширення в Україні"
+    <meta content="{% translate "Державний реєстр сортів рослин, придатних для поширення в Україні" %}"
           property="og:title">
-    <meta content="Державний реєстр сортів рослин, придатних для поширення в Україні"
+    <meta content="{% translate "Державний реєстр сортів рослин, придатних для поширення в Україні" %}"
           property="og:description">
     <meta content="" property="og:image">
     <meta content="{{ page_canonical_url }}" property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
 {% endblock extra_meta %}
 {% block title %}
-    Державний реєстр сортів рослин, придатних для поширення в Україні
+    {% translate "Державний реєстр сортів рослин, придатних для поширення в Україні" %}
 {% endblock title %}
 {% block page_title %}
-    Державний реєстр сортів рослин, придатних для поширення в Україні
+    {% translate "Державний реєстр сортів рослин, придатних для поширення в Україні" %}
 {% endblock page_title %}
 {% block page_header %}
 {% endblock page_header %}
@@ -32,13 +33,14 @@
 {% block content %}
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
-            <p class="site-catalog-hero__eyebrow">Державний реєстр</p>
-            <h1 class="site-catalog-hero__title">Державний реєстр сортів рослин</h1>
+            <p class="site-catalog-hero__eyebrow">{% translate "Державний реєстр" %}</p>
+            <h1 class="site-catalog-hero__title">{% translate "Державний реєстр сортів рослин" %}</h1>
             <p class="site-catalog-hero__text">
-                Оберіть культуру або групу культур, щоб переглянути сорти, країну походження та пов'язані описи.
+                {% translate "Оберіть культуру або групу культур, щоб переглянути сорти, країну походження та пов'язані описи." %}
             </p>
-            <ul class="site-catalog-stats" aria-label="Огляд реєстру">
-                <li class="site-catalog-stats__item">{{ object_list|length }} розділів</li>
+            <ul class="site-catalog-stats"
+                aria-label="{% translate "Огляд реєстру" %}">
+                <li class="site-catalog-stats__item">{% blocktranslate with count=object_list|length %}Розділів: {{ count }}{% endblocktranslate %}</li>
             </ul>
         </header>
         <ul class="site-link-grid">

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
@@ -13,20 +14,20 @@
     <div class="site-form-panel">
         <div class="site-form-panel__header">
             <div>
-                <h1 class="site-form-panel__title">Додати оголошення</h1>
-                <p class="site-form-panel__lead">Заповніть основну інформацію, додайте фото та контакти для зв'язку.</p>
+                <h1 class="site-form-panel__title">{% translate "Додати оголошення" %}</h1>
+                <p class="site-form-panel__lead">{% translate "Заповніть основну інформацію, додайте фото та контакти для зв'язку." %}</p>
             </div>
         </div>
         {% if not request.user.is_authenticated %}
             <div class="site-login-prompt">
                 <div>
-                    <p class="site-login-prompt__title">Маєте акаунт?</p>
+                    <p class="site-login-prompt__title">{% translate "Маєте акаунт?" %}</p>
                     <p class="site-login-prompt__text">
-                        Увійдіть, щоб оголошення було прив'язане до профілю і його можна було редагувати.
+                        {% translate "Увійдіть, щоб оголошення було прив'язане до профілю і його можна було редагувати." %}
                     </p>
                 </div>
                 <a href="{% url 'pro_auth:login' %}?next={{ request.get_full_path|urlencode }}"
-                   class="btn btn-success site-login-prompt__action">Увійти</a>
+                   class="btn btn-success site-login-prompt__action">{% translate "Увійти" %}</a>
             </div>
         {% endif %}
         <form method="post"
@@ -45,7 +46,7 @@
                                  data-advert-existing-photo-count="{{ form.existing_photo_count }}"
                                  data-advert-max-photo-count="{{ form.max_photos }}">
                                 {{ field }}
-                                <span class="advert-photo-summary text-muted" data-advert-photo-summary>Фото не обрано</span>
+                                <span class="advert-photo-summary text-muted" data-advert-photo-summary>{% translate "Фото не обрано" %}</span>
                             </div>
                         {% else %}
                             {{ field }}
@@ -56,7 +57,7 @@
                 </div>
             {% endfor %}
             <div class="site-form-actions">
-                <button type="submit" class="btn btn-success">Опублікувати</button>
+                <button type="submit" class="btn btn-success">{% translate "Опублікувати" %}</button>
             </div>
         </form>
         {{ form.media }}

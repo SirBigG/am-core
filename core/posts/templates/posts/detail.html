@@ -4,6 +4,11 @@
 {% block meta_description %}{{ publication_metadata.description }}{% endblock meta_description %}
 {% block canonical %}
     <link rel="canonical" href="{{ publication_canonical_url }}">
+    {% if publication_alternates|length > 1 %}
+        {% for code, href in publication_alternates %}
+            <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
+        {% endfor %}
+    {% endif %}
 {% endblock canonical %}
 {% block scripts %}
     <script src="{% static "posts/j-detail.js" %}?v=20260905-publication-actions-2"
@@ -13,7 +18,7 @@
 {% endblock scripts %}
 {% block extra_meta %}
     <script type="application/ld+json">{% breadcrumb_structured_data category object.title %}</script>
-    <script type="application/ld+json">{% article_structured_data object category publication_image_url publisher_name %}</script>
+    <script type="application/ld+json">{% article_structured_data object category publication_image_url publisher_name publication_locale publication_canonical_url %}</script>
     {% faq_structured_data object.text as faq_json_ld %}
     {% if faq_json_ld %}<script type="application/ld+json">{{ faq_json_ld }}</script>{% endif %}
     <meta content="{{ publication_metadata.title }}" property="og:title">
@@ -71,10 +76,11 @@
                          width="35" />
                 {% endif %}
             </h1>
-            <ul class="site-article-meta" aria-label="Інформація про публікацію">
-                {% if object.author %}<li class="site-article-meta__item">Автор: {{ object.author }}</li>{% endif %}
-                <li class="site-article-meta__item">Опубліковано: {{ object.publish_date|date:"d b Y" }}</li>
-                <li class="site-article-meta__item">Оновлено: {{ object.update_date|date:"d b Y" }}</li>
+            <ul class="site-article-meta"
+                aria-label="{% translate "Інформація про публікацію" %}">
+                {% if object.author %}<li class="site-article-meta__item">{% translate "Автор:" %} {{ object.author }}</li>{% endif %}
+                <li class="site-article-meta__item">{% translate "Опубліковано:" %} {{ object.publish_date|date:"d b Y" }}</li>
+                <li class="site-article-meta__item">{% translate "Оновлено:" %} {{ object.update_date|date:"d b Y" }}</li>
                 <li class="site-article-meta__item">
                     <i class="icon-eye"></i> {{ object.hits }}
                 </li>
@@ -82,20 +88,22 @@
                     <li>
                         <a href="{% url 'gallery' object.id %}"
                            class="site-article-meta__item"
-                           aria-label="Більше фото"
-                           rel="nofollow">Більше фото</a>
+                           aria-label="{% translate "Більше фото" %}"
+                           rel="nofollow">{% translate "Більше фото" %}</a>
                     </li>
                 {% endif %}
             </ul>
         </header>
         {% if object.text %}
             <section class="site-content-section">
-                <div class="site-article-body post-wrapper">{{ object.text|safe }}</div>
+                <div class="site-article-body post-wrapper"
+                     lang="{{ publication_locale }}"
+                     data-contents-label="{% translate "Зміст публікації" %}">{{ object.text|safe }}</div>
             </section>
         {% endif %}
         {% if category_attribute_groups %}
             <section class="site-content-section">
-                <p class="site-content-section__eyebrow">Характеристики</p>
+                <p class="site-content-section__eyebrow">{% translate "Характеристики" %}</p>
                 <div class="row g-3">
                     {% for group in category_attribute_groups %}
                         <div class="col-12 col-lg-6">
@@ -105,7 +113,7 @@
                                     <dt class="col-6 text-muted">{{ field.label }}</dt>
                                     <dd class="col-6">
                                         {{ field.value }}
-                                        {% if field.unit %} {{ field.unit }}{% endif %}
+                                        {% if field.unit %}{{ field.unit }}{% endif %}
                                     </dd>
                                 {% endfor %}
                             </dl>
@@ -116,14 +124,14 @@
         {% endif %}
         {% if registry_variety_exists %}
             <section class="site-content-section">
-                <p class="site-content-section__eyebrow">Дані реєстру</p>
-                <h2 class="site-content-section__title">Сорт у реєстрі</h2>
+                <p class="site-content-section__eyebrow">{% translate "Дані реєстру" %}</p>
+                <h2 class="site-content-section__title">{% translate "Сорт у реєстрі" %}</h2>
                 <div class="site-table-scroll">{% variety_item_table object.id %}</div>
             </section>
         {% endif %}
         {% if object.sources %}
             <section class="site-content-section">
-                <p class="site-content-section__eyebrow">Джерела</p>
+                <p class="site-content-section__eyebrow">{% translate "Джерела" %}</p>
                 <div class="site-detail-content post-wrapper site-article-sources">{{ object.sources|safe }}</div>
             </section>
         {% endif %}
@@ -131,7 +139,7 @@
         {% include "posts/publication_actions.html" %}
         {% include "posts/includes/related_catalog.html" %}
         <section class="site-content-section">
-            <h2 class="site-content-section__title">Коментарі</h2>
+            <h2 class="site-content-section__title">{% translate "Коментарі" %}</h2>
             {% render_comments object request %}
         </section>
         {% if not publication_market.replace_related_products %}

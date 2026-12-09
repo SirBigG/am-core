@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+    <p>{{ revision.get_status_display }}</p>
+    <article lang="{{ revision.reviewed_locale|default:revision.text.locale }}">
+        <h1>{{ revision.title }}</h1>
+        <div>{{ preview_body|safe }}</div>
+        {% if preview_sources %}
+            <h2>{% translate "Джерела" %}</h2>
+            <div>{{ preview_sources|safe }}</div>
+        {% endif %}
+    </article>
+{% endblock content %}
