@@ -14,7 +14,7 @@ from core.search.query import search_documents
 from core.utils.tests.factories import CategoryFactory, UserFactory
 
 
-@override_settings(UNIFIED_SEARCH_ENABLED=True)
+@override_settings(UNIFIED_SEARCH_ENABLED=True, SITE_ID=1)
 class SearchReleaseRegressions(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -22,6 +22,8 @@ class SearchReleaseRegressions(TestCase):
         cls.category = CategoryFactory(parent=cls.parent)
         cls.user = UserFactory()
         cls.token = Token.objects.create(user=cls.user)
+        cls.release_editor = UserFactory(is_staff=True, is_superuser=True)
+        cls.release_token = Token.objects.create(user=cls.release_editor)
 
     def create_api_post(self):
         response = self.client.post(
@@ -33,17 +35,35 @@ class SearchReleaseRegressions(TestCase):
         self.assertEqual(response.status_code, 201)
         return response, Post.objects.get(pk=response.data["id"])
 
-    def test_api_create_returns_persisted_canonical_url_and_public_detail(self):
+    def publish_original(self, revision_id):
+        headers = {"authorization": f"Token {self.release_token.key}"}
+        url = reverse("content-translation-action", args=[revision_id])
+        for action in ("submit", "approve", "publish"):
+            result = self.client.post(
+                url,
+                {"action": action, "confirm_language": True, "content_language": "uk"},
+                content_type="application/json",
+                headers=headers,
+            )
+            self.assertEqual(result.status_code, 200, result.data)
+
+    def test_api_create_persists_canonical_url_without_exposing_a_draft(self):
         response, post = self.create_api_post()
         expected = reverse("post-detail", args=[self.parent.slug, self.category.slug, post.slug, post.pk])
         self.assertEqual(post.absolute_url, expected)
-        self.assertEqual(response.data["url"], expected)
+        self.assertEqual(response.data["url"], "")
+        self.assertFalse(response.data["published"])
         self.assertEqual(post.publisher_id, self.user.pk)
+        self.assertEqual(self.client.get(expected).status_code, 404)
+        self.publish_original(response.data["editorial_revision_id"])
         self.assertEqual(self.client.get(expected).status_code, 200)
 
     def test_api_post_is_searchable_after_queue_refresh_and_rebuild_without_get_repairs(self):
         sync_index(rebuild=True)
-        _, post = self.create_api_post()
+        response, post = self.create_api_post()
+        sync_index()
+        self.assertFalse(search_documents(post.title).filter(resource_type="post", source_id=post.pk).exists())
+        self.publish_original(response.data["editorial_revision_id"])
         for rebuild in (False, True):
             with self.subTest(rebuild=rebuild):
                 sync_index(rebuild=rebuild)
@@ -63,7 +83,8 @@ class SearchReleaseRegressions(TestCase):
                 self.assertEqual(writes, [])
 
     def test_both_modes_hide_future_inactive_and_hidden_ancestor_posts(self):
-        _, post = self.create_api_post()
+        response, post = self.create_api_post()
+        self.publish_original(response.data["editorial_revision_id"])
         sync_index(rebuild=True)
         past = timezone.now() - timedelta(days=1)
         for changes, hidden_parent in (
@@ -85,7 +106,8 @@ class SearchReleaseRegressions(TestCase):
 
     @override_settings(UNIFIED_SEARCH_ENABLED=False)
     def test_fallback_works_without_reading_search_index_state_or_documents(self):
-        _, post = self.create_api_post()
+        response, post = self.create_api_post()
+        self.publish_original(response.data["editorial_revision_id"])
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get("/search/", {"q": post.title})
         self.assertEqual(response.context["paginator"].count, 1)
