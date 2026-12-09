@@ -10,7 +10,7 @@ from html import unescape
 from urllib.parse import urlsplit
 
 from django.conf import settings
-from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.db.models import Exists, Func, OuterRef, Prefetch, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
@@ -188,7 +188,12 @@ def visible_documents(queryset, *, archive=False, locale=None):
     # Correlated EXISTS avoids materializing all public IDs in Python.
     condition = Q(pk__in=[])
     for kind, sources in eligible_sources(archive=archive).items():
-        condition |= Q(resource_type=kind) & Q(Exists(sources.filter(pk=OuterRef("source_id"))))
+        sources = sources.filter(pk=OuterRef("source_id"))
+        if kind == ResourceType.POST:
+            sources = sources.alias(current_path=Func("absolute_url", function="posts_unprefixed_article_path")).filter(
+                current_path=OuterRef("canonical_url")
+            )
+        condition |= Q(resource_type=kind, locale="") & Q(Exists(sources))
     translations = eligible_translation_publications()
     if locale is not None:
         translations = translations.filter(content_locale=locale)
@@ -198,7 +203,7 @@ def visible_documents(queryset, *, archive=False, locale=None):
         translation_id=OuterRef("revision_id"),
         canonical_path=OuterRef("canonical_url"),
     )
-    return queryset.filter(condition).filter(Q(locale="") | Q(Exists(published)))
+    return queryset.filter(condition | (~Q(locale="") & Q(resource_type=ResourceType.POST) & Q(Exists(published))))
 
 
 def hydrate_market(documents):

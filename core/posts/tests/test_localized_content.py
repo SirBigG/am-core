@@ -170,9 +170,17 @@ class LocalizedContentTests(TestCase):
             self.assertRedirects(self.client.get(prefix + self.original_url), path, status_code=301)
             self.assertContains(self.client.get(path), f'<link rel="canonical" href="https://testserver{path}">')
             self.assertContains(self.client.get("/sitemap-main.xml"), path)
+        self.assertFalse(search_documents("Оригінал", locale="uk").filter(source_id=self.post.pk).exists())
         self.assertFalse(search_documents("orchard", locale="en").filter(revision_id=en.pk).exists())
         sync_index()
+        self.assertEqual(search_documents("Оригінал", locale="uk").get(source_id=self.post.pk).canonical_url, new_path)
         self.assertEqual(search_documents("orchard", locale="en").get(revision_id=en.pk).canonical_url, expected["en"])
+
+        self.post.rubric = destination.parent.get_children().exclude(pk=destination.pk).get()
+        self.post.save(update_fields=["rubric"])
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.absolute_url, self.original_url)
+        self.assertEqual(rows.get(content_locale="es").canonical_path, "/es" + self.original_url)
 
     def test_stale_source_and_immutable_published_revision(self):
         live, _ = self.proposal()

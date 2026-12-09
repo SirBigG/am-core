@@ -159,6 +159,9 @@ class Post(models.Model):
         # always upgrade absolute url on save
         if self.pk and self.rubric_id and self.rubric.parent_id:
             self.absolute_url = self._canonical_path()
+            fields = kwargs.get("update_fields")
+            if fields and {"rubric", "rubric_id", "slug"}.intersection(fields):
+                kwargs["update_fields"] = {*fields, "absolute_url"}
         super().save(*args, **kwargs)
 
     def _canonical_path(self):
