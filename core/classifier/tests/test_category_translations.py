@@ -2,11 +2,14 @@ from django.contrib.auth.models import Permission
 from django.test import override_settings
 from django.urls import reverse
 from django.utils.translation import override
+from lxml import html
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from core.classifier.models import Category
 from core.search.indexing import sync_index
+from core.search.models import ResourceType
+from core.search.query import search_documents
 from core.utils.tests.factories import CategoryFactory, MetaDataFactory, PostFactory, StaffUserFactory
 
 
@@ -17,9 +20,18 @@ class CategoryTranslationTests(APITestCase):
 
     @classmethod
     def setUpTestData(cls):
-        root = CategoryFactory(value="Рослинництво", slug="plants")
+        cls.root = CategoryFactory(
+            value="Рослинництво",
+            slug="plants",
+            meta=MetaDataFactory(
+                title="Рослинництво SEO",
+                description="Український опис розділу",
+                h1="Український заголовок розділу",
+                text="<p>Український вступ розділу</p>",
+            ),
+        )
         cls.crop = CategoryFactory(
-            parent=root,
+            parent=cls.root,
             value="Морква",
             slug="carrots",
             meta=MetaDataFactory(title="Морква SEO", description="Український опис", h1="Морква H1", text="Вступ"),
@@ -109,6 +121,24 @@ class CategoryTranslationTests(APITestCase):
         self.crop.refresh_from_db()
         self.assertEqual(self.crop.value, "Морква")
 
+    def test_view_only_editor_can_read_but_cannot_edit_translations(self):
+        reader = StaffUserFactory()
+        reader.user_permissions.add(
+            Permission.objects.get(content_type__app_label="classifier", codename="view_category")
+        )
+        row = self.crop.translations.create(locale="en", value="Carrots")
+        self.client.force_login(reader)
+        admin_url = reverse("admin:classifier_category_change", args=[self.crop.pk])
+        self.assertContains(self.client.get(admin_url), "Carrots")
+        self.assertEqual(self.client.post(admin_url, {"translations-0-value": "Changed"}).status_code, 403)
+        self.authenticate(reader)
+        api_url = reverse("content-category-detail", args=[self.crop.pk])
+        self.assertEqual(self.client.get(api_url).data["translations"]["en"]["value"], "Carrots")
+        denied = self.client.patch(api_url, {"translations": {"en": None}}, format="json")
+        self.assertEqual(denied.status_code, 403)
+        row.refresh_from_db()
+        self.assertEqual(row.value, "Carrots")
+
     def test_public_display_translates_taxonomy_fields_with_ukrainian_fallback(self):
         self.crop.translations.create(locale="en", value="Carrots", title="Carrots SEO", h1="Growing carrots")
         self.catalog.translations.create(locale="en", value="Varieties")
@@ -126,12 +156,113 @@ class CategoryTranslationTests(APITestCase):
         self.crop.translations.filter(locale="en").update(value="Garden carrots")
         self.assertContains(self.client.get("/en/categories/"), "Garden carrots")
 
+    def test_root_category_renders_translated_seo_heading_and_introduction(self):
+        self.root.translations.create(
+            locale="en",
+            value="Crop production",
+            title="Crop production SEO",
+            description="English root category description",
+            h1="Browse crop production",
+            text="<p>English root category introduction</p>",
+        )
+        response = self.client.get("/en/categories/plants/")
+        self.assertEqual(response.status_code, 200)
+        page = html.fromstring(response.content)
+        self.assertEqual(page.xpath("normalize-space(//title)"), "Crop production SEO")
+        self.assertEqual(page.xpath("//meta[@name='description']/@content"), ["English root category description"])
+        self.assertEqual(page.xpath("//meta[@property='og:title']/@content"), ["Crop production SEO"])
+        self.assertEqual(
+            page.xpath("//meta[@property='og:description']/@content"), ["English root category description"]
+        )
+        self.assertIn("Browse crop production", page.xpath("normalize-space(//main//h1)"))
+        self.assertContains(response, "<p>English root category introduction</p>")
+
+    def test_root_category_explicit_blanks_fall_back_after_pages_have_been_viewed(self):
+        self.root.translations.create(locale="en", value="Crop production", h1="Previous translated heading")
+        url = "/en/categories/plants/"
+        self.client.get("/categories/")
+        self.assertContains(self.client.get(url), "Crop production")
+        self.authenticate(self.editor)
+        with override("uk"):
+            endpoint = reverse("content-category-detail", args=[self.root.pk])
+        response = self.client.patch(
+            endpoint,
+            {"translations": {"en": {"value": "Growing crops", "title": "", "description": "", "h1": "", "text": ""}}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        result = self.client.get(url)
+        page = html.fromstring(result.content)
+        self.assertEqual(page.xpath("normalize-space(//title)"), "Рослинництво SEO")
+        self.assertEqual(page.xpath("//meta[@name='description']/@content"), ["Український опис розділу"])
+        self.assertIn("Український заголовок розділу", page.xpath("normalize-space(//main//h1)"))
+        self.assertContains(result, "Український вступ розділу")
+        self.assertContains(result, "Growing crops")
+        self.assertNotContains(result, "Previous translated heading")
+
+    def test_root_category_without_metadata_uses_the_display_name(self):
+        root = CategoryFactory(value="Техніка", slug="machinery")
+        root.translations.create(locale="en", value="Machinery")
+        english = self.client.get("/en/categories/machinery/")
+        self.assertContains(english, "Machinery")
+        self.assertNotContains(english, "None")
+        self.assertContains(self.client.get("/es/categories/machinery/"), "Техніка")
+
     @override_settings(UNIFIED_SEARCH_ENABLED=True)
     def test_search_reads_category_translation_in_the_current_language(self):
-        self.crop.translations.create(locale="es", value="Zanahorias")
         sync_index(rebuild=True)
+        translation = self.crop.translations.create(locale="es", value="Zanahorias")
         spanish = self.client.get("/es/search/", {"q": "zanahorias", "type": "category"})
         self.assertContains(spanish, 'href="/es/carrots/"')
         self.assertContains(spanish, "Zanahorias")
         english = self.client.get("/en/search/", {"q": "zanahorias", "type": "category"})
         self.assertNotIn(self.crop.pk, [result.source_id for result in english.context["object_list"]])
+        translation.value = "Verduras frescas"
+        translation.save(update_fields=["value"])
+        self.assertContains(self.client.get("/es/search/", {"q": "verduras frescas"}), "Verduras frescas")
+        stale = self.client.get("/es/search/", {"q": "zanahorias", "type": "category"})
+        self.assertNotIn(self.crop.pk, [result.source_id for result in stale.context["object_list"]])
+
+    def test_search_ranks_exact_and_partial_localized_titles(self):
+        other = CategoryFactory(
+            parent=self.root, value="Інша категорія", meta=MetaDataFactory(description="Find garden carrots here.")
+        )
+        sync_index(rebuild=True)
+        self.crop.translations.create(locale="en", value="Garden carrots")
+        exact = list(search_documents("Garden carrots", locale="en").filter(resource_type=ResourceType.CATEGORY))
+        self.assertEqual(
+            [(result.source_id, result.relevance_tier) for result in exact[:2]], [(self.crop.pk, 3), (other.pk, 1)]
+        )
+        partial = search_documents("gar", locale="en").get(resource_type=ResourceType.CATEGORY, source_id=self.crop.pk)
+        self.assertEqual(partial.relevance_tier, 2)
+
+    def test_search_normalizes_localized_title_and_query_consistently(self):
+        sync_index(rebuild=True)
+        self.crop.translations.create(locale="en", value="  Ｓtraße　d’Oro–Ｆ１  ")
+        for query in ("strasse d'oro-f1", " STRASSE\tD’Oro–F1 "):
+            with self.subTest(query=query):
+                matched = search_documents(query, locale="en").filter(
+                    resource_type=ResourceType.CATEGORY, source_id=self.crop.pk
+                )
+                self.assertTrue(matched.exists())
+
+    @override_settings(UNIFIED_SEARCH_ENABLED=True)
+    def test_search_uses_localized_summary_and_live_ukrainian_fallback(self):
+        sync_index(rebuild=True)
+        row = self.crop.translations.create(
+            locale="es", value="Zanahorias", description="Descripción de las zanahorias"
+        )
+        search_url = "/es/search/"
+        params = {"q": "zanahorias", "type": "category"}
+        translated = self.client.get(search_url, params)
+        self.assertContains(
+            translated, '<p class="search-result__summary">Descripción de las zanahorias</p>', html=True
+        )
+        self.assertNotContains(translated, '<p class="search-result__summary">Український опис</p>', html=True)
+        row.description = ""
+        row.save(update_fields=["description"])
+        self.crop.meta.description = "Оновлений український опис"
+        self.crop.meta.save(update_fields=["description"])
+        fallback = self.client.get(search_url, params)
+        self.assertContains(fallback, '<p class="search-result__summary">Оновлений український опис</p>', html=True)
+        self.assertNotContains(fallback, "Descripción de las zanahorias")

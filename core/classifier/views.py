@@ -66,6 +66,7 @@ class CategoriesIndex(TemplateView):
             roots = [root for root in roots if root.slug == self.kwargs["slug"]]
             category = roots[0] if roots else None
             if category:
+                context["category_meta"] = category.display_meta
                 page_title = _("Публікації в категорії %(category)s") % {"category": category.display_name}
                 metadata = {
                     "title": category.display_name,

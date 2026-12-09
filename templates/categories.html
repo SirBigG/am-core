@@ -1,24 +1,30 @@
 {% extends "base.html" %}
 {% load post_extras cache static %}
 {% block extra_meta %}
-    <meta content="{{ metadata.title }}" property="og:title">
-    <meta content="{{ metadata.description }}" property="og:description">
+    <meta content="{{ category_meta.title|default:metadata.title }}"
+          property="og:title">
+    <meta content="{{ category_meta.description|default:metadata.description }}"
+          property="og:description">
     <meta content="{% default_og_image %}" property="og:image">
     <meta content="{{ view.request.scheme }}://{{ view.request.get_host }}{{ view.request.get_full_path }}"
           property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
-    <script type="application/ld+json">{% collection_structured_data metadata.page_title roots %}</script>
+    <script type="application/ld+json">{% collection_structured_data category_meta.h1|default:metadata.page_title roots %}</script>
 {% endblock extra_meta %}
 {% block title %}
-    {{ metadata.page_title }}
+    {{ category_meta.title|default:metadata.page_title }}
 {% endblock title %}
+{% block meta_description %}{% if category_meta.description %}{{ category_meta.description }}{% else %}{{ block.super }}{% endif %}{% endblock meta_description %}
 {% block page_title %}
-    {{ metadata.page_title }}
+    {{ category_meta.h1|default:metadata.page_title }}
 {% endblock page_title %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/categories.css" %}">
 {% endblock scripts %}
 {% block content %}
+    {% if category_meta.text %}
+        <div class="site-catalog-hero__text site-article-body">{{ category_meta.text|safe }}</div>
+    {% endif %}
     <div class="mb-3">{% include "posts/index_categories.html" %}</div>
 {% endblock content %}
