@@ -1,14 +1,17 @@
 """Fresh, explicitly scoped eligibility for relation publication
 participants."""
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
 
 from core.classifier.models import Category
 from core.classifier.publication_checks import SiteCategoryConfiguration, SiteContentPolicy
+from core.posts.localized_models import LocalizedRevision
 from core.posts.models import Post
 from core.posts.publication_checks import PostPublicationApproval, SitePostPublication, material_digest
+from core.utils.localization import content_language_choices, original_post_path
 
 from .models import CatalogEntity, CatalogEntityState
 from .relations import EntityPresentationSelection
@@ -36,6 +39,19 @@ def _canonical(path):
         and "#" not in path
         and "\\" not in path
     )
+
+
+def is_link_locale_enabled(locale):
+    return (
+        isinstance(locale, str)
+        and locale != "und"
+        and locale in dict(settings.LANGUAGES)
+        and locale in dict(content_language_choices())
+    )
+
+
+def translated_post_path(original_path, locale):
+    return f"/{locale}{original_post_path(original_path)}"
 
 
 def _policy(site_id, locale, lock):
@@ -106,9 +122,22 @@ def _post(post_id, site_id, locale, policy, lock, now):
     approval = approvals.filter(
         pk=publication.approval_id, post=post, content_locale=locale, reviewed_at__lte=now
     ).first()
-    if not approval or approval.content_digest != material_digest(post) or not approval.provenance:
+    if not approval or not approval.provenance or not _canonical(publication.canonical_path):
         raise PublicationUnavailable
-    if locale == "und":
+    if publication.translation_id:
+        revision = LocalizedRevision.objects.filter(pk=publication.translation_id, status="approved").first()
+        if (
+            not is_link_locale_enabled(locale)
+            or not revision
+            or not approval.language_verified
+            or approval.provenance.get("translation_revision") != revision.pk
+            or approval.provenance.get("import_digest") != revision.import_digest
+            or publication.canonical_path != translated_post_path(post.absolute_url, locale)
+        ):
+            raise PublicationUnavailable
+    elif approval.content_digest != material_digest(post) or publication.canonical_path != post.absolute_url:
+        raise PublicationUnavailable
+    elif locale == "und":
         if (
             not policy.allow_legacy_und
             or not approval.legacy_published
@@ -117,8 +146,6 @@ def _post(post_id, site_id, locale, policy, lock, now):
         ):
             raise PublicationUnavailable
     elif not approval.language_verified:
-        raise PublicationUnavailable
-    if not _canonical(publication.canonical_path) or publication.canonical_path != post.absolute_url:
         raise PublicationUnavailable
     _category(post.rubric_id, site_id, locale, lock)
     return post.entity_id, publication.canonical_path

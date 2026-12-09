@@ -154,6 +154,11 @@ class PublicationProvisioningView(CatalogOperatorView):
 
     @staticmethod
     def provision_post(request, post, site_id, locale, now, reference, digest):
+        if SitePostPublication.objects.filter(
+            post=post, site_id=site_id, content_locale=locale, translation__isnull=False
+        ).exists():
+            # The final locked eligibility check verifies the already reviewed revision.
+            return
         approval, created = PostPublicationApproval.objects.get_or_create(
             post=post,
             content_digest=digest,

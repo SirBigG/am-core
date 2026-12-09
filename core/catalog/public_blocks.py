@@ -9,12 +9,15 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.crypto import salted_hmac
+from django.utils.translation import get_language_from_path
 
 from core.classifier.models import CategoryHub
+from core.posts.localized_content import eligible_translation_publications
+from core.posts.localized_views import same_canonical_path
 
 from .block_models import BlockConfiguration
 from .blocks import active_block_configuration, query_config
-from .publication_eligibility import eligible_participant_urls
+from .publication_eligibility import eligible_participant_urls, is_link_locale_enabled
 from .relations import EntityPresentationSelection
 from .selection import resolve_catalog_context, select_related_catalog
 
@@ -44,10 +47,15 @@ class PublicPage:
     locale: str
     country: str
     entity: object
+    link_locale: str = ""
 
     def context(self, entity_id=None):
         return resolve_catalog_context(
-            site=self.site, content_locale=self.locale, country=self.country, page_entity=entity_id or self.entity.pk
+            site=self.site,
+            content_locale=self.locale,
+            country=self.country,
+            page_entity=entity_id or self.entity.pk,
+            link_locale=self.link_locale,
         )
 
 
@@ -56,27 +64,56 @@ def _page(anchor, path, *, category):
     country = getattr(settings, "RELATED_CATALOG_MARKETS", {}).get(site_id)
     if not country or not anchor.entity_id or not path:
         return None
-    selections = list(
-        EntityPresentationSelection.objects.filter(
-            site_id=site_id,
-            entity_id=anchor.entity_id,
-            approved=True,
-            entity__state="active",
-            **{"category_id" if category else "post_id": anchor.pk},
-        ).select_related("site", "entity")[:2]
+    selections = EntityPresentationSelection.objects.filter(
+        site_id=site_id,
+        entity_id=anchor.entity_id,
+        approved=True,
+        entity__state="active",
+        **{"category_id" if category else "post_id": anchor.pk},
+    ).select_related("site", "entity")
+    locale = get_language_from_path(path)
+    if not is_link_locale_enabled(locale):
+        locale = ""
+    translation_path = localized_anchor_path(anchor, locale, category=False) if locale and not category else None
+    exact, fallback = [], []
+    for selection in selections:
+        try:
+            paths = eligible_participant_urls(
+                site_id=site_id, content_locale=selection.content_locale, entity_ids=[anchor.entity_id]
+            )
+        except ValidationError:
+            continue
+        canonical = paths[anchor.entity_id]
+        if path == canonical or same_canonical_path(path, canonical):
+            exact.append(selection)
+        elif locale and (
+            (category and same_canonical_path(path, f"/{locale}{canonical}"))
+            or (
+                translation_path
+                and (path == translation_path or same_canonical_path(path, translation_path))
+                and canonical == anchor.absolute_url
+            )
+        ):
+            fallback.append(selection)
+    matches = exact or fallback
+    if len(matches) == 1:
+        selection = matches[0]
+        return PublicPage(selection.site, selection.content_locale, country, selection.entity, locale)
+    return None
+
+
+def localized_anchor_path(anchor, locale, *, category):
+    if not is_link_locale_enabled(locale) or locale == settings.LANGUAGE_CODE:
+        return anchor.absolute_url
+    if category:
+        return f"/{locale}{anchor.absolute_url}"
+    return (
+        eligible_translation_publications()
+        .filter(post=anchor, content_locale=locale)
+        .values_list("canonical_path", flat=True)
+        .first()
+        or anchor.absolute_url
     )
-    if len(selections) != 1:
-        return None
-    selection = selections[0]
-    try:
-        urls = eligible_participant_urls(
-            site_id=site_id, content_locale=selection.content_locale, entity_ids=[anchor.entity_id]
-        )
-    except ValidationError:
-        return None
-    if urls[anchor.entity_id] != path:
-        return None
-    return PublicPage(selection.site, selection.content_locale, country, selection.entity)
 
 
 def _query(params, *, strict):
