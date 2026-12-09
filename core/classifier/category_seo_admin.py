@@ -1,9 +1,24 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from django.contrib import admin
 from django.contrib.sites.shortcuts import get_current_site
 from django.core.exceptions import PermissionDenied
 
 from .category_seo import CategorySEO
 from .category_seo_access import can_manage_category_seo
+
+_category_deletion_request = ContextVar("category_deletion_request", default=None)
+
+
+@contextmanager
+def category_deletion_preflight(request):
+    """Allow SEO cascades only inside Django's category deletion checks."""
+    token = _category_deletion_request.set(request)
+    try:
+        yield
+    finally:
+        _category_deletion_request.reset(token)
 
 
 class CategorySEOConfigurationAdmin(admin.ModelAdmin):
@@ -48,7 +63,9 @@ class CategorySEOConfigurationAdmin(admin.ModelAdmin):
         return self._allowed(request, obj, write=True)
 
     def has_delete_permission(self, request, obj=None):
-        return False
+        if obj is None or _category_deletion_request.get() is not request:
+            return False
+        return request.user.is_superuser or obj.site_id == get_current_site(request).pk
 
     def _allowed(self, request, obj=None, *, write=False):
         site_id = get_current_site(request).pk

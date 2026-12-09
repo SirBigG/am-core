@@ -176,10 +176,13 @@ class PostListTests(TestCase):
         self.post = PostFactory(rubric=self.category)
 
     def test_parent_list(self):
-        response = client.get("/%s/" % self.parent.slug)
+        root = CategoryFactory()
+        parent = CategoryFactory(parent=root)
+        PostFactory(rubric=CategoryFactory(parent=parent))
+        response = client.get("/%s/" % parent.slug)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "posts/parent_index.html")
-        self.assertEqual(response.context["category"], self.parent)
+        self.assertEqual(response.context["category"], parent)
         self.assertEqual(len(response.context["object_list"]), 1)
 
     def test_parent_list_404(self):

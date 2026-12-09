@@ -193,6 +193,8 @@ class ParentRubricView(CropHubCanonicalMixin, TemplateView):
             Category.objects.select_related("meta"), slug=self.kwargs["parent"]
         )
         category = context["category"]
+        if category.level != 1 and not hasattr(self, "crop_hub_config"):
+            raise Http404
         context["category_seo"] = category_page_seo(self.request, category)
         if hasattr(self, "crop_hub_config"):
             self.template_name = "posts/crop_hub.html"

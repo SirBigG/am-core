@@ -23,6 +23,7 @@ from core.classifier.publication_checks import SiteCategoryConfiguration, SiteCo
 from core.posts.localized_content import change_translation, eligible_translation_publications, import_translation
 from core.posts.models import GuideSection, GuideSectionArticle
 from core.posts.publication_checks import SitePostPublication
+from core.utils.localization import content_language_choices
 from core.utils.tests.factories import CategoryFactory, PostFactory, StaffUserFactory
 
 
@@ -150,6 +151,22 @@ class CategorySEOTests(APITestCase):
         self.assertEqual(self.metadata("/en" + path), (self.url(path), "noindex,follow", {}))
         self.assertTrue(LogEntry.objects.filter(user=self.editor, change_message__contains="index_enabled").exists())
 
+    def test_one_segment_route_only_accepts_parent_categories_in_every_enabled_locale(self):
+        for locale, _ in content_language_choices():
+            if locale != "uk":
+                for category in (self.root, self.parent, self.catalog):
+                    self.translate(category, locale)
+                    self.enable(category, locale)
+            for path in ("/plants/", "/varieties/"):
+                with self.subTest(locale=locale, alias=path):
+                    path = urlsplit(self.url(path, locale)).path
+                    self.assertEqual(self.client.get(path).status_code, 404)
+                    self.assertEqual(self.client.head(path).status_code, 404)
+            for path in (self.root_path, self.parent_path, self.catalog_path):
+                with self.subTest(locale=locale, landing=path):
+                    expected = self.url(path, locale)
+                    self.assertEqual(self.metadata(urlsplit(expected).path)[:2], (expected, "index,follow"))
+
     def test_inactive_categories_ancestors_and_disabled_language_are_excluded(self):
         self.translate(self.catalog, "en")
         self.enable(self.catalog)
@@ -163,6 +180,34 @@ class CategorySEOTests(APITestCase):
         with override_settings(CONTENT_LANGUAGES=("uk", "es")):
             self.assertEqual(self.metadata("/en" + self.catalog_path)[1:], ("noindex,follow", {}))
             self.assertNotIn(url, self.sitemap())
+
+    def test_recreating_eligible_translation_reuses_existing_seo_opt_in(self):
+        self.authenticate(self.editor)
+        path = self.catalog_path
+        url = self.url(path, "en")
+        localized_path = urlsplit(url).path
+        api = f"/api/content/categories/{self.catalog.pk}/"
+        self.translate(self.catalog, "en")
+        config = self.enable(self.catalog)
+        self.assertIn(url, self.sitemap())
+
+        self.assertEqual(self.client.patch(api, {"translations": {"en": None}}, format="json").status_code, 200)
+        config.refresh_from_db()
+        self.assertTrue(config.index_enabled)
+        self.assertEqual(self.metadata(localized_path), (self.url(path), "noindex,follow", {}))
+        self.assertNotIn("en", self.metadata(path)[2])
+        self.assertNotIn(url, self.sitemap())
+
+        response = self.client.patch(
+            api,
+            {"translations": {"en": {"value": "Recreated category", "text": "<p>Translated introduction.</p>"}}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        alternates = {"uk": self.url(path), "en": url}
+        self.assertEqual(self.metadata(localized_path), (url, "index,follow", alternates))
+        self.assertEqual(self.metadata(path)[2], alternates)
+        self.assertIn(url, self.sitemap())
 
     def test_site_policy_and_hidden_ancestor_do_not_require_new_uk_records(self):
         self.translate(self.catalog, "en")

@@ -243,8 +243,9 @@ def category_page_seo(request, category, *, canonical_page=None):
     landing = unquote(_category_paths(category, locale)[0]) == request.path
     if locale == seo.primary:
         # Preserve the established Ukrainian list and pagination canonicals.
-        canonical = None
-        indexable = variant.eligible and (not request.GET or bool(canonical_page))
+        if landing or list_mode:
+            canonical = None
+        indexable = variant.eligible and (landing or list_mode) and (not request.GET or bool(canonical_page))
     else:
         if list_mode and canonical and canonical_page:
             canonical += f"list/?page={canonical_page}"

@@ -10,7 +10,7 @@ from django.utils.cache import add_never_cache_headers, patch_vary_headers
 from django.views.decorators.http import require_safe
 from mptt.admin import DraggableMPTTAdmin
 
-from core.classifier.category_seo_admin import CategorySEOConfigurationAdmin
+from core.classifier.category_seo_admin import CategorySEOConfigurationAdmin, category_deletion_preflight
 from core.classifier.hub_permissions import hub_sections_in_category_trees, require_hub_section_deletion
 from core.classifier.models import (
     Area,
@@ -254,7 +254,8 @@ class CategoryAdmin(DraggableMPTTAdmin, admin.ModelAdmin):
     def get_deleted_objects(self, objs, request):
         require_hub_section_deletion(request, hub_sections_in_category_trees(objs))
         require_guide_placement_deletion(self.admin_site, request, guide_placements_in_category_trees(objs))
-        return super().get_deleted_objects(objs, request)
+        with category_deletion_preflight(request):
+            return super().get_deleted_objects(objs, request)
 
     def delete_selected_tree(self, modeladmin, request, queryset):
         if request.POST.get("post"):
