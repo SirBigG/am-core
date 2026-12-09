@@ -64,6 +64,8 @@ def revert_originals(apps, schema_editor):
         raise RuntimeError("Older public views would expose private originals. See the localization rollback guide.")
     originals.all().delete()
     apps.get_model("posts", "LocalizedText").objects.using(database).filter(locale="und", post__isnull=False).delete()
+    # Drain deferred FK events before the subsequent reverse schema operations.
+    schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
 
 INSTALL_ORIGINAL_GUARDS = """
