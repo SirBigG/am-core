@@ -10,6 +10,7 @@ from django.utils.cache import add_never_cache_headers, patch_vary_headers
 from django.views.decorators.http import require_safe
 from mptt.admin import DraggableMPTTAdmin
 
+from core.classifier.category_seo_admin import CategorySEOConfigurationAdmin
 from core.classifier.hub_permissions import hub_sections_in_category_trees, require_hub_section_deletion
 from core.classifier.models import (
     Area,
@@ -17,6 +18,7 @@ from core.classifier.models import (
     CategoryAIProfile,
     CategoryHub,
     CategoryHubSection,
+    CategorySEOConfiguration,
     CategoryTranslation,
     Country,
     Location,
@@ -26,6 +28,8 @@ from core.posts.guide_admin_permissions import guide_placements_in_category_tree
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_sections
 from core.posts.models import GuideSection, GuideSectionArticle, Post
 from core.posts.templatetags.post_extras import full_url
+
+admin.site.register(CategorySEOConfiguration, CategorySEOConfigurationAdmin)
 
 
 class CategoryTranslationInline(admin.StackedInline):

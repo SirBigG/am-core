@@ -10,15 +10,12 @@
     <link rel="stylesheet"
           href="{% static 'posts/list.css' %}?v=20261209-localization">
 {% endblock scripts %}
-{% block canonical %}
-    <link rel="canonical" href="{% full_url category.absolute_url %}">
-{% endblock canonical %}
 {% block title %}{{ title }}{% endblock title %}
 {% block meta_description %}{{ description }}{% endblock meta_description %}
 {% block extra_meta %}
     <meta property="og:title" content="{{ title }}">
     <meta property="og:description" content="{{ description }}">
-    <meta property="og:url" content="{% full_url category.absolute_url %}">
+    <meta property="og:url" content="{{ page_canonical_url }}">
     {% if category.image %}
         <meta property="og:image" content="{% full_url category.image.url %}">
     {% endif %}
