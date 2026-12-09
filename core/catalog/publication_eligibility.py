@@ -4,6 +4,7 @@ participants."""
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
+from django.db.models import Case, Q, Value, When
 from django.utils import timezone
 
 from core.classifier.models import Category
@@ -108,19 +109,28 @@ def _post(post_id, site_id, locale, policy, lock, now):
     post = posts.filter(pk=post_id, status=True, publish_date__lte=now).first()
     if not post:
         raise PublicationUnavailable
-    publications = SitePostPublication.objects.filter(
-        post=post, site_id=site_id, content_locale=locale, enabled=True, publish_at__lte=now
+    publications = SitePostPublication.objects.filter(post=post, site_id=site_id)
+    locale_filter = Q(content_locale=locale)
+    if locale == "und" and policy.allow_legacy_und:
+        locale_filter |= Q(retains_legacy_catalog_scope=True)
+    publications = publications.filter(locale_filter).order_by(
+        Case(When(content_locale=locale, then=Value(0)), default=Value(1)), "pk"
     )
     if lock:
         publications = publications.select_for_update()
     publication = publications.first()
-    if not publication or publication.category_id != post.rubric_id:
+    if (
+        not publication
+        or not publication.enabled
+        or publication.publish_at > now
+        or publication.category_id != post.rubric_id
+    ):
         raise PublicationUnavailable
     approvals = PostPublicationApproval.objects
     if lock:
         approvals = approvals.select_for_update()
     approval = approvals.filter(
-        pk=publication.approval_id, post=post, content_locale=locale, reviewed_at__lte=now
+        pk=publication.approval_id, post=post, content_locale=publication.content_locale, reviewed_at__lte=now
     ).first()
     if not approval or not approval.provenance or not _canonical(publication.canonical_path):
         raise PublicationUnavailable
@@ -138,12 +148,9 @@ def _post(post_id, site_id, locale, policy, lock, now):
     elif approval.content_digest != material_digest(post) or publication.canonical_path != post.absolute_url:
         raise PublicationUnavailable
     elif locale == "und":
-        if (
-            not policy.allow_legacy_und
-            or not approval.legacy_published
-            or approval.language_verified
-            or approval.legacy_site_id != site_id
-        ):
+        legacy = approval.legacy_published and not approval.language_verified and approval.legacy_site_id == site_id
+        confirmed = publication.retains_legacy_catalog_scope and approval.language_verified
+        if not policy.allow_legacy_und or not (legacy or confirmed):
             raise PublicationUnavailable
     elif not approval.language_verified:
         raise PublicationUnavailable

@@ -11,6 +11,7 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 
@@ -386,6 +387,9 @@ class CatalogBatch:
         def rows(query):
             return list(query.order_by("pk").values())
 
+        publication_scope = Q(content_locale__in=locales)
+        if "und" in locales:
+            publication_scope |= Q(retains_legacy_catalog_scope=True)
         return digest(
             {
                 "entities": rows(CatalogEntity.objects.filter(pk__in=entity_ids)),
@@ -415,9 +419,7 @@ class CatalogBatch:
                     )
                 ),
                 "publications": rows(
-                    SitePostPublication.objects.filter(
-                        site_id__in=sites, post_id__in=post_ids, content_locale__in=locales
-                    )
+                    SitePostPublication.objects.filter(publication_scope, site_id__in=sites, post_id__in=post_ids)
                 ),
                 "records": rows(RelationRecord.objects.filter(pk__in=record_ids)),
                 "revisions": rows(RelationRevision.objects.filter(record_id__in=record_ids)),

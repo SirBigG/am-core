@@ -144,8 +144,14 @@ SELECT jsonb_build_object(
  LEFT JOIN catalog_entitypresentationselection s ON s.entity_id=e.id AND s.site_id=%(site)s
     AND s.content_locale=%(locale)s AND s.approved
  LEFT JOIN post t ON t.id=s.post_id
- LEFT JOIN posts_sitepostpublication pub ON pub.post_id=t.id AND pub.site_id=%(site)s
-    AND pub.content_locale=%(locale)s
+ LEFT JOIN LATERAL (
+    SELECT candidate.* FROM posts_sitepostpublication candidate
+    WHERE candidate.post_id=t.id AND candidate.site_id=%(site)s
+      AND (candidate.content_locale=%(locale)s
+           OR (%(locale)s='und' AND policy.allow_legacy_und AND candidate.retains_legacy_catalog_scope))
+    ORDER BY (candidate.content_locale=%(locale)s) DESC, candidate.id
+    LIMIT 1
+ ) pub ON TRUE
  LEFT JOIN posts_postpublicationapproval ap ON ap.id=pub.approval_id
  /* localized joins */
  LEFT JOIN classifier_category c ON c.id=COALESCE(t.rubric_id,s.category_id)
@@ -244,7 +250,7 @@ def _card(p, context, now, allow_und):
             or pub["category_id"] != post["rubric_id"]
             or not ap
             or ap["post_id"] != post["id"]
-            or ap["content_locale"] != context.content_locale
+            or ap["content_locale"] != pub["content_locale"]
             or _dt(ap["reviewed_at"]) > now
             or not ap["provenance"]
             or not _canonical(pub["canonical_path"])
@@ -269,12 +275,9 @@ def _card(p, context, now, allow_und):
         ):
             return None
         elif context.content_locale == "und":
-            if (
-                not allow_und
-                or not ap["legacy_published"]
-                or ap["language_verified"]
-                or ap["legacy_site_id"] != context.site_id
-            ):
+            legacy = ap["legacy_published"] and not ap["language_verified"] and ap["legacy_site_id"] == context.site_id
+            confirmed = pub["retains_legacy_catalog_scope"] and ap["language_verified"]
+            if not allow_und or not (legacy or confirmed):
                 return None
         elif not ap["language_verified"]:
             return None

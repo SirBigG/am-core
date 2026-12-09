@@ -149,7 +149,7 @@ def _publish_original(post, state, revision):
     _require_local_publication(post)
     originals = SitePostPublication.objects.filter(post=post, translation__isnull=True)
     canonical_path = post.get_absolute_url()
-    site_originals = list(originals.filter(site_id=site_id).order_by("pk"))
+    site_originals = list(originals.filter(site_id=site_id).select_related("approval").order_by("pk"))
     current = next((item for item in site_originals if item.canonical_path == canonical_path), None)
     if current is None and site_originals:
         if len(site_originals) != 1:
@@ -197,6 +197,13 @@ def _publish_original(post, state, revision):
         "publish_at": timezone.now(),
     }
     if current:
+        if (
+            current.content_locale == ORIGINAL_STREAM
+            and current.approval.legacy_published
+            and current.approval.legacy_site_id == site_id
+            and not current.approval.language_verified
+        ):
+            publication_fields["retains_legacy_catalog_scope"] = True
         for field, value in publication_fields.items():
             setattr(current, field, value)
         current.save(update_fields=publication_fields)

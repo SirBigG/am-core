@@ -60,6 +60,7 @@ class SitePostPublication(models.Model):
     canonical_path = models.CharField(max_length=1000)
     enabled = models.BooleanField(default=False)
     publish_at = models.DateTimeField()
+    retains_legacy_catalog_scope = models.BooleanField(default=False, editable=False)
 
     class Meta:
         constraints = [
@@ -67,4 +68,14 @@ class SitePostPublication(models.Model):
                 fields=("site", "post", "content_locale"), name="posts_site_material_locale_unique"
             ),
             models.UniqueConstraint(fields=("site", "canonical_path"), name="posts_site_canonical_unique"),
+            models.UniqueConstraint(
+                fields=("site", "post"),
+                condition=models.Q(retains_legacy_catalog_scope=True),
+                name="posts_legacy_catalog_scope_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(retains_legacy_catalog_scope=False)
+                | (models.Q(translation__isnull=True) & ~models.Q(content_locale="und")),
+                name="posts_legacy_catalog_scope_original",
+            ),
         ]

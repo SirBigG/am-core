@@ -21,6 +21,7 @@ from core.catalog.tests import test_applications as application_tests
 from core.classifier.publication_checks import SiteCategoryConfiguration, SiteContentPolicy
 from core.posts.localized_content import change_translation, import_translation
 from core.posts.models import Post
+from core.posts.original_editorial import stage_original
 from core.posts.publication_checks import SitePostPublication
 
 
@@ -341,6 +342,27 @@ class SelectionTests(TestCase):
         SiteContentPolicy.objects.filter(site=self.site).update(allow_legacy_und=True)
         self.assertEqual(self.select(context=ctx)["count"], 1)
         self.assertEqual(self.select()["count"], 0)
+        with override_settings(SITE_ID=self.site.pk):
+            editor, post, _ = self._localized_preparation()
+            existing = SitePostPublication.objects.get(site=self.site, post=post)
+            post = Post.objects.select_for_update().get(pk=post.pk)
+            revision = stage_original(post=post, actor=editor, fields={}, activate=True)
+            for action in ("submit", "approve", "publish"):
+                change_translation(
+                    actor=editor, revision_id=revision.pk, action=action, confirm_language=True, content_language="uk"
+                )
+            existing.refresh_from_db()
+            self.assertEqual(existing.content_locale, "uk")
+            self.assertTrue(existing.approval.language_verified)
+            self.assertEqual(self.select(context=ctx)["results"][0]["url"], existing.canonical_path)
+            url = eligible_participant_urls(
+                site_id=self.site.pk, content_locale="und", entity_ids=[self.preparation.pk], lock=True
+            )
+            self.assertEqual(url[self.preparation.pk], existing.canonical_path)
+            SiteContentPolicy.objects.filter(site=self.site).update(allow_legacy_und=False)
+            self.assertEqual(self.select(context=ctx)["count"], 0)
+            with self.assertRaises(ValidationError):
+                eligible_participant_urls(site_id=self.site.pk, content_locale="und", entity_ids=[self.preparation.pk])
 
     def test_source_quarantine_omits_other_sources_until_reconciled(self):
         from core.catalog.relation_service import reconcile_source_scope, withdraw_source
