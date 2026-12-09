@@ -10,12 +10,14 @@ from html import unescape
 from urllib.parse import urlsplit
 
 from django.conf import settings
-from django.db.models import Exists, Func, OuterRef, Prefetch, Q
+from django.db.models import Exists, F, Func, OuterRef, Prefetch, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
 
 from core.adverts.models import Advert
+from core.classifier.models import Category, CategoryTranslation
 from core.companies.market import market_offers, summarize_offers
 from core.companies.models import Company
 from core.events.models import Event
@@ -25,6 +27,8 @@ from core.posts.models import Post
 from core.utils.localization import original_post_path
 
 from .models import ResourceType
+
+SUMMARY_LENGTH = 300
 
 
 def plain(value):
@@ -177,7 +181,7 @@ def document(kind, source_id, title, url, body="", aliases="", taxonomy=""):
         "title": plain(title)[:512],
         "normalized_title": normalize(plain(title))[:512],
         "canonical_url": url or "",
-        "summary": body[:300],
+        "summary": body[:SUMMARY_LENGTH],
         "body": normalize(body),
         "aliases": normalize(aliases),
         "taxonomy": normalize(taxonomy),
@@ -206,6 +210,20 @@ def visible_documents(queryset, *, archive=False, locale=None):
         canonical_path=OuterRef("canonical_url"),
     )
     return queryset.filter(condition | (~Q(locale="") & Q(resource_type=ResourceType.POST) & Q(Exists(published))))
+
+
+def hydrate_category_summaries(documents, *, locale):
+    results = {doc.source_id: doc for doc in documents if doc.resource_type == ResourceType.CATEGORY}
+    if not results:
+        return
+    categories = Category.objects.filter(pk__in=results)
+    description = F("meta__description")
+    if locale != settings.LANGUAGE_CODE:
+        translations = CategoryTranslation.objects.filter(category_id=OuterRef("pk"), locale=locale)
+        translated_description = translations.exclude(description="").values("description")[:1]
+        description = Coalesce(Subquery(translated_description), description)
+    for category_id, summary in categories.annotate(display_summary=description).values_list("pk", "display_summary"):
+        results[category_id].summary = plain(summary)[:SUMMARY_LENGTH]
 
 
 def hydrate_market(documents):

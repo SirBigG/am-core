@@ -11,7 +11,7 @@ from core.posts.models import SearchStatistic
 from .inputs import clean_query
 from .models import ResourceType, SearchDocument, SearchIndexState
 from .query import result_counts, search_documents
-from .sources import hydrate_market
+from .sources import hydrate_category_summaries, hydrate_market
 
 
 class UnifiedSearchView(ListView):
@@ -50,6 +50,7 @@ class UnifiedSearchView(ListView):
         context = super().get_context_data(**kwargs)
         page = context["page_obj"]
         page.object_list = hydrate_market(list(page.object_list))
+        hydrate_category_summaries(page.object_list, locale=self.request.LANGUAGE_CODE)
         context["object_list"] = page.object_list
         params = {"q": self.query}
         if self.archive:
