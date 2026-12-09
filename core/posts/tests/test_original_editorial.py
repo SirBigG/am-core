@@ -197,6 +197,22 @@ class OriginalEditorialTests(TestCase):
         post.refresh_from_db()
         self.assertTrue(post.status)
 
+    def test_owner_can_delete_a_first_draft_but_cannot_delete_public_articles(self):
+        post = Post.objects.create(title="Legacy original", text="Text", publisher=self.author, rubric=self.rubric)
+        path = post.get_absolute_url()
+        response = self.client.post(
+            reverse("content-post-list-create"),
+            {"title": "Disposable draft", "text": "Draft content", "rubric": self.rubric.pk},
+            **self.headers(editor=False),
+        )
+        self.assertEqual(response.status_code, 201)
+        draft_id = response.json()["id"]
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.delete(f"/api/user/posts/{post.pk}/").status_code, 403)
+        self.assertContains(self.client.get(path), "Legacy original")
+        self.assertEqual(self.client.delete(f"/api/user/posts/{draft_id}/").status_code, 204)
+        self.assertFalse(Post.objects.filter(pk=draft_id).exists())
+
     def test_each_published_revision_has_its_own_immutable_review_evidence(self):
         post = Post.objects.create(title="Original", text="Same text", publisher=self.author, rubric=self.rubric)
         endpoint = reverse("content-post-detail", args=[post.pk])

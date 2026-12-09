@@ -1,5 +1,8 @@
+from django.db import transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
@@ -9,6 +12,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from api.v1.posts.permissions import UserPostPermissions
 from api.v1.posts.serializers import ShortPostListSerializer, UserPostSerializer
+from core.posts.localized_models import OriginalArticle
 from core.posts.models import Post, UsefulStatistic
 from core.posts.original_editorial import DETAIL_VISIBILITY
 
@@ -50,6 +54,13 @@ class UserPostsViewSet(ModelViewSet):
     def perform_create(self, serializer):
         """Adding some extra data to created object."""
         serializer.save(publisher=self.request.user)
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        post = get_object_or_404(self.get_queryset().select_for_update(), pk=instance.pk)
+        if post.status or not OriginalArticle.objects.filter(post=post, awaiting_first_publication=True).exists():
+            raise PermissionDenied(_("Only a draft that has never been published can be deleted here."))
+        super().perform_destroy(post)
 
 
 class PostView(APIView):
