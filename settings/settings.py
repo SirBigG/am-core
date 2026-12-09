@@ -12,8 +12,6 @@ https://docs.djangoproject.com/en/1.8/ref/settings/
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 import os
 
-from django.utils.translation import gettext_lazy as _
-
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -175,6 +173,7 @@ TEMPLATES = [
                 "core.pro_auth.context_processors.forum",
                 "core.utils.context_processors.feature_flags",
                 "core.utils.context_processors.public_navigation",
+                "core.utils.localization.language_switcher",
             ],
         },
     },
@@ -264,7 +263,7 @@ SOCIAL_AUTH_FACEBOOK_SECRET = os.getenv("SOCIAL_AUTH_FACEBOOK_SECRET")
 SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.getenv("SOCIAL_AUTH_GOOGLE_OAUTH2_KEY")
 SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.getenv("SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET")
 
-LOGIN_URL = "/login/"
+LOGIN_URL = "pro_auth:login"
 LOGIN_REDIRECT_URL = "/"
 
 DEV_OIDC_RSA_PRIVATE_KEY = """-----BEGIN PRIVATE KEY-----
@@ -323,9 +322,14 @@ OAUTH2_PROVIDER = {
 LANGUAGE_CODE = "uk"
 
 LANGUAGES = [
-    ("uk", _("Ukrainian")),
-    ("en", _("English")),
+    ("uk", "Українська"),
+    ("en", "English"),
+    ("es", "Español"),
 ]
+
+# None shares Django's LANGUAGES. A site can restrict editorial availability
+# independently of the interface by setting a tuple of allowed locale codes.
+CONTENT_LANGUAGES = None
 
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, "locale"),

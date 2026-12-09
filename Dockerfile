@@ -35,4 +35,6 @@ RUN apt-get update && \
 
 ADD . .
 
+RUN django-admin compilemessages --ignore .venv --ignore node_modules
+
 CMD ["daphne", "-b 0.0.0.0 -p 8081 -v 0", "settings.asgi:application"]
