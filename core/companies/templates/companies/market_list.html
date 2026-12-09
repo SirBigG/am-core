@@ -38,10 +38,9 @@
             <div class="am-market__rows">
                 {% for variety in varieties %}
                     {% url 'market:variety' variety.pk as variety_url %}
-                    {% querystring region=selected_region|default:None hub=selected_hub|default:None q=None sort=None page=None as selection_query %}
                     <article class="am-market__row">
                         <div>
-                            <h4><a href="{{ variety_url }}{{ selection_query }}">{{ variety.title }}</a></h4>
+                            <h4><a href="{{ variety_url }}{{ market_selection_query }}">{{ variety.title }}</a></h4>
                             {% if not category %}<small>{{ variety.rubric.value }}</small>{% endif %}
                         </div>
                         <div class="am-market__rate">
@@ -53,7 +52,7 @@
                             <br>
                         Продавців: {{ variety.market_seller_count }}</small>
                         <a class="am-market__button"
-                           href="{{ variety_url }}{{ selection_query }}">Порівняти →</a>
+                           href="{{ variety_url }}{{ market_selection_query }}">Порівняти →</a>
                     </article>
                 {% empty %}
                     <p class="am-market__empty">

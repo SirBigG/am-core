@@ -237,10 +237,12 @@ def event_structured_data(event):
 
 
 @register.simple_tag
-def canonical_url(request):
-    """Return the canonical public URL for the current path without its query
-    string."""
-    return public_url(request.path or "/")
+def canonical_url(request, page=None):
+    """Keep only the resolved page number on opted-in public lists."""
+    path = request.path or "/"
+    if page and page > 1:
+        path += f"?page={page}"
+    return public_url(path)
 
 
 def public_url(path):
@@ -251,7 +253,7 @@ def public_url(path):
 
 
 @register.simple_tag
-def robots_content(request):
+def robots_content(request, page=None):
     """Keep private workflows, search, and query variants out of the index."""
     non_indexable_prefixes = (
         "/adverts/create/",
@@ -265,7 +267,7 @@ def robots_content(request):
         "/service/feedback/",
         "/user/",
     )
-    if request.path.startswith(non_indexable_prefixes) or request.GET:
+    if request.path.startswith(non_indexable_prefixes) or (request.GET and not page):
         return "noindex,follow"
     return "index,follow"
 

@@ -87,7 +87,10 @@
             <ul class="site-article-meta">
                 <li class="site-article-meta__item">
                     <i class="icon-calendar" aria-hidden="true"></i>
-                    <span>{{ object.updated|date:"d b Y" }}</span>
+                    <span>Оновлено: {{ object.updated|date:"d b Y" }}</span>
+                </li>
+                <li class="site-article-meta__item">
+                    <span>Статус оголошення: {{ object.public_status }}</span>
                 </li>
                 {% if advert.location %}
                     <li class="site-article-meta__item">

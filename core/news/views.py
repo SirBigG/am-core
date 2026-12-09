@@ -16,16 +16,22 @@ class NewsListView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         _url = f"{settings.API_HOST}/news"
-        if self.request.GET.get("page"):
-            _url = f"{_url}?page={self.request.GET.get('page')}"
+        page = self.request.GET.get("page")
+        if page:
+            if not page.isascii() or not page.isdecimal() or not page.lstrip("0"):
+                raise Http404
+            page = page.lstrip("0")
+            _url = f"{_url}?{parse.urlencode({'page': page})}"
+        later_page = page not in (None, "", "1")
         status_code, news = fetch_json(_url)
+        if later_page and (
+            status_code == http.HTTPStatus.NOT_FOUND or (status_code == http.HTTPStatus.OK and news.get("items") == [])
+        ):
+            raise Http404
         if status_code != 200:
             context["object_list"] = []
             return context
 
-        # qs = News.objects.all()
-        # if self.request.GET.get("from"):
-        #    qs = qs.filter(date__gte=datetime.fromtimestamp(int(self.request.GET.get("from"))))
         _has_previous = False
         _has_next = False
         prev_page_number = None

@@ -10,6 +10,7 @@ from django.views.generic import DetailView, ListView
 
 from core.classifier.models import Category, Region
 from core.posts.crop_hub import hub_market_categories
+from core.utils.mixins import PaginatedCanonicalMixin
 
 from .forms import AdminParseForm
 from .market import crop_market_offers, requested_crop_hub
@@ -17,7 +18,7 @@ from .models import Company, CompanyType, Product
 from .parser import get_content_from_url, parse_data_from_content
 
 
-class CompanyListView(ListView):
+class CompanyListView(PaginatedCanonicalMixin, ListView):
     model = Company
     template_name = "companies/list.html"
     context_object_name = "companies"
@@ -70,9 +71,9 @@ class CompanyDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         products = Product.objects.filter(company=self.object, active=True)
-        categories = Category.objects.filter(
-            is_active=True, pk__in=products.order_by().values("category_id")
-        ).order_by("value", "pk")
+        categories = Category.objects.filter(is_active=True, pk__in=products.order_by().values("category_id")).order_by(
+            "value", "pk"
+        )
         category = self.request.GET.get("category", "")
         sort = self.request.GET.get("sort", "")
 

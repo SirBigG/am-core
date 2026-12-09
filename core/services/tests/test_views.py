@@ -2,8 +2,10 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
+from lxml import html
 
+from core.services.views import ReviewsList
 from core.utils.tests.factories import CategoryFactory, ReviewsFactory, UserFactory
 
 client = Client()
@@ -76,6 +78,24 @@ class IsReviewedTests(TestCase):
 
 
 class ReviewsListsViewTests(TestCase):
+    @override_settings(HOST="https://agromega.in.ua")
+    @patch.object(ReviewsList, "paginate_by", 1)
+    def test_category_reviews_canonicals_for_first_second_and_last_page(self):
+        category = CategoryFactory()
+        reviews = ReviewsFactory.create_batch(
+            3, object_id=category.pk, content_type=ContentType.objects.get(model="category"), user=UserFactory()
+        )
+        base = "/service/reviews/category/"
+        for page, review in enumerate(reversed(reviews), start=1):
+            with self.subTest(page=page):
+                url = base if page == 1 else f"{base}?page={page}"
+                response = self.client.get(url)
+                self.assertEqual(list(response.context["object_list"]), [review])
+                self.assertEqual(
+                    html.fromstring(response.content).xpath('//link[@rel="canonical"]/@href'),
+                    ["https://agromega.in.ua" + url],
+                )
+
     def test_list_response(self):
         category = CategoryFactory(slug="list_slug")
         category.save()

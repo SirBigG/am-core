@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
@@ -12,6 +14,7 @@ from core.classifier.models import Category, Region
 from core.posts.category_attributes import get_public_category_attribute_groups
 from core.posts.crop_hub import hub_market_categories
 from core.posts.crop_prices import build_price_overview, current_price_ranges
+from core.utils.mixins import PaginatedCanonicalMixin
 
 from .market import (
     crop_market_offers,
@@ -55,7 +58,13 @@ def picker_varieties(offers, slug):
 @require_GET
 def market_variety_options(request):
     crop_hub = requested_crop_hub(request)
-    return JsonResponse({"varieties": picker_varieties(scoped_offers(crop_hub, selected_region(request)), request.GET.get("category", ""))})
+    return JsonResponse(
+        {
+            "varieties": picker_varieties(
+                scoped_offers(crop_hub, selected_region(request)), request.GET.get("category", "")
+            )
+        }
+    )
 
 
 def picker_context(crop_hub, offers, category, categories=None):
@@ -71,7 +80,12 @@ def picker_context(crop_hub, offers, category, categories=None):
     }
 
 
-class MarketListView(ListView):
+def market_selection_query(request):
+    selection = {key: request.GET[key] for key in ("region", "hub") if request.GET.get(key)}
+    return f"?{urlencode(selection)}" if selection else ""
+
+
+class MarketListView(PaginatedCanonicalMixin, ListView):
     template_name = "companies/market_list.html"
     context_object_name = "varieties"
     paginate_by = 24
@@ -117,9 +131,12 @@ class MarketListView(ListView):
                 counts = product_rows.order_by().values("post_id").annotate(total=Count("pk")).values("total")
                 queryset = queryset.annotate(offer_count=Subquery(counts)).order_by("-offer_count", "title", "pk")
             else:
-                prices = product_rows.filter(currency=CurrencyChoices.UAH).annotate(
-                    listed_price=Coalesce("price", "min_price")
-                ).order_by("listed_price").values("listed_price")[:1]
+                prices = (
+                    product_rows.filter(currency=CurrencyChoices.UAH)
+                    .annotate(listed_price=Coalesce("price", "min_price"))
+                    .order_by("listed_price")
+                    .values("listed_price")[:1]
+                )
                 queryset = queryset.annotate(lowest_uah=Subquery(prices)).order_by(
                     F("lowest_uah").asc(nulls_last=True), "title", "pk"
                 )
@@ -149,6 +166,7 @@ class MarketListView(ListView):
             ).order_by("value"),
             selected_region=self.request.GET.get("region", ""),
             selected_hub=self.request.GET.get("hub", ""),
+            market_selection_query=market_selection_query(self.request),
             crop_hub_category=self.crop_hub[0] if self.crop_hub else None,
             category=self.category,
             categories=categories,
@@ -158,7 +176,8 @@ class MarketListView(ListView):
             market_description=(page.description if page else "")
             or f"{label}: порівнюйте ціни та пропозиції компаній за сортами каталогу AgroMega.",
             market_text=(page.text if page else ""),
-            market_noindex=bool(self.request.GET) or context["paginator"].count == 0,
+            market_noindex=(bool(self.request.GET) and not context.get("canonical_page"))
+            or context["paginator"].count == 0,
         )
         context.update(picker_context(self.crop_hub, self.offers, self.category, categories))
         context.update(market_search=self.search, market_sort=self.sort)
@@ -196,11 +215,14 @@ class MarketVarietyView(DetailView):
         context.update(picker_context(self.crop_hub, self.offers, variety.rubric))
         regions = scoped_offers(self.crop_hub).filter(post=variety).values("company__location__region_id")
         context.update(
-            regions=Region.objects.filter(Q(pk__in=regions) | Q(pk=self.request.GET.get("region") or None)).order_by("value"),
+            regions=Region.objects.filter(Q(pk__in=regions) | Q(pk=self.request.GET.get("region") or None)).order_by(
+                "value"
+            ),
             market_sort=sort,
             period=period,
             price_overview=build_price_overview(self.offers.filter(post=variety), timezone.now(), days=period),
             selected_region=self.request.GET.get("region", ""),
+            market_selection_query=market_selection_query(self.request),
             market_tab="products",
             selected_hub=self.request.GET.get("hub", ""),
             crop_hub_category=self.crop_hub[0] if self.crop_hub else None,

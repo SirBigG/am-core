@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 from io import BytesIO
 
 from django.conf import settings
@@ -18,6 +18,10 @@ DEFAULT_IMAGE_WIDTH = 1200
 DEFAULT_MAX_PHOTOS = 5
 
 
+def advert_active_since():
+    return timezone.now() - timedelta(days=settings.ADVERT_ACTIVE_DAYS)
+
+
 class ActiveAdvertsManager(models.Manager):
     def get_queryset(self):
         return (
@@ -25,7 +29,7 @@ class ActiveAdvertsManager(models.Manager):
             .get_queryset()
             .filter(
                 is_active=True,
-                updated__gte=datetime.now() - timedelta(days=settings.ADVERT_ACTIVE_DAYS),
+                updated__gte=advert_active_since(),
             )
         )
 
@@ -105,6 +109,14 @@ class Advert(models.Model):
     def deactivate(self):
         self.is_active = False
         self.save()
+
+    @property
+    def public_status(self):
+        if not self.is_active:
+            return _("Закрито")
+        if self.updated < advert_active_since():
+            return _("Строк дії минув")
+        return _("Активне")
 
     def make_slug(self):
         return slugify(self.title.lower(), get_language())

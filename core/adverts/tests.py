@@ -1,13 +1,16 @@
 import os
 from datetime import timedelta
 from http import HTTPStatus
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from lxml import html
 from PIL import Image
 
 from core.adverts.models import Advert, AdvertImage, get_advert_max_photos
-from core.utils.tests.factories import UserFactory
+from core.adverts.views import AdvertListView
+from core.utils.tests.factories import CategoryFactory, UserFactory
 from core.utils.tests.utils import make_image
 
 
@@ -228,6 +231,59 @@ class TestAdvertFormView(TestCase):
 
         self.assertEqual(advert.primary_image_url, advert.image.url)
         self.assertEqual(advert.photo_urls, [advert.image.url, extra.image.url])
+
+
+@override_settings(ADVERT_ACTIVE_DAYS=30, HOST="https://agromega.in.ua")
+class PublicAdvertTests(TestCase):
+    def create_advert(self, title, **kwargs):
+        return Advert.objects.create(title=title, description="test", contact="test", **kwargs)
+
+    def test_legacy_kury_redirect_applies_category_filter(self):
+        poultry = CategoryFactory(slug="kury", is_active=True)
+        advert = self.create_advert("Chicken advert", category=poultry)
+        self.create_advert("Other advert", category=CategoryFactory())
+        target = "/adverts/?category=kury"
+
+        redirected = self.client.get("/adverts/kury/", follow=True)
+        self.assertEqual(redirected.redirect_chain, [(target, 301)])
+        for response in (redirected, self.client.get(target)):
+            self.assertContains(response, advert.title)
+            self.assertNotContains(response, "Other advert")
+            self.assertEqual(response.context["selected_category"], poultry)
+
+    def test_detail_and_active_listing_agree_at_expiry_and_manual_closure(self):
+        now = timezone.now()
+        advert = self.create_advert("Advert near expiry", updated=now - timedelta(days=30))
+        closed = self.create_advert("Recently closed advert", updated=now)
+        closed.deactivate()
+
+        for timestamp, item, label, listed in (
+            (now, advert, "Активне", True),
+            (now + timedelta(microseconds=1), advert, "Строк дії минув", False),
+            (now, closed, "Закрито", False),
+        ):
+            with self.subTest(status=label), patch("core.adverts.models.timezone.now", return_value=timestamp):
+                response = self.client.get(item.get_absolute_url())
+                self.assertContains(response, f"Статус оголошення: {label}")
+                self.assertContains(response, "Оновлено:")
+                self.assertEqual(Advert.active_objects.filter(pk=item.pk).exists(), listed)
+
+    @patch.object(AdvertListView, "paginate_by", 1)
+    def test_only_unfiltered_advert_pages_have_self_canonicals(self):
+        category = CategoryFactory(slug="kury", is_active=True)
+        adverts = [self.create_advert(f"Advert {number}", category=category) for number in range(3)]
+        for number, advert in enumerate(reversed(adverts), start=1):
+            with self.subTest(page=number):
+                url = "/adverts/" if number == 1 else f"/adverts/?page={number}"
+                response = self.client.get(url)
+                self.assertEqual(list(response.context["object_list"]), [advert])
+                self.assertEqual(
+                    html.fromstring(response.content).xpath('//link[@rel="canonical"]/@href'),
+                    ["https://agromega.in.ua" + url],
+                )
+        facet = self.client.get("/adverts/?category=kury&page=2")
+        self.assertContains(facet, '<link rel="canonical" href="https://agromega.in.ua/adverts/">', html=True)
+        self.assertContains(facet, '<meta name="robots" content="noindex,follow">', html=True)
 
 
 @override_settings(

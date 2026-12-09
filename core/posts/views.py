@@ -32,6 +32,7 @@ from core.posts.sectioned_hub import build_sectioned_hub_context
 from core.posts.templatetags.post_extras import default_og_image, full_url
 from core.registry.models import Variety
 from core.search.inputs import clean_query
+from core.utils.mixins import PaginatedCanonicalMixin
 from core.utils.rotating import get_rotating_ids, order_by_id_list
 
 
@@ -123,7 +124,8 @@ class CropHubCanonicalMixin:
                 {
                     **section,
                     "articles": [
-                        article for article in section["articles"]
+                        article
+                        for article in section["articles"]
                         if article.get("placement_id") not in related["manual_ids"]
                     ],
                 }
@@ -206,12 +208,11 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
         return posts
 
     def get_context_data(self, **kwargs):
-        category = (
-            getattr(self, "crop_hub_category", None)
-            or Category.objects.select_related("meta", "parent").filter(slug=self.kwargs["child"]).first()
+        category = getattr(self, "crop_hub_category", None) or get_object_or_404(
+            Category.objects.select_related("meta", "parent"),
+            slug=self.kwargs["child"],
+            parent__slug=self.kwargs["parent"],
         )
-        if category is None:
-            raise Http404
         if hasattr(self, "crop_hub_config"):
             self.template_name = "posts/crop_hub.html"
             return {
@@ -250,7 +251,7 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
         }
 
 
-class PostList(ListView):
+class PostList(PaginatedCanonicalMixin, ListView):
     """View for list of posts by category."""
 
     paginate_by = 50
@@ -258,7 +259,12 @@ class PostList(ListView):
     ordering = "-publish_date"
 
     def get(self, request, *args, **kwargs):
-        category = get_object_or_404(Category.objects.select_related("parent"), slug=self.kwargs["child"])
+        self.category = get_object_or_404(
+            Category.objects.select_related("meta", "parent"),
+            slug=self.kwargs["child"],
+            parent__slug=self.kwargs["parent"],
+        )
+        category = self.category
         if hub_config(category.slug) is not None or category.presentation_mode == CategoryPresentationMode.GUIDE_HUB:
             _validate_public_guide_category(category, self.kwargs["parent"])
             response = HttpResponseRedirect(
@@ -271,10 +277,7 @@ class PostList(ListView):
     def get_context_data(self, **kwargs):
         """Get extra context for classifier to view."""
         context = super().get_context_data(**kwargs)
-        category = Category.objects.select_related("meta").filter(slug=self.kwargs["child"]).first()
-        if category is None:
-            raise Http404
-        context["category"] = category
+        context["category"] = self.category
         return context
 
     def get_ordering(self):
@@ -285,9 +288,9 @@ class PostList(ListView):
     def get_queryset(self):
         return (
             Post.objects.select_objects()
-            .filter(rubric_id=get_object_or_404(Category, slug=self.kwargs["child"]).id)
+            .filter(rubric_id=self.category.pk)
             .active()
-            .order_by(self.get_ordering())
+            .order_by(self.get_ordering(), "pk")
         )
 
 
@@ -439,11 +442,12 @@ class GalleryView(ListView):
 
     def get_context_data(self, *, object_list=None, **kwargs):
         context = super().get_context_data(object_list=object_list, **kwargs)
-        context["post"] = Post.objects.filter(pk=self.kwargs.get("post_id")).first()
+        context["post"] = self.post
         return context
 
     def get_queryset(self):
-        return Photo.objects.filter(post_id=self.kwargs.get("post_id"))
+        self.post = get_object_or_404(Post, pk=self.kwargs["post_id"])
+        return Photo.objects.filter(post_id=self.post.pk).order_by("pk")
 
 
 class PostAutocomplete(autocomplete.Select2QuerySetView):

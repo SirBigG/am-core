@@ -54,7 +54,7 @@ class NewsListViewTests(TestCase):
     def test_renders_empty_list_when_api_fails(self, mocked_get):
         mocked_get.return_value = NewsResponse(status_code=500)
 
-        response = self.client.get(reverse("news:news-list"))
+        response = self.client.get(reverse("news:news-list"), {"page": 2})
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["object_list"], [])
@@ -70,11 +70,51 @@ class NewsListViewTests(TestCase):
 
     @patch("core.news.client.requests.get", side_effect=requests.Timeout)
     def test_renders_empty_list_when_api_times_out(self, mocked_get):
-        response = self.client.get(reverse("news:news-list"))
+        response = self.client.get(reverse("news:news-list"), {"page": 2})
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["object_list"], [])
         mocked_get.assert_called_once()
+
+    @patch("core.news.client.requests.get")
+    def test_real_and_out_of_range_pages(self, mocked_get):
+        def upstream(url, **kwargs):
+            response_page = url.rsplit("page=", 1)[-1]
+            if response_page in {"1", "3"}:
+                return NewsResponse(
+                    payload={
+                        "items": [
+                            {
+                                "data": {"title": f"News on page {response_page}", "link": "https://example.com/news"},
+                                "created": "2026-05-12",
+                            }
+                        ],
+                        "previous": "https://api.example.com/news?page=2" if response_page == "3" else None,
+                        "next": "https://api.example.com/news?page=2" if response_page == "1" else None,
+                    }
+                )
+            if response_page == "5":
+                return NewsResponse(status_code=404)
+            return NewsResponse(payload={"items": [], "previous": None, "next": None})
+
+        mocked_get.side_effect = upstream
+        url = reverse("news:news-list")
+        for number in (1, 3):
+            with self.subTest(page=number):
+                self.assertContains(self.client.get(url, {"page": number}), f"News on page {number}")
+        for number in (4, 5, 999999):
+            with self.subTest(page=number):
+                response = self.client.get(url, {"page": number})
+                self.assertEqual(response.status_code, 404)
+                self.assertNotIn("Location", response.headers)
+
+    @patch("core.news.client.requests.get")
+    def test_invalid_page_numbers_are_rejected_locally(self, mocked_get):
+        url = reverse("news:news-list")
+        for invalid in ("0", "-1", "two", "2&category=10"):
+            with self.subTest(page=invalid):
+                self.assertEqual(self.client.get(url, {"page": invalid}).status_code, 404)
+        mocked_get.assert_not_called()
 
 
 @override_settings(API_HOST="https://api.example.com", HOST="https://example.com")

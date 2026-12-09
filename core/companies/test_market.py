@@ -1,16 +1,20 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from lxml import html
 
 from core.classifier.models import Category
 from core.posts.models import Post
 from core.utils.tests.factories import CategoryFactory, LocationFactory, PostFactory
 
 from .market import market_offers
+from .market_views import MarketListView
 from .models import Company, MarketPage, Product
+from .views import CompanyListView
 
 
 @override_settings(HOST="https://agromega.in.ua", PRODUCT_PRICE_FRESH_DAYS=30)
@@ -158,10 +162,6 @@ class MarketTests(TestCase):
         self.assertEqual(self.client.get(reverse("market:list"), params).status_code, 404)
 
     def test_market_pagination_and_root_seo(self):
-        from unittest.mock import patch
-
-        from .market_views import MarketListView
-
         other = PostFactory(rubric=self.category, title="Флоріна", status=True)
         Product.objects.create(name="Флоріна", company=self.company, category=self.category, post=other, price=120)
         MarketPage.objects.create(heading="Каталог пропозицій", title="Агромаркет AgroMega")
@@ -171,7 +171,11 @@ class MarketTests(TestCase):
             self.assertContains(response, "?page=2")
             second = self.client.get(reverse("market:list"), {"page": 2})
             self.assertEqual(second.status_code, 200)
-            self.assertContains(second, "noindex,follow")
+            self.assertContains(second, '<meta name="robots" content="index,follow">', html=True)
+            self.assertEqual(
+                html.fromstring(second.content).xpath('//link[@rel="canonical"]/@href'),
+                ["https://agromega.in.ua/agromarket/?page=2"],
+            )
             self.assertEqual(second.context["varieties"][0].pk, other.pk)
 
     def test_region_filters_prices_counts_and_detail_offers(self):
@@ -202,6 +206,63 @@ class MarketTests(TestCase):
         self.assertRedirects(response, reverse("market:category", args=[self.category.slug]) + "?region=" + region)
         cleared = self.client.get(reverse("market:list"), {"category": "", "region": ""})
         self.assertRedirects(cleared, reverse("market:list"))
+
+    def test_category_and_variety_links_round_trip_with_optional_region(self):
+        category = reverse("market:category", args=[self.category.slug])
+        variety = reverse("market:variety", args=[self.post.pk])
+        region = str(self.company.location.region_id)
+        for filter_data in ({}, {"region": region}):
+            with self.subTest(filters=filter_data):
+                suffix = f"?region={region}" if filter_data else ""
+                selection = self.client.get(reverse("market:list"), {"category": self.category.slug, **filter_data})
+                self.assertRedirects(selection, category + suffix)
+                listing = self.client.get(selection.url)
+                self.assertContains(listing, f'href="{variety}{suffix}"', count=2)
+                self.assertNotContains(listing, f'href="{variety}?"')
+                detail = self.client.get(variety + suffix)
+                self.assertContains(detail, f'href="{category}{suffix}">← Усі сорти')
+                self.assertNotContains(detail, f'href="{category}?"')
+                self.assertEqual(detail.context["selected_region"], filter_data.get("region", ""))
+                self.assertContains(self.client.get(category + suffix), self.post.title)
+
+    @patch.object(MarketListView, "paginate_by", 1)
+    def test_potato_market_category_canonicals_only_for_unfiltered_pages(self):
+        potato = CategoryFactory(value="Сорти картоплі", slug="kartoplia-sorty", is_active=True)
+        posts = [PostFactory(rubric=potato, title=f"Potato {number}", status=True) for number in range(3)]
+        for post in posts:
+            Product.objects.create(name=post.title, company=self.company, category=potato, post=post, price=200)
+        category = "/agromarket/category/kartoplia-sorty/"
+        for number, post in enumerate(posts, start=1):
+            with self.subTest(page=number):
+                target = category if number == 1 else f"{category}?page={number}"
+                response = self.client.get(target)
+                self.assertEqual([item.pk for item in response.context["varieties"]], [post.pk])
+                self.assertEqual(
+                    html.fromstring(response.content).xpath('//link[@rel="canonical"]/@href'),
+                    ["https://agromega.in.ua" + target],
+                )
+                self.assertContains(response, '<meta name="robots" content="index,follow">', html=True)
+        filtered = self.client.get(category, {"region": self.company.location.region_id, "page": 2})
+        self.assertContains(filtered, f'<link rel="canonical" href="https://agromega.in.ua{category}">', html=True)
+        self.assertContains(filtered, '<meta name="robots" content="noindex,follow">', html=True)
+        self.assertEqual(self.client.get(category, {"page": 4}).status_code, 404)
+
+    @patch.object(CompanyListView, "paginate_by", 1)
+    def test_company_list_canonicals_for_first_second_and_last_page(self):
+        companies = [
+            Company.objects.create(name=f"Company {number}", active=True, location=self.company.location)
+            for number in range(2)
+        ] + [self.company]
+        url = reverse("companies:list")
+        for number, company in enumerate(companies, start=1):
+            with self.subTest(page=number):
+                target = url if number == 1 else f"{url}?page={number}"
+                response = self.client.get(target)
+                self.assertEqual(list(response.context["companies"]), [company])
+                self.assertEqual(
+                    html.fromstring(response.content).xpath('//link[@rel="canonical"]/@href'),
+                    ["https://agromega.in.ua" + target],
+                )
 
     def test_publication_link_uses_catalog_identity_and_escapes_title(self):
         from django.template.loader import render_to_string

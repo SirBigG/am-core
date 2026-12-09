@@ -5,6 +5,7 @@ from django.views.generic import FormView, ListView, View
 from core.classifier.models import Category
 from core.services.forms import FeedbackForm
 from core.services.models import Reviews
+from core.utils.mixins import PaginatedCanonicalMixin
 
 
 class FeedbackView(FormView):
@@ -38,13 +39,14 @@ class ReviewInfoView(View):
         raise Http404
 
 
-class ReviewsList(ListView):
+class ReviewsList(PaginatedCanonicalMixin, ListView):
+    model = Reviews
     paginate_by = 20
     template_name = "services/reviews/list.html"
-    ordering = "-date"
+    ordering = ("-date", "-pk")
 
     def get_queryset(self):
-        qs = Reviews.objects.all()
+        qs = super().get_queryset()
         if self.kwargs.get("category", None):
             qs = qs.filter(content_type__model=self.kwargs.get("category"))
         if self.kwargs.get("object_id", None):

@@ -18,6 +18,8 @@ Classification is the shared tree of categories used by other AgroMega core proj
 
 ## Business Rules
 
+- Public catalog lists resolve a child category under its actual parent. A mismatched path returns 404 unless it has an explicit redirect to an active category.
+
 - Categories are hierarchical.
 - A main crop category can own an admin-managed Category Hub. It connects existing variety, disease, pest and growing categories and a curated guide collection through explicit references, including across legacy taxonomy branches. The landing page does not require source articles or catalogs to be moved or copied.
 - Hub knowledge counts and market destinations derive from those category references. Market cultivar scope uses only the configured variety subtree; unrelated records under a broad legacy parent are excluded.

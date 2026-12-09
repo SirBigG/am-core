@@ -1,9 +1,9 @@
 {% extends "companies/market_base.html" %}
 {% block market_content %}
     {% url 'market:category' variety.rubric.slug as back_url %}
-    {% querystring region=selected_region|default:None hub=selected_hub|default:None sort=None period=None as back_query %}
     <div class="am-market__selection">
-        <a class="am-market__link" href="{{ back_url }}{{ back_query }}">← Усі сорти</a>
+        <a class="am-market__link"
+           href="{{ back_url }}{{ market_selection_query }}">← Усі сорти</a>
         <a class="am-market__button"
            href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% else %}?category={{ variety.rubric.slug|urlencode }}{% endif %}">Каталог компаній <span aria-hidden="true">→</span></a>
     </div>
@@ -50,7 +50,8 @@
                 </div>
                 <p class="am-market__note">Сортування групує ціни за валютою. Фасування, наявність і доставку уточнюйте у продавця.</p>
             </section>
-            <section class="am-market__panel am-market__specs" aria-labelledby="am-specs-title">
+            <section class="am-market__panel am-market__specs"
+                     aria-labelledby="am-specs-title">
                 <h2 id="am-specs-title">Характеристики сорту</h2>
                 {% for group in attributes %}
                     {% if attributes|length > 1 %}<h3 class="am-market__specs-group">{{ group.title }}</h3>{% endif %}

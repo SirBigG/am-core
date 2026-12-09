@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.views.generic import DetailView, FormView, ListView, TemplateView, UpdateView, View
 
 from core.classifier.models import Category
+from core.utils.mixins import PaginatedCanonicalMixin
 
 from .forms import AdvertForm
 from .models import Advert
@@ -96,9 +97,10 @@ class AdvertActivateView(View):
         return HttpResponseRedirect(reverse("pro_auth:profile-adverts"))
 
 
-class AdvertListView(ListView):
+class AdvertListView(PaginatedCanonicalMixin, ListView):
     paginate_by = 25
     template_name = "adverts/list.html"
+
     def get_queryset(self):
         slug = self.request.GET.get("category", "")
         self.selected_category = Category.objects.filter(slug=slug, is_active=True).first() if slug else None

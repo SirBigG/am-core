@@ -1,14 +1,18 @@
 import json
 import re
+from unittest.mock import patch
 
 from django.core.cache import cache
 from django.db import connection
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from lxml import html
 
+from core.classifier.models import CategoryURLRedirect
 from core.posts.category_attributes import rebuild_post_attribute_values
 from core.posts.models import CategoryAttributeFieldType, SearchStatistic
+from core.posts.views import PostList
 from core.utils.tests.factories import (
     CategoryAttributeChoiceFactory,
     CategoryAttributeFieldFactory,
@@ -180,6 +184,77 @@ class PostListTests(TestCase):
     def test_parent_list_404(self):
         response = client.get("/unknown/")
         self.assertEqual(response.status_code, 404)
+
+    @override_settings(HOST="https://agromega.in.ua")
+    def test_child_slug_only_resolves_under_its_own_parent(self):
+        fruit = CategoryFactory(slug="sadivnyctvo", is_active=True)
+        apple = CategoryFactory(slug="yabluni", parent=fruit, is_active=True)
+        strawberry = CategoryFactory(slug="polynucja", parent=fruit, is_active=True)
+        care = CategoryFactory(
+            slug="vyroshchuvannia-i-dohliad",
+            parent=apple,
+            is_active=True,
+            meta=MetaDataFactory(title="Вирощування яблуні", description="Опис догляду за яблунею"),
+        )
+        post = PostFactory(rubric=care, title="Догляд за яблунею", status=True)
+        correct = f"/{apple.slug}/{care.slug}/"
+        incorrect = f"/{strawberry.slug}/{care.slug}/"
+        for suffix in ("", "list/"):
+            with self.subTest(suffix=suffix):
+                response = self.client.get(correct + suffix)
+                self.assertContains(response, post.title)
+                self.assertEqual(response.context["category"], care)
+                document = html.fromstring(response.content)
+                self.assertEqual(document.findtext(".//title").strip(), "Вирощування яблуні")
+                self.assertEqual(
+                    document.xpath('//meta[@name="description"]/@content')[0].strip(), "Опис догляду за яблунею"
+                )
+                self.assertEqual(
+                    document.xpath('//link[@rel="canonical"]/@href'), ["https://agromega.in.ua" + correct + suffix]
+                )
+                missing = self.client.get(incorrect + suffix)
+                self.assertEqual(missing.status_code, 404)
+                self.assertNotIn("Location", missing.headers)
+
+        strawberry_care = CategoryFactory(
+            slug="vyroshchuvannia-i-dohliad-polunyci",
+            value="Вирощування полуниці",
+            parent=strawberry,
+            is_active=True,
+        )
+        strawberry_post = PostFactory(rubric=strawberry_care, title="Догляд за полуницею", status=True)
+        strawberry_url = f"/{strawberry.slug}/{strawberry_care.slug}/"
+        strawberry_response = self.client.get(strawberry_url)
+        self.assertContains(strawberry_response, strawberry_post.title)
+        self.assertNotContains(strawberry_response, post.title)
+        self.assertContains(
+            strawberry_response,
+            f'<link rel="canonical" href="https://agromega.in.ua{strawberry_url}">',
+            html=True,
+        )
+
+        old_path = f"/{apple.slug}/former-care/"
+        CategoryURLRedirect.objects.create(old_path=old_path, category=care)
+        self.assertRedirects(self.client.get(old_path), correct, status_code=301)
+
+    @override_settings(HOST="https://agromega.in.ua")
+    @patch.object(PostList, "paginate_by", 1)
+    def test_catalog_list_canonicals_point_to_each_unfiltered_page(self):
+        posts = [self.post]
+        posts.extend(PostFactory.create_batch(2, rubric=self.category, publisher=self.post.publisher))
+        url = reverse("posts-list-child", args=[self.parent.slug, self.category.slug])
+        for number, post in enumerate(reversed(posts), start=1):
+            with self.subTest(page=number):
+                target = url if number == 1 else f"{url}?page={number}"
+                response = self.client.get(target)
+                self.assertEqual(list(response.context["object_list"]), [post])
+                self.assertEqual(
+                    html.fromstring(response.content).xpath('//link[@rel="canonical"]/@href'),
+                    ["https://agromega.in.ua" + target],
+                )
+        sorted_page = self.client.get(url, {"order": "title", "page": 2})
+        self.assertContains(sorted_page, f'<link rel="canonical" href="https://agromega.in.ua{url}">', html=True)
+        self.assertContains(sorted_page, '<meta name="robots" content="noindex,follow">', html=True)
 
     def test_child_list_grouped(self):
         slug = self.post.rubric.slug
@@ -477,11 +552,17 @@ class GalleryTests(TestCase):
         self.post = PostFactory(rubric=self.category)
 
     def test_gallery_does_not_show_add_photo_link(self):
-        PhotoFactory(post=self.post)
+        photo = PhotoFactory(post=self.post, description="Gallery regression image")
         response = client.get("/gallery/%s/" % self.post.id)
-        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'data-id="{photo.pk}"')
+        self.assertEqual(list(response.context["object_list"]), [photo])
         self.assertNotContains(response, "/gallery/add/")
         self.assertNotContains(response, "Завантажити фото публікації")
+
+    def test_missing_publication_returns_404_without_redirect(self):
+        response = self.client.get("/gallery/999999/")
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn("Location", response.headers)
 
     def test_gallery_add_photo_url_is_not_available(self):
         response = client.get("/gallery/add/%s/" % self.post.id)
