@@ -1,9 +1,10 @@
+{% load i18n %}
 <nav class="site-breadcrumbs" aria-label="breadcrumb">
     <ol class="breadcrumb site-breadcrumbs__list">
         <li class="breadcrumb-item site-breadcrumbs__item">
             <a class="site-breadcrumbs__link site-breadcrumbs__home"
                href="{% url 'registry:index' %}"
-               aria-label="Реєстр">
+               aria-label="{% translate "Реєстр" %}">
                 <i class="icon-home" aria-hidden="true"></i>
             </a>
         </li>

@@ -12,12 +12,15 @@ from lxml import etree, html
 
 from core.adverts.models import Advert
 from core.classifier.models import Category
+from core.posts.localized_views import card_publications, localized_guide_posts, localized_post_cards
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Post
 from core.utils.images import imgproxy_url as build_image_url
 from core.utils.rotating import get_rotating_ids, order_by_id_list, rotation_bucket
 
 register = template.Library()
+register.filter("localized_post_cards", localized_post_cards)
+register.filter("localized_guide_posts", localized_guide_posts)
 
 
 def _json_ld(data):
@@ -177,7 +180,7 @@ def collection_structured_data(context, title, objects):
 
 
 @register.simple_tag
-def article_structured_data(post, category, image_url="", author_name=""):
+def article_structured_data(post, category, image_url="", author_name="", locale="", canonical_url=""):
     metadata = resolve_publication_metadata(post)
     data = {
         "@context": "https://schema.org",
@@ -186,10 +189,12 @@ def article_structured_data(post, category, image_url="", author_name=""):
         "description": metadata["description"],
         "datePublished": post.publish_date.isoformat(),
         "dateModified": post.update_date.isoformat(),
-        "mainEntityOfPage": public_url(post.get_absolute_url()),
+        "mainEntityOfPage": canonical_url or public_url(post.get_absolute_url()),
         "author": {"@type": "Person", "name": str(post.author or author_name)},
         "publisher": {"@id": f"{settings.HOST.rstrip('/')}/#organization"},
     }
+    if locale and locale != "und":
+        data["inLanguage"] = locale
     if image_url:
         data["image"] = [image_url]
     return _json_ld(data)
@@ -367,9 +372,12 @@ def _rotating_post_cards(queryset, scope, limit):
         ]
         cache.set(cache_key, cards, 3660)
 
+    publications = card_publications([card["id"] for card in cards])
     rendered_cards = []
     for card in cards:
         rendered_card = dict(card)
+        if publication := publications.get(card["id"]):
+            rendered_card.update(title=publication.translation.title, absolute_url=publication.canonical_path)
         if rendered_card["photo__image"]:
             rendered_card["photo__image"] = imgproxy_url(
                 storages["default"].url(rendered_card["photo__image"]),

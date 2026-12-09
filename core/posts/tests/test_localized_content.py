@@ -1,0 +1,225 @@
+from unittest.mock import patch
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.flatpages.models import FlatPage
+from django.contrib.sites.models import Site
+from django.db import IntegrityError, transaction
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils.translation import gettext, override
+from rest_framework.authtoken.models import Token
+
+from core.classifier.models import Category
+from core.posts.localized_content import TranslationConflict, change_translation, import_translation
+from core.posts.localized_models import LocalizedRevision
+from core.posts.models import Post
+from core.search.indexing import sync_index
+from core.search.query import search_documents
+
+
+@override_settings(SITE_ID=1, HOST="https://testserver", USE_IMGPROXY=False, SECURE_SSL_REDIRECT=False)
+class LocalizedContentTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user = get_user_model()
+        cls.editor = user.objects.create(email="editor@example.test", is_active=True, is_staff=True, is_superuser=True)
+        cls.visitor = user.objects.create(email="visitor@example.test", is_active=True, is_staff=True)
+        root = Category.objects.create(value="Корінь", slug="root")
+        parent = Category.objects.create(value="Культури", slug="crops", parent=root)
+        rubric = Category.objects.create(value="Сад", slug="garden", parent=parent)
+        cls.post = Post.objects.create(
+            title="Оригінал", slug="original", text="Український текст", publisher=cls.editor, rubric=rubric
+        )
+        cls.original_url = cls.post.get_absolute_url()
+        cls.page = FlatPage.objects.create(
+            url="/localization-fixture/", title="Правила cookies", content="Українські правила"
+        )
+        cls.page.sites.add(Site.objects.get(pk=1))
+
+    def proposal(self, locale="en", *, title="Translated orchard", flatpage=False):
+        source = {"flatpage_id": self.page.pk} if flatpage else {"post_id": self.post.pk}
+        return import_translation(
+            actor=self.editor,
+            locale=locale,
+            fields={
+                "title": title,
+                "body": "<p>Orchard article.</p>",
+                "meta_description": "Description of the article",
+            },
+            **source,
+        )
+
+    def publish(self, revision):
+        for action in ("submit", "approve", "publish"):
+            change_translation(actor=self.editor, revision_id=revision.pk, action=action, confirm_language=True)
+
+    def test_interface_switcher_uses_django_selection_and_fallback(self):
+        self.assertRedirects(
+            self.client.get("/", headers={"accept-language": "es-ES"}), "/es/", fetch_redirect_response=False
+        )
+        with patch("core.posts.views.get_rotating_ids", return_value=[]):
+            response = self.client.get("/es/")
+        self.assertContains(response, 'lang="es"')
+        self.assertContains(response, "Leer artículos")
+        self.assertEqual(response.headers["Content-Language"], "es")
+        with override("en"):
+            self.assertEqual(gettext("post text"), "текст публікації")
+        response = self.client.post(reverse("switch-language"), {"language": "en", "next": "/es/search/?q=orchard"})
+        self.assertRedirects(response, "/en/search/?q=orchard", fetch_redirect_response=False)
+        self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value, "en")
+        self.assertRedirects(
+            self.client.get("/", headers={"accept-language": "es"}), "/en/", fetch_redirect_response=False
+        )
+        response = self.client.post(reverse("switch-language"), {"language": "es", "next": "//example.test/"})
+        self.assertRedirects(response, "/es/", fetch_redirect_response=False)
+
+    @override_settings(LANGUAGES=(("uk", "Українська"), ("de", "Deutsch")))
+    def test_fourth_language_is_configured_without_schema_changes(self):
+        proposal, created = self.proposal("de")
+        self.assertTrue(created)
+        self.assertEqual(proposal.text.locale, "de")
+        response = self.client.post(reverse("switch-language"), {"language": "de", "next": "/search/"})
+        self.assertRedirects(response, "/de/search/", fetch_redirect_response=False)
+        self.assertEqual(self.client.post(reverse("switch-language"), {"language": "es"}).status_code, 400)
+
+    def test_original_draft_live_and_withdrawn_url_behavior(self):
+        english, created = self.proposal()
+        spanish, _ = self.proposal("es", title="Huerto traducido")
+        self.assertTrue(created)
+        repeated, created = self.proposal()
+        self.assertEqual(repeated.pk, english.pk)
+        self.assertFalse(created)
+        self.publish(english)
+        en_url = "/en" + self.original_url
+        es_url = "/es" + self.original_url
+        response = self.client.get(en_url)
+        self.assertContains(response, "Translated orchard")
+        self.assertContains(response, "Description of the article")
+        self.assertContains(response, f"https://testserver{en_url}")
+        self.assertContains(response, 'lang="en"')
+        self.assertRedirects(
+            self.client.get(es_url), self.original_url + "?translation-unavailable=es", fetch_redirect_response=False
+        )
+        self.assertContains(self.client.get(self.original_url), "Український текст")
+        self.assertContains(self.client.get("/sitemap-main.xml"), en_url)
+        self.assertNotContains(self.client.get("/sitemap-main.xml"), es_url)
+        self.publish(spanish)
+        self.assertContains(self.client.get(es_url), 'hreflang="en"')
+        self.assertContains(self.client.get(en_url), 'hreflang="es"')
+        change_translation(actor=self.editor, revision_id=english.pk, action="unpublish")
+        self.assertRedirects(
+            self.client.get(en_url), self.original_url + "?translation-unavailable=en", fetch_redirect_response=False
+        )
+        self.assertNotContains(self.client.get("/sitemap-main.xml"), en_url)
+        change_translation(actor=self.editor, revision_id=english.pk, action="publish")
+        self.assertContains(self.client.get(en_url), "Translated orchard")
+
+    def test_stale_source_and_immutable_published_revision(self):
+        live, _ = self.proposal()
+        self.publish(live)
+        draft, _ = self.proposal(title="New proposal")
+        change_translation(actor=self.editor, revision_id=draft.pk, action="submit")
+        Post.objects.filter(pk=self.post.pk).update(text="Оновлений оригінал")
+        with self.assertRaises(TranslationConflict):
+            change_translation(actor=self.editor, revision_id=draft.pk, action="approve", confirm_language=True)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            LocalizedRevision.objects.filter(pk=live.pk).update(title="Bypass")
+        self.assertContains(self.client.get("/en" + self.original_url), "Translated orchard")
+
+    def test_flatpage_translations_preserve_original_site_memberships(self):
+        draft, _ = self.proposal("es", title="Política de cookies", flatpage=True)
+        url = "/es/page/localization-fixture/"
+        self.assertRedirects(
+            self.client.get(url),
+            "/page/localization-fixture/?translation-unavailable=es",
+            fetch_redirect_response=False,
+        )
+        self.publish(draft)
+        self.assertContains(self.client.get(url), "Política de cookies")
+        self.assertContains(self.client.get("/page/localization-fixture/"), "Українські правила")
+        self.assertEqual(list(self.page.sites.values_list("pk", flat=True)), [1])
+
+    def test_flatpage_uses_a_site_specific_translation_and_escaped_metadata(self):
+        draft, _ = import_translation(
+            actor=self.editor,
+            locale="es",
+            flatpage_id=self.page.pk,
+            fields={"title": 'Política "privada"', "body": '<p>Texto con "comillas".</p>'},
+        )
+        self.publish(draft)
+        url = "/es/page/localization-fixture/"
+        self.assertContains(self.client.get(url), 'content="Texto con &quot;comillas&quot;."')
+        other = Site.objects.create(domain="second.example", name="Second")
+        self.page.sites.add(other)
+        with self.settings(SITE_ID=other.pk):
+            self.assertRedirects(
+                self.client.get(url),
+                "/page/localization-fixture/?translation-unavailable=es",
+                fetch_redirect_response=False,
+            )
+
+    def test_legacy_saved_ui_prefix_does_not_redirect_to_itself(self):
+        Post.objects.filter(pk=self.post.pk).update(absolute_url="/en" + self.original_url)
+        self.assertRedirects(
+            self.client.get("/en" + self.original_url),
+            self.original_url + "?translation-unavailable=en",
+            fetch_redirect_response=False,
+        )
+        self.assertContains(self.client.get(self.original_url), "Український текст")
+        revision, _ = self.proposal("es")
+        self.publish(revision)
+        self.assertContains(self.client.get("/es" + self.original_url), "Translated orchard")
+
+    def test_localized_home_article_card_and_seo_exclude_inactive_taxonomy(self):
+        draft, _ = self.proposal("es", title="Frutales traducidos")
+        self.publish(draft)
+        with patch("core.posts.views.get_rotating_ids", return_value=[]):
+            response = self.client.get("/es/")
+        self.assertContains(response, "/es" + self.original_url)
+        self.assertContains(response, "Frutales traducidos")
+        Category.objects.filter(pk=self.post.rubric_id).update(is_active=False)
+        self.assertNotContains(self.client.get("/sitemap-main.xml"), "/es" + self.original_url)
+
+    def test_api_and_admin_share_permissions_and_revision_lifecycle(self):
+        endpoint = reverse("content-post-translations", args=[self.post.pk])
+        payload = {"locale": "en", "title": "API title", "body": "<p>API text</p>", "source_digest": "0" * 64}
+        self.assertEqual(self.client.post(endpoint, payload).status_code, 401)
+        token = Token.objects.create(user=self.visitor)
+        self.assertEqual(
+            self.client.post(endpoint, payload, headers={"authorization": f"Token {token.key}"}).status_code, 403
+        )
+        token = Token.objects.create(user=self.editor)
+        headers = {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+        stale = self.client.post(endpoint, payload, **headers)
+        self.assertEqual(stale.status_code, 409)
+        payload["source_digest"] = self.client.get(endpoint, **headers).json()["source_digest"]
+        result = self.client.post(endpoint, payload, **headers)
+        self.assertEqual(result.status_code, 201)
+        pk = result.json()["id"]
+        self.assertEqual(self.client.post(endpoint, payload, **headers).json()["id"], pk)
+        self.client.force_login(self.editor)
+        admin_url = reverse("admin:posts_localizedrevision_change", args=[pk])
+        self.assertContains(self.client.get(admin_url), "API title")
+        preview = reverse("admin:posts_localizedrevision_preview", args=[pk])
+        response = self.client.get(preview)
+        self.assertContains(response, "API text")
+        self.assertIn("noindex", response["X-Robots-Tag"])
+        self.assertIn("no-store", response["Cache-Control"])
+        for action in ("submit", "approve", "publish"):
+            self.assertEqual(
+                self.client.post(admin_url, {"translation_action": action, "confirm_language": "1"}).status_code, 302
+            )
+        self.assertContains(self.client.get("/en" + self.original_url), "API title")
+
+    def test_search_drops_stale_projected_revision_immediately(self):
+        live, _ = self.proposal(title="Orchard banana sunshine")
+        self.publish(live)
+        sync_index(rebuild=True)
+        self.assertEqual(search_documents("banana", locale="en").get().source_id, self.post.pk)
+        self.assertFalse(search_documents("banana", locale="es").exists())
+        replacement, _ = self.proposal(title="Orchard grape shading")
+        self.publish(replacement)
+        self.assertFalse(search_documents("banana", locale="en").exists())
+        sync_index()
+        self.assertEqual(search_documents("grape", locale="en").get().revision_id, replacement.pk)

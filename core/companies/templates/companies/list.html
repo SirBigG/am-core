@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
 {% block title %}
-    Компанії
+    {% translate "Компанії" %}
 {% endblock title %}
 {% block robots %}{% if request.GET %}<meta name="robots" content="noindex,follow">{% else %}{{ block.super }}{% endif %}{% endblock robots %}
 {% block page_header %}
@@ -14,7 +15,7 @@
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
             <p class="site-catalog-hero__eyebrow">Агромаркет · Компанії</p>
-            <h1 class="site-catalog-hero__title">Компанії</h1>
+            <h1 class="site-catalog-hero__title">{% translate "Компанії" %}</h1>
             <p class="site-catalog-hero__text">Знайдіть продавця за категорією товарів або регіоном. Переглядайте пропозиції та контакти компаній.</p>
             <ul class="site-catalog-stats">
                 <li class="site-catalog-stats__item">{{ paginator.count }} компаній</li>
@@ -24,9 +25,9 @@
         <form method="get" class="site-content-section site-filter-grid">
             {% if request.GET.hub %}<input type="hidden" name="hub" value="{{ request.GET.hub }}">{% endif %}
             <label class="site-form-label">
-                Категорія
+                {% translate "Категорія" %}
                 <select name="category" class="form-select">
-                    <option value="">Усі категорії</option>
+                    <option value="">{% translate "Усі категорії" %}</option>
                     {% for item in company_categories %}<option value="{{ item.slug }}"
         {% if request.GET.category == item.slug %} selected{% endif %}>{{ item.value }}</option>{% endfor %}
                 </select>
@@ -34,14 +35,14 @@
             <label class="site-form-label">
                 Регіон
                 <select name="region" class="form-select">
-                    <option value="">Усі регіони</option>
+                    <option value="">{% translate "Усі регіони" %}</option>
                     {% for item in company_regions %}<option value="{{ item.slug }}"
         {% if request.GET.region == item.slug %} selected{% endif %}>{{ item.value }}</option>{% endfor %}
                 </select>
             </label>
-            <button type="submit" class="btn btn-success align-self-end">Показати</button>
+            <button type="submit" class="btn btn-success align-self-end">{% translate "Показати" %}</button>
             <a href="{% url 'companies:list' %}{% if request.GET.hub %}?hub={{ request.GET.hub|urlencode }}{% endif %}"
-               class="align-self-end">Скинути</a>
+               class="align-self-end">{% translate "Скинути" %}</a>
         </form>
         <div class="site-card-list site-company-grid">
             {% for company in companies %}
@@ -65,7 +66,7 @@
                             <p class="site-list-card__text">{{ company.description|striptags|truncatechars:160 }}</p>
                         {% endif %}
                         <div class="site-list-card__actions">
-                            <a class="site-list-card__link" href="{{ company.get_absolute_url }}">Докладніше</a>
+                            <a class="site-list-card__link" href="{{ company.get_absolute_url }}">{% translate "Докладніше" %}</a>
                         </div>
                     </div>
                 </article>

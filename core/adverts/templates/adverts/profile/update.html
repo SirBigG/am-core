@@ -1,4 +1,5 @@
 {% extends "pro_auth/profile/profile_base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     {{ block.super }}
@@ -7,9 +8,10 @@
 {% endblock scripts %}
 {% block profile_content %}
     <div class="profile-page-panel profile-form-panel">
-        <h1 class="profile-page-title">Змінити оголошення</h1>
+        <h1 class="profile-page-title">{% translate "Змінити оголошення" %}</h1>
         {% if form.instance.photo_urls %}
-            <div class="advert-existing-photos" aria-label="Поточні фото оголошення">
+            <div class="advert-existing-photos"
+                 aria-label="{% translate "Поточні фото оголошення" %}">
                 {% for photo_url in form.instance.photo_urls %}
                     <figure class="advert-existing-photo">
                         <img src="{% imgproxy_url photo_url 350 260 %}"
@@ -43,7 +45,7 @@
                 </div>
             {% endfor %}
             <div class="profile-form-actions">
-                <button type="submit" class="btn btn-success">Зберегти</button>
+                <button type="submit" class="btn btn-success">{% translate "Зберегти" %}</button>
             </div>
         </form>
     </div>

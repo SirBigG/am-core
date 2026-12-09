@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.http import Http404
 from django.utils.cache import add_never_cache_headers
+from django.utils.translation import gettext as _
 from django.views.generic import ListView
 
 from core.posts.models import SearchStatistic
@@ -34,7 +35,11 @@ class UnifiedSearchView(ListView):
         if self.kind and self.kind not in ResourceType.values:
             raise Http404("Unknown search resource type")
         self.ready = SearchIndexState.objects.filter(pk=1, active_generation__isnull=False).exists()
-        matches = search_documents(self.query, archive=self.archive) if self.query else SearchDocument.objects.none()
+        matches = (
+            search_documents(self.query, archive=self.archive, locale=self.request.LANGUAGE_CODE)
+            if self.query
+            else SearchDocument.objects.none()
+        )
         self.counts = result_counts(matches) if self.query else {}
         # Page/filter navigation is not a new search. Do not invent fingerprints.
         if self.query and not any(key in self.request.GET for key in ("page", "type", "archive")):
@@ -49,8 +54,8 @@ class UnifiedSearchView(ListView):
         params = {"q": self.query}
         if self.archive:
             params["archive"] = "1"
-        filters = [("", "Усе", sum(self.counts.values()))]
-        filters.extend((kind.value, kind.label, self.counts.get(kind.value, 0)) for kind in ResourceType)
+        filters = [("", _("Усе"), sum(self.counts.values()))]
+        filters.extend((kind.value, _(kind.label), self.counts.get(kind.value, 0)) for kind in ResourceType)
         context.update(
             query=self.query,
             selected_type=self.kind,

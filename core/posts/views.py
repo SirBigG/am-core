@@ -1,5 +1,6 @@
 import logging
 import os
+from copy import copy
 from datetime import date, datetime, timedelta
 from itertools import groupby
 from urllib.parse import urlencode
@@ -12,7 +13,8 @@ from django.db.models import F, Q
 from django.http import FileResponse, Http404, HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.utils.cache import add_never_cache_headers
+from django.utils.cache import add_never_cache_headers, patch_vary_headers
+from django.utils.translation import override
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import DetailView, ListView, RedirectView, TemplateView
@@ -25,13 +27,16 @@ from core.posts.category_attribute_filters import apply_category_attribute_filte
 from core.posts.category_attributes import get_public_category_attribute_groups
 from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_categories, get_public_guide_sections
+from core.posts.localized_views import post_language_publications, same_canonical_path, untranslated_response
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Photo, Post, SearchStatistic
+from core.posts.publication_checks import material_digest
 from core.posts.recommendations import get_random_recommendations
 from core.posts.sectioned_hub import build_sectioned_hub_context
 from core.posts.templatetags.post_extras import default_og_image, full_url
 from core.registry.models import Variety
 from core.search.inputs import clean_query
+from core.utils.localization import localized_home_redirect, original_post_path
 from core.utils.mixins import PaginatedCanonicalMixin
 from core.utils.rotating import get_rotating_ids, order_by_id_list
 
@@ -86,6 +91,13 @@ def service_worker(request):
 
 class IndexView(TemplateView):
     template_name = "index.html"
+
+    def get(self, request, *args, **kwargs):
+        response = localized_home_redirect(request)
+        if response is None:
+            response = super().get(request, *args, **kwargs)
+        patch_vary_headers(response, ("Cookie", "Accept-Language"))
+        return response
 
     def get_context_data(self, **kwargs):
         from core.events.models import Event
@@ -328,12 +340,48 @@ class PostDetail(DetailView):
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
         canonical_path = self.object.get_absolute_url()
-        if request.path != canonical_path:
+        locale = getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE)
+        if locale == settings.LANGUAGE_CODE and not same_canonical_path(request.path, canonical_path):
             return HttpResponsePermanentRedirect(canonical_path)
+        publications = {item.content_locale: item for item in post_language_publications(self.object)}
+        publication = publications.get(locale)
+        revision = publication.translation if publication and locale != settings.LANGUAGE_CODE else None
+        if locale != settings.LANGUAGE_CODE and revision is None:
+            return untranslated_response(request, canonical_path)
+        target = publication.canonical_path if revision else canonical_path
+        if not same_canonical_path(request.path, target):
+            return HttpResponsePermanentRedirect(target)
         context = self.get_context_data(object=self.object)
+        context["publication_locale"] = locale if revision else "und"
+        context["publication_alternates"] = []
+        if revision:
+            display_post = copy(self.object)
+            display_post.title = revision.title
+            display_post.text = revision.body
+            display_post.sources = revision.sources
+            display_post.meta_title = revision.meta_title
+            display_post.meta_description = revision.meta_description
+            context.update(
+                object=display_post,
+                post=display_post,
+                publication_metadata=resolve_publication_metadata(display_post),
+                publication_canonical_url=full_url(target),
+            )
+        original_is_verified = self.object.publication_approvals.filter(
+            content_locale=settings.LANGUAGE_CODE, language_verified=True, content_digest=material_digest(self.object)
+        ).exists()
+        if original_is_verified and not revision:
+            context["publication_locale"] = settings.LANGUAGE_CODE
+        if revision or original_is_verified:
+            context["publication_alternates"] = [
+                (code, full_url(item.canonical_path))
+                for code, item in publications.items()
+                if code in dict(settings.LANGUAGES)
+            ]
+            if original_is_verified:
+                context["publication_alternates"].append((settings.LANGUAGE_CODE, full_url(canonical_path)))
         response = self.render_to_response(context)
-        if self.object.entity_id:
-            add_never_cache_headers(response)
+        add_never_cache_headers(response)
         return response
 
     def get_context_data(self, **kwargs):
@@ -372,6 +420,12 @@ class PostFormView(RedirectView):
 class SiteMap(TemplateView):
     template_name = "sitemap.xml"
 
+    def get(self, request, *args, **kwargs):
+        if getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE) != settings.LANGUAGE_CODE:
+            with override(settings.LANGUAGE_CODE):
+                return HttpResponsePermanentRedirect(reverse("sitemap-main"))
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         from core.events.models import Event
 
@@ -398,9 +452,17 @@ class SiteMap(TemplateView):
         )
         urls.extend(
             [
-                {"loc": f'{base_url}{p["absolute_url"]}', "lastmod": p["update_date"]}
+                {"loc": f'{base_url}{original_post_path(p["absolute_url"])}', "lastmod": p["update_date"]}
                 for p in Post.objects.filter(status=True).values("update_date", "absolute_url")
             ]
+        )
+        from core.posts.localized_content import eligible_translation_publications
+
+        urls.extend(
+            {"loc": f"{base_url}{path}", "lastmod": published}
+            for path, published in eligible_translation_publications()
+            .filter(content_locale__in=dict(settings.LANGUAGES))
+            .values_list("canonical_path", "publish_at")
         )
         urls.extend(
             [

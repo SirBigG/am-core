@@ -1,18 +1,20 @@
 {% extends "pro_auth/profile/profile_base.html" %}
+{% load i18n %}
 {% block profile_layout_class %}profile-layout-row--full{% endblock profile_layout_class %}
-{% block profile_sidebar %}{% endblock profile_sidebar %}
+{% block profile_sidebar %}
+{% endblock profile_sidebar %}
 {% block profile_content %}
     <div class="profile-page-panel profile-form-panel profile-diary-form-panel">
         <a class="profile-diary-detail-back"
            href="{% url 'pro_auth:profile-diary-detail' pk=diary.id %}">
             <span aria-hidden="true">←</span>
-            <span>Назад до щоденника</span>
+            <span>{% translate "Назад до щоденника" %}</span>
         </a>
-        <h1 class="profile-page-title">Посадити рослину</h1>
+        <h1 class="profile-page-title">{% translate "Посадити рослину" %}</h1>
         <p class="profile-page-lead">
-            Додайте нову рослину до щоденника <strong>{{ diary.title }}</strong> і зафіксуйте старт її історії.
+            Додайте нову рослину до щоденника <strong>{{ diary.title }}</strong> {% translate "і зафіксуйте старт її історії." %}
         </p>
-        <p class="profile-page-helper">Після посадки рослина з’явиться у вкладці Ростуть, а в історії щоденника збережеться перший запис із датою посадки.</p>
+        <p class="profile-page-helper">{% translate "Після посадки рослина з’явиться у вкладці Ростуть, а в історії щоденника збережеться перший запис із датою посадки." %}</p>
         <form method="post">
             {% csrf_token %}
             {% if form.non_field_errors %}
@@ -20,14 +22,15 @@
             {% endif %}
             {% for field in form %}
                 <div class="profile-form-group am-form-group">
-                    <label class="profile-form-label am-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <label class="profile-form-label am-form-label"
+                           for="{{ field.id_for_label }}">{{ field.label }}</label>
                     <div class="profile-form-field am-field{% if field.name == 'plant_category' %} am-field--select{% elif field.name == 'plant_date' %} am-field--date{% endif %}">{{ field }}</div>
                     {% for error in field.errors %}<p class="profile-form-error">{{ error }}</p>{% endfor %}
                     {% if field.help_text %}<p class="profile-form-help">{{ field.help_text }}</p>{% endif %}
                 </div>
             {% endfor %}
             <div class="profile-form-actions">
-                <button type="submit" class="btn am-btn am-btn--primary">Посадити рослину</button>
+                <button type="submit" class="btn am-btn am-btn--primary">{% translate "Посадити рослину" %}</button>
             </div>
         </form>
     </div>

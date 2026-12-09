@@ -1,9 +1,10 @@
+{% load i18n %}
 {% if related_catalog.error %}
-    <p role="status">{{ related_catalog.error }} <a class="potato-link" href="{{ related_catalog.path }}">Скинути фільтри</a></p>
+    <p role="status">{{ related_catalog.error }} <a class="potato-link" href="{{ related_catalog.path }}">{% translate "Скинути фільтри" %}</a></p>
 {% endif %}
 {% if related_catalog.crop_choices|length > 1 %}
     <form method="get" action="{{ related_catalog.path }}" class="mb-3">
-        <label for="catalog-crop">Культура</label>
+        <label for="catalog-crop">{% translate "Культура" %}</label>
         <select name="catalog_crop" id="catalog-crop" class="form-select">
             <option value="">Оберіть культуру</option>
             {% for crop in related_catalog.crop_choices %}
@@ -53,7 +54,7 @@
         {% if block.filtered %}
             <p>
                 <a class="potato-link"
-                   href="{{ related_catalog.path }}{% if related_catalog.selected_crop %}?catalog_crop={{ related_catalog.selected_crop|urlencode }}{% endif %}#related-catalog-{{ block.index }}">Скинути фільтри</a>
+                   href="{{ related_catalog.path }}{% if related_catalog.selected_crop %}?catalog_crop={{ related_catalog.selected_crop|urlencode }}{% endif %}#related-catalog-{{ block.index }}">{% translate "Скинути фільтри" %}</a>
             </p>
         {% endif %}
         {% if block.selection.results %}
@@ -73,6 +74,6 @@
         {% else %}
             <p role="status">За цими умовами застосувань не знайдено.</p>
         {% endif %}
-        {% if block.next_url %}<a class="potato-link" href="{{ block.next_url }}">Наступна сторінка <span aria-hidden="true">→</span></a>{% endif %}
+        {% if block.next_url %}<a class="potato-link" href="{{ block.next_url }}">{% translate "Наступна сторінка" %} <span aria-hidden="true">→</span></a>{% endif %}
     </section>
 {% endfor %}

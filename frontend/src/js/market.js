@@ -1,6 +1,7 @@
 const picker = document.querySelector('[data-market-picker]');
 if (picker) {
     const { category, variety, region, hub } = picker.elements;
+    const allVarietiesLabel = variety.options[0]?.textContent;
     let pending;
 
     category.addEventListener('change', refreshVarieties);
@@ -11,7 +12,7 @@ if (picker) {
         const controller = new AbortController();
         pending = controller;
         const previous = variety.value;
-        variety.replaceChildren(new Option('Усі сорти', ''));
+        variety.replaceChildren(new Option(allVarietiesLabel, ''));
         variety.disabled = true;
         if (!category.value) return;
 

@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load l10n %}
 <nav class="potato-tabs" aria-label="На цій сторінці">
     <a href="#varieties">Сорти</a>
@@ -5,8 +6,10 @@
     <a href="#protect">Хвороби й захист</a>
     <a href="#market">Де купити</a>
     <a href="#prices">Ціни</a>
-    <a href="#companies">Компанії</a>
-    {% if hub_sections.show_adverts %}<a href="#adverts">Оголошення</a>{% endif %}
+    <a href="#companies">{% translate "Компанії" %}</a>
+    {% if hub_sections.show_adverts %}
+        <a href="#adverts">{% translate "Оголошення" %}</a>
+    {% endif %}
 </nav>
 <div class="potato-sections">
     <section class="potato-panel"
@@ -17,7 +20,7 @@
                 <h2 id="potato-varieties-title">Сорти</h2>
                 <p>Знайдіть сорт за назвою або характеристиками.</p>
             </div>
-            {% if hub_sections.catalog_url %}<a class="potato-link" href="{{ hub_sections.catalog_url }}">Усі сорти <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
+            {% if hub_sections.catalog_url %}<a class="potato-link" href="{{ hub_sections.catalog_url }}">{% translate "Усі сорти" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
         </div>
         <form method="get"
               action="{{ category.absolute_url }}#varieties"
@@ -27,8 +30,8 @@
                        type="search"
                        name="q"
                        value="{{ hub_sections.variety_search }}"
-                       placeholder="Назва сорту"
-                       aria-label="Назва сорту">
+                       placeholder="{% translate "Назва сорту" %}"
+                       aria-label="{% translate "Назва сорту" %}">
                 <button class="potato-hero__button potato-hero__button--primary"
                         type="submit">Знайти</button>
                 <button class="potato-hero__button"
@@ -37,7 +40,9 @@
                         aria-controls="potato-filter-panel"
                         aria-expanded="false"
                         hidden>Фільтри</button>
-                {% if hub_sections.has_active_filters %}<a class="potato-link" href="{{ category.absolute_url }}#varieties">Скинути</a>{% endif %}
+                {% if hub_sections.has_active_filters %}
+                    <a class="potato-link" href="{{ category.absolute_url }}#varieties">{% translate "Скинути" %}</a>
+                {% endif %}
             </div>
             <details id="potato-filter-panel"
                      {% if hub_sections.has_active_filters %}open{% endif %}>
@@ -45,7 +50,7 @@
                 {% include "posts/includes/category_filter_fields.html" with countries=hub_sections.countries attribute_filters=hub_sections.attribute_filters %}
                 <div class="site-form-actions">
                     <button class="potato-hero__button potato-hero__button--primary"
-                            type="submit">Фільтрувати</button>
+                            type="submit">{% translate "Фільтрувати" %}</button>
                 </div>
             </details>
         </form>
@@ -83,7 +88,9 @@
                 <summary>{{ section.title }}</summary>
                 <ul>{% for article in section.articles %}<li><a class="potato-link" href="{{ article.url }}">{{ article.title }} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a></li>{% endfor %}</ul>
             </details>
-            {% empty %}<p>Матеріали посібника готуються до публікації.</p>{% endfor %}
+        {% empty %}
+            <p>{% translate "Матеріали посібника готуються до публікації." %}</p>
+        {% endfor %}
     </section>
     <section class="potato-panel"
              id="protect"
@@ -140,12 +147,14 @@
         </div>
         {% if hub_sections.popular %}
             <div class="potato-search potato-price-tools mb-3" hidden>
-                <label for="potato-price-variety">Сорт</label>
+                <label for="potato-price-variety">{% translate "Сорт" %}</label>
                 <select class="form-select w-auto" id="potato-price-variety">
-                    <option value="">Усі сорти</option>
+                    <option value="">{% translate "Усі сорти" %}</option>
                     {% for variety in hub_sections.popular %}<option value="{{ variety.pk }}">{{ variety.title }}</option>{% endfor %}
                 </select>
-                <button class="potato-hero__button" type="button">Сортувати за ціною</button>
+                <button class="potato-hero__button"
+                        type="button"
+                        data-price-label="{% translate "Ціна продавця" %}">Сортувати за ціною</button>
             </div>
             <div class="potato-table"
                  role="region"
@@ -154,11 +163,11 @@
                 <table>
                     <thead>
                         <tr>
-                            <th scope="col">Сорт</th>
+                            <th scope="col">{% translate "Сорт" %}</th>
                             <th scope="col">Пропозиція</th>
-                            <th scope="col" data-price-heading>Ціна</th>
+                            <th scope="col" data-price-heading>{% translate "Ціна" %}</th>
                             <th scope="col">Продавець</th>
-                            <th scope="col">Оновлено</th>
+                            <th scope="col">{% translate "Оновлено" %}</th>
                         </tr>
                     </thead>
                     <tbody id="potato-price-rows">
@@ -179,9 +188,15 @@
                 </table>
             </div>
             <div class="text-center">
-                <button class="potato-hero__button mt-3" id="potato-price-more"
-                        type="button" aria-expanded="false" aria-controls="potato-price-rows" hidden>
-                    <span data-price-more-label>Побачити більше</span>
+                <button class="potato-hero__button mt-3"
+                        id="potato-price-more"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="potato-price-rows"
+                        data-expand-label="{% translate "Побачити більше" %}"
+                        data-collapse-label="{% translate "Згорнути" %}"
+                        hidden>
+                    <span data-price-more-label>{% translate "Побачити більше" %}</span>
                     <span data-price-more-arrow aria-hidden="true">↓</span>
                 </button>
             </div>
@@ -195,7 +210,7 @@
              aria-labelledby="potato-companies-title">
         <div class="potato-heading">
             <div>
-                <h2 id="potato-companies-title">Компанії</h2>
+                <h2 id="potato-companies-title">{% translate "Компанії" %}</h2>
                 <p>Перегляньте профілі продавців цієї культури.</p>
             </div>
             {% if hub_sections.companies_url %}<a class="potato-link" href="{{ hub_sections.companies_url }}">Компанії в AgroMega <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
@@ -217,7 +232,7 @@
                  id="adverts"
                  aria-labelledby="crop-adverts-title">
             <div class="potato-heading">
-                <h2 id="crop-adverts-title">Оголошення</h2>
+                <h2 id="crop-adverts-title">{% translate "Оголошення" %}</h2>
                 <a class="potato-link"
                    href="{% url 'adverts:list' %}?category={{ category.slug|urlencode }}">Усі оголошення категорії <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
             </div>
@@ -233,7 +248,7 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p>У цій категорії поки немає активних оголошень.</p>
+                <p>{% translate "У цій категорії поки немає активних оголошень." %}</p>
             {% endif %}
         </section>
     {% endif %}

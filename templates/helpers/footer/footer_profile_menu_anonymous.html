@@ -1,10 +1,10 @@
+{% load i18n %}
 <div class="dropdown-menu dropdown-menu-end">
-    <a class="dropdown-item text-success" href="{{ forum_sso_url }}">Спільнота</a>
+    <a class="dropdown-item text-success" href="{{ forum_sso_url }}">{% translate "Спільнота" %}</a>
     <div class="dropdown-divider"></div>
-    <a class="dropdown-item text-success" href="{% url 'pro_auth:login' %}">Увійти</a>
+    <a class="dropdown-item text-success" href="{% url 'pro_auth:login' %}">{% translate "Увійти" %}</a>
     <a class="dropdown-item text-success"
-       href="{% url 'events:event-form' %}"><i class="icon-plus"></i> Додати подію</a>
+       href="{% url 'events:event-form' %}"><i class="icon-plus"></i> {% translate "Додати подію" %}</a>
     <a class="dropdown-item text-success"
-       href="{% url 'adverts:adverts-create' %}"><i class="icon-plus"></i> Додати
-    оголошення</a>
+       href="{% url 'adverts:adverts-create' %}"><i class="icon-plus"></i> {% translate "Додати оголошення" %}</a>
 </div>

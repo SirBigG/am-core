@@ -1,6 +1,6 @@
-{% load static_push post_extras events_extras static %}
+{% load static_push post_extras events_extras static i18n %}
 <!DOCTYPE html>
-{# djlint:off #}<html lang="uk"{% if request.resolver_match.url_name == "plant-diary" %} class="plant-diary-landing-html"{% endif %}>{# djlint:on #}
+{# djlint:off #}<html lang="{{ site_language|default:'uk' }}"{% if request.resolver_match.url_name == "plant-diary" %} class="plant-diary-landing-html"{% endif %}>{# djlint:on #}
 <head>
     <script>
         window.agromegaConsentConfig = {
@@ -22,7 +22,7 @@
     <meta name="theme-color" content="#24a824">
     <title>
         {% block title %}
-            Агропортал України
+            {% translate "Агропортал України" %}
         {% endblock title %}
     </title>
     {% canonical_url request canonical_page as page_canonical_url %}
@@ -34,7 +34,7 @@
         <meta name="robots" content="{{ page_robots_content }}">
     {% endblock robots %}
     <meta name="description"
-          content="{% block meta_description %}Все про аграрну сферу. Каталог знань про породи та сорти сільськогосподарських рослин. Почитати свіжі новини та подивитись оголошення можна у нас. Заходьте та насичуйтесь інформацією.{% endblock meta_description %}">
+          content="{% block meta_description %}{% translate "Все про аграрну сферу. Каталог знань про породи та сорти сільськогосподарських рослин. Почитати свіжі новини та подивитись оголошення можна у нас. Заходьте та насичуйтесь інформацією." %}{% endblock meta_description %}">
     <link rel="shortcut icon"
           type="image/x-icon"
           href="{% static_push "favicon.ico" %}" />
@@ -48,8 +48,8 @@
     {% endblock fontawesome %}
     {# For extra meta tags#}
     {% block extra_meta %}
-        <meta content="Агропортал України" property="og:title">
-        <meta content="Все про аграрну сферу і навіть більше."
+        <meta content="{% translate "Агропортал України" %}" property="og:title">
+        <meta content="{% translate "Все про аграрну сферу і навіть більше." %}"
               property="og:description">
         <meta content="{% default_og_image %}" property="og:image">
         <meta content="1200" property="og:image:width">
@@ -66,15 +66,15 @@
 <body class="d-flex flex-column min-vh-100{% if request.resolver_match.url_name == "plant-diary" %} plant-diary-landing-body{% endif %}">
     {% if request.resolver_match.url_name != "plant-diary" %}
         <aside class="plant-diary-site-banner"
-               aria-label="Щоденник для рослин"
+               aria-label="{% translate "Щоденник для рослин" %}"
                data-plant-diary-banner>
             <div class="plant-diary-site-banner__inner">
-                <span>Щоденник для городу: полив, догляд і історія рослин.</span>
-                <a class="plant-diary-site-banner__link" href="{% url 'plant-diary' %}">Спробувати ➜</a>
+                <span>{% translate "Щоденник для городу: полив, догляд і історія рослин." %}</span>
+                <a class="plant-diary-site-banner__link" href="{% url 'plant-diary' %}">{% translate "Спробувати ➜" %}</a>
             </div>
             <button type="button"
                     class="plant-diary-site-banner__dismiss"
-                    aria-label="Приховати банер щоденника рослин"
+                    aria-label="{% translate "Приховати банер щоденника рослин" %}"
                     data-plant-diary-banner-dismiss>×</button>
         </aside>
     {% endif %}
@@ -111,6 +111,11 @@
                 <div class="row justify-content-lg-center">
                     {% block base_content_block %}
                         <div class="{% block content_column_classes %}col-lg-8 col-12{% endblock content_column_classes %}">
+                            {% if fallback_notice %}
+                                <p class="alert alert-info"
+                                   role="status"
+                                   lang="{{ fallback_notice_locale }}">{{ fallback_notice }}</p>
+                            {% endif %}
                             {% block content %}
                             {% endblock content %}
                         </div>
@@ -128,45 +133,45 @@
         <section class="cookie-consent"
                  data-cookie-consent
                  hidden
-                 aria-label="Налаштування cookies">
-            <p class="cookie-consent__title">Cookies на AgroMega</p>
+                 aria-label="{% translate "Налаштування cookies" %}">
+            <p class="cookie-consent__title">{% translate "Cookies на AgroMega" %}</p>
             <p class="cookie-consent__text">
-                Ми використовуємо необхідні cookies для роботи сайту. Аналітичні та рекламні cookies запускаються тільки після вашого вибору.
-                <a href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}">Політика cookies</a>
+                {% translate "Ми використовуємо необхідні cookies для роботи сайту. Аналітичні та рекламні cookies запускаються тільки після вашого вибору." %}
+                <a href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}">{% translate "Політика cookies" %}</a>
             </p>
             <div class="cookie-consent__settings" data-cookie-settings hidden>
                 <label class="cookie-consent__option">
                     <input type="checkbox" checked disabled>
-                    <span><strong>Необхідні</strong>
+                    <span><strong>{% translate "Необхідні" %}</strong>
                         <br>
-                    Потрібні для роботи сайту, безпеки, форм і збереження вашого вибору.</span>
+                    {% translate "Потрібні для роботи сайту, безпеки, форм і збереження вашого вибору." %}</span>
                 </label>
                 {% if enable_analytics %}
                     <label class="cookie-consent__option">
                         <input type="checkbox" data-cookie-category="analytics">
-                        <span><strong>Аналітика</strong>
+                        <span><strong>{% translate "Аналітика" %}</strong>
                             <br>
-                        Допомагає зрозуміти відвідуваність і покращувати сайт.</span>
+                        {% translate "Допомагає зрозуміти відвідуваність і покращувати сайт." %}</span>
                     </label>
                 {% endif %}
                 {% if enable_adverts %}
                     <label class="cookie-consent__option">
                         <input type="checkbox" data-cookie-category="advertising">
-                        <span><strong>Реклама</strong>
+                        <span><strong>{% translate "Реклама" %}</strong>
                             <br>
-                        Дозволяє завантажувати рекламні сервіси, зокрема Google AdSense.</span>
+                        {% translate "Дозволяє завантажувати рекламні сервіси, зокрема Google AdSense." %}</span>
                     </label>
                 {% endif %}
             </div>
             <div class="cookie-consent__actions">
-                <button type="button" class="btn btn-success btn-sm" data-cookie-accept-all>Прийняти всі</button>
+                <button type="button" class="btn btn-success btn-sm" data-cookie-accept-all>{% translate "Прийняти всі" %}</button>
                 <button type="button"
                         class="btn btn-outline-secondary btn-sm"
-                        data-cookie-reject>Відхилити необов'язкові</button>
+                        data-cookie-reject>{% translate "Відхилити необов'язкові" %}</button>
                 <button type="button"
                         class="btn btn-outline-success btn-sm"
-                        data-cookie-customize>Налаштувати</button>
-                <button type="button" class="btn btn-success btn-sm" data-cookie-save hidden>Зберегти вибір</button>
+                        data-cookie-customize>{% translate "Налаштувати" %}</button>
+                <button type="button" class="btn btn-success btn-sm" data-cookie-save hidden>{% translate "Зберегти вибір" %}</button>
             </div>
         </section>
     {% endif %}
@@ -407,9 +412,9 @@
             class="back-to-top"
             data-back-to-top
             hidden
-            aria-label="Повернутися на початок сторінки"
-            title="Нагору"><span aria-hidden="true">↑</span></button>
-    <script src="{% static 'posts/j-reading-navigation.js' %}?v=20260906-reading-navigation-1"
+            aria-label="{% translate "Повернутися на початок сторінки" %}"
+            title="{% translate "Нагору" %}"><span aria-hidden="true">↑</span></button>
+    <script src="{% static 'posts/j-reading-navigation.js' %}?v=20261209-localization"
             defer></script>
     {% block extra_footerscript %}
     {% endblock extra_footerscript %}

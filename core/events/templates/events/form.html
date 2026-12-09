@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
@@ -14,18 +15,18 @@
     <div class="site-form-panel">
         <div class="site-form-panel__header">
             <div>
-                <h1 class="site-form-panel__title">Опублікувати подію</h1>
-                <p class="site-form-panel__lead">Додайте назву, опис, місце проведення та дати події.</p>
+                <h1 class="site-form-panel__title">{% translate "Опублікувати подію" %}</h1>
+                <p class="site-form-panel__lead">{% translate "Додайте назву, опис, місце проведення та дати події." %}</p>
             </div>
         </div>
         {% if not request.user.is_authenticated %}
             <div class="site-login-prompt">
                 <div>
-                    <p class="site-login-prompt__title">Увійдіть, якщо хочете керувати подією з профілю</p>
-                    <p class="site-login-prompt__text">Після входу ми повернемо вас на цю форму.</p>
+                    <p class="site-login-prompt__title">{% translate "Увійдіть, якщо хочете керувати подією з профілю" %}</p>
+                    <p class="site-login-prompt__text">{% translate "Після входу ми повернемо вас на цю форму." %}</p>
                 </div>
                 <a href="{% url 'pro_auth:login' %}?next={{ request.get_full_path|urlencode }}"
-                   class="btn btn-success site-login-prompt__action">Увійти</a>
+                   class="btn btn-success site-login-prompt__action">{% translate "Увійти" %}</a>
             </div>
         {% endif %}
         <form method="post"
@@ -49,7 +50,7 @@
                                    data-event-datepicker>
                             <button class="site-date-field__button"
                                     type="button"
-                                    aria-label="Відкрити календар"
+                                    aria-label="{% translate "Відкрити календар" %}"
                                     data-event-datepicker-trigger>
                                 <i class="icon-calendar" aria-hidden="true"></i>
                             </button>
@@ -65,7 +66,7 @@
                 {% endif %}
             {% endfor %}
             <div class="site-form-actions">
-                <button type="submit" class="btn btn-success">Опублікувати</button>
+                <button type="submit" class="btn btn-success">{% translate "Опублікувати" %}</button>
             </div>
         </form>
         {{ form.media }}

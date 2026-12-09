@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load cache post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -34,7 +35,7 @@
 {% endblock page_title %}
 {% block page_title_right %}
     {# djlint:off D018 #}
-    <a href="/events/create/" class="btn btn-success btn-sm"><i class="icon-plus"></i> Опублікувати подію</a>
+    <a href="/events/create/" class="btn btn-success btn-sm"><i class="icon-plus"></i> {% translate "Опублікувати подію" %}</a>
 {% endblock page_title_right %}
 {% block content %}
     <article class="site-article-shell">
@@ -48,34 +49,36 @@
                          width="416" />
                 </div>
             {% endif %}
-            {% if ended %}<span class="site-detail-status">Подія закінчилась</span>{% endif %}
+            {% if ended %}
+                <span class="site-detail-status">{% translate "Подія закінчилась" %}</span>
+            {% endif %}
             {% if object.type %}<p class="site-catalog-hero__eyebrow">{{ object.type.title }}</p>{% endif %}
             <h1 class="site-detail-hero__title">{{ object.title }}</h1>
         </header>
         <section class="site-detail-panel">
             <dl class="site-detail-meta">
                 <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">Локація</dt>
+                    <dt class="site-detail-meta__label">{% translate "Локація" %}</dt>
                     <dd class="site-detail-meta__value">
                         {{ object.location }}
                     </dd>
                 </div>
                 {% if object.address %}
                     <div class="site-detail-meta__item">
-                        <dt class="site-detail-meta__label">Адреса</dt>
+                        <dt class="site-detail-meta__label">{% translate "Адреса" %}</dt>
                         <dd class="site-detail-meta__value">
                             {{ object.address }}
                         </dd>
                     </div>
                 {% endif %}
                 <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">Початок</dt>
+                    <dt class="site-detail-meta__label">{% translate "Початок" %}</dt>
                     <dd class="site-detail-meta__value">
                         {{ object.start|date:"d E Y H:i" }}
                     </dd>
                 </div>
                 <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">Завершення</dt>
+                    <dt class="site-detail-meta__label">{% translate "Завершення" %}</dt>
                     <dd class="site-detail-meta__value">
                         {{ object.stop|date:"d E Y H:i" }}
                     </dd>
@@ -84,7 +87,7 @@
         </section>
         {% if object.text %}
             <section class="site-content-section">
-                <h2 class="site-content-section__title">Опис події</h2>
+                <h2 class="site-content-section__title">{% translate "Опис події" %}</h2>
                 <div class="site-detail-content post-wrapper">{{ object.text|safe }}</div>
             </section>
         {% endif %}

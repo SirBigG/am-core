@@ -1,9 +1,10 @@
+{% load i18n %}
 {% load post_extras %}
 <section id="random-post-recommendations"
          class="site-content-section site-random-posts"
          aria-live="polite">
     <div class="site-random-posts__header">
-        <h2 class="site-content-section__title">Цікавинки на додачу</h2>
+        <h2 class="site-content-section__title">{% translate "Цікавинки на додачу" %}</h2>
         <button type="button"
                 class="site-random-posts__refresh"
                 hx-get="{{ refresh_url }}"
@@ -16,9 +17,10 @@
     </div>
     {% if posts %}
         <div class="site-random-posts__grid">
-            {% for item in posts %}
+            {% for item in posts|localized_post_cards %}
                 <article class="site-random-posts__item">
-                    <a href="{{ item.absolute_url }}" class="site-random-posts__link">
+                    <a href="{{ item.display_url|default:item.absolute_url }}"
+                       class="site-random-posts__link">
                         {% with primary_photo=item.primary_photo %}
                             <img src="{% thumbnail primary_photo 200 150 %}"
                                  loading="lazy"

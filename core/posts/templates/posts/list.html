@@ -1,4 +1,5 @@
 {% extends "posts/parent_index.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -17,7 +18,7 @@
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
             <div class="site-catalog-hero__breadcrumbs">{% breadcrumbs category %}</div>
-            <p class="site-catalog-hero__eyebrow">Список матеріалів</p>
+            <p class="site-catalog-hero__eyebrow">{% translate "Список матеріалів" %}</p>
             <h1 class="site-catalog-hero__title">
                 {% if category.meta and category.meta.h1 %}
                     {{ category.meta.h1 }}
@@ -28,16 +29,18 @@
             {% if category.meta and category.meta.text %}
                 <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
             {% else %}
-                <p class="site-catalog-hero__text">Переглядайте матеріали списком або перемкніться на алфавітний режим.</p>
+                <p class="site-catalog-hero__text">{% translate "Переглядайте матеріали списком або перемкніться на алфавітний режим." %}</p>
             {% endif %}
-            <ul class="site-catalog-stats" aria-label="Огляд списку">
+            <ul class="site-catalog-stats"
+                aria-label="{% translate "Огляд списку" %}">
                 <li class="site-catalog-stats__item">{{ page_obj.paginator.count }} матеріалів</li>
             </ul>
         </header>
-        <nav class="site-segmented-control" aria-label="Режим перегляду">
+        <nav class="site-segmented-control"
+             aria-label="{% translate "Режим перегляду" %}">
             <a class="site-segmented-control__item"
-               href="{% url 'posts-list-view' parent=category.parent.slug child=category.slug %}">А-Я</a>
-            <span class="site-segmented-control__item is-active" aria-current="page">Список</span>
+               href="{% url 'posts-list-view' parent=category.parent.slug child=category.slug %}">{% translate "А-Я" %}</a>
+            <span class="site-segmented-control__item is-active" aria-current="page">{% translate "Список" %}</span>
         </nav>
         {% include "posts/helpers/object_list.html" %}
         {% include "helpers/pagination.html" %}

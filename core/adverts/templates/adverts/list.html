@@ -1,45 +1,57 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
 {% block title %}
-    Аграрні оголошення України
+    {% translate "Аграрні оголошення України" %}
 {% endblock title %}
 {% block meta_description %}
-    Оголошення аграрної сфери від бізнесу та приватних осіб. Оголошення з усіх куточків України. Додати, подивитись оголошення ви можете на нашому сайті
+    {% translate "Оголошення аграрної сфери від бізнесу та приватних осіб. Оголошення з усіх куточків України. Додати, подивитись оголошення ви можете на нашому сайті" %}
 {% endblock meta_description %}
 {% block extra_meta %}
 {% endblock extra_meta %}
 {% block page_title %}
-    Оголошення
+    {% translate "Оголошення" %}
 {% endblock page_title %}
 {% block page_title_right %}
     <a href="{% url 'adverts:adverts-create' %}"
-       class="btn btn-success btn-sm"><i class="icon-plus"></i> Оголошення</a>
+       class="btn btn-success btn-sm"><i class="icon-plus"></i> {% translate "Оголошення" %}</a>
 {% endblock page_title_right %}
 {% block content %}
     <details class="mb-3">
-        <summary class="btn btn-outline-success">Фільтр{% if selected_category %} · {{ selected_category.value }}{% endif %}</summary>
-        <form method="get" action="{% url 'adverts:list' %}" class="d-flex flex-wrap align-items-end gap-2 mt-3 p-3 border rounded bg-white">
+        <summary class="btn btn-outline-success">{% translate "Фільтр" %}{% if selected_category %} · {{ selected_category.value }}{% endif %}</summary>
+        <form method="get"
+              action="{% url 'adverts:list' %}"
+              class="d-flex flex-wrap align-items-end gap-2 mt-3 p-3 border rounded bg-white">
             <div>
-                <label for="advert-category" class="site-form-label mb-1">Категорія</label>
+                <label for="advert-category" class="site-form-label mb-1">{% translate "Категорія" %}</label>
                 <select id="advert-category" name="category" class="form-select">
-                    <option value="">Усі категорії</option>
+                    <option value="">{% translate "Усі категорії" %}</option>
                     {% for category in advert_categories %}
-                        <option value="{{ category.slug }}"{% if category == selected_category %} selected{% endif %}>{{ category.value }}</option>
+                        <option value="{{ category.slug }}"
+                                {% if category == selected_category %} selected{% endif %}>{{ category.value }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <button type="submit" class="btn btn-success">Показати</button>
-            {% if request.GET.category %}<a class="btn btn-outline-success" href="{% url 'adverts:list' %}">Скинути</a>{% endif %}
+            <button type="submit" class="btn btn-success">{% translate "Показати" %}</button>
+            {% if request.GET.category %}
+                <a class="btn btn-outline-success" href="{% url 'adverts:list' %}">{% translate "Скинути" %}</a>
+            {% endif %}
         </form>
     </details>
     {% if object_list %}
         {% include "adverts/helpers/object_list.html" %}
     {% else %}
-        <p>{% if request.GET.category %}У цій категорії поки немає активних оголошень.{% else %}Активних оголошень поки немає.{% endif %}</p>
+        <p>
+            {% if request.GET.category %}
+                {% translate "У цій категорії поки немає активних оголошень." %}
+            {% else %}
+                {% translate "Активних оголошень поки немає." %}
+            {% endif %}
+        </p>
     {% endif %}
     {% include "helpers/pagination_short.html" %}
 {% endblock content %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block extra_meta %}
     <meta content="Поділитись фото {{ post.title }}" property="og:title">
@@ -35,7 +36,7 @@
             </div>
         {% endfor %}
         <div class="col-12">
-            <button type="submit" class="btn btn-success mb-3">Опублікувати</button>
+            <button type="submit" class="btn btn-success mb-3">{% translate "Опублікувати" %}</button>
         </div>
     </form>
     {{ form.media }}

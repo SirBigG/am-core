@@ -1,11 +1,12 @@
+{% load i18n %}
 {% load post_extras static %}
 <div class="site-card-list">
-    {% for post in object_list %}
+    {% for post in object_list|localized_post_cards %}
         {% with primary_photo=post.primary_photo %}
             <article class="site-list-card{% if not primary_photo %} site-list-card--text-only{% endif %}">
                 {% if primary_photo %}
                     <a class="site-list-card__media"
-                       href="{{ post.get_absolute_url }}"
+                       href="{{ post.display_url|default:post.get_absolute_url }}"
                        aria-label="{{ post.title }}">
                         <img src="{% thumbnail primary_photo 350 280 %}"
                              alt="{{ post.rubric.value }} {{ post.title }}"
@@ -16,7 +17,8 @@
                 {% endif %}
                 <div class="site-list-card__body">
                     <h2 class="site-list-card__title">
-                        <a class="site-list-card__title-link" href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                        <a class="site-list-card__title-link"
+                           href="{{ post.display_url|default:post.get_absolute_url }}">{{ post.title }}</a>
                         {% if post.country %}
                             <img alt="{{ post.country.value }}"
                                  src="{% static 'posts/flags/'|add:post.country.short_slug|add:'.svg' %}"
@@ -26,7 +28,8 @@
                     </h2>
                     <p class="site-list-card__text">{{ post.text|striptags|safe|truncatechars:200 }}</p>
                     <div class="site-list-card__actions">
-                        <a class="site-list-card__link" href="{{ post.get_absolute_url }}">Докладніше</a>
+                        <a class="site-list-card__link"
+                           href="{{ post.display_url|default:post.get_absolute_url }}">{% translate "Докладніше" %}</a>
                     </div>
                 </div>
             </article>

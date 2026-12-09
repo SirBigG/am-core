@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 <script src="{% static 'posts/htmx.min.js' %}?v=2.0.10" defer></script>
 <section id="random-post-recommendations"
@@ -8,7 +9,7 @@
          hx-trigger="load"
          hx-swap="outerHTML">
     <div class="site-random-posts__header">
-        <h2 class="site-content-section__title">Цікавинки на додачу</h2>
+        <h2 class="site-content-section__title">{% translate "Цікавинки на додачу" %}</h2>
         <span class="site-random-posts__loading">Завантажуємо…</span>
     </div>
     <div class="site-random-posts__grid" aria-hidden="true">

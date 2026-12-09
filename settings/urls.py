@@ -25,11 +25,14 @@ from core.classifier.views import CategoriesIndex
 from core.companies.views import admin_parse_form_view
 from core.news.views import NewsSitemapView
 from core.posts import views
+from core.posts.localized_views import flatpage_with_translation
 from core.pro_auth import views as pro_auth_views
 from core.services.views import FeedbackView
+from core.utils.localization import switch_language
 
 urlpatterns = [
     path("service-worker.js", views.service_worker, name="service-worker"),
+    path("i18n/switch/", switch_language, name="switch-language"),
 ] + i18n_patterns(
     path("", views.IndexView.as_view(), name="index"),
     path("plant-diary", views.PlantDiaryLandingView.as_view(), name="plant-diary"),
@@ -41,7 +44,7 @@ urlpatterns = [
     path("comment/", include("comment.urls")),
     path("api/", include("comment.api.urls")),
     path("sitemap.xml", views.SitemapIndexView.as_view(), name="sitemap"),
-    path("sitemap-main.xml", views.SiteMap.as_view(), name="sitemap"),
+    path("sitemap-main.xml", views.SiteMap.as_view(), name="sitemap-main"),
     path("sitemap-adverts.xml", AdvertSitemap.as_view(), name="sitemap-adverts"),
     path("sitemap-news.xml", NewsSitemapView.as_view(), name="sitemap-news"),
     path("categories/", CategoriesIndex.as_view(), name="categories"),
@@ -53,7 +56,7 @@ urlpatterns = [
     path("social/", include("social_django.urls", namespace="social")),
     path("o/", include("oauth2_provider.urls", namespace="oauth2_provider")),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
-    path("page/", include("django.contrib.flatpages.urls")),
+    path("page/<path:url>", flatpage_with_translation, name="django.contrib.flatpages.views.flatpage"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("feedback/", FeedbackView.as_view(), name="feedback-form"),
     path("service/", include("core.services.urls")),

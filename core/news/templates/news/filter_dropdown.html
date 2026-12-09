@@ -1,11 +1,16 @@
+{% load i18n %}
 <div class="btn-group">
-  <button class="btn btn-success btn-lg dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-    Вибрати категорію
-  </button>
-  <div class="dropdown-menu">
+    <button class="btn btn-success btn-lg dropdown-toggle"
+            type="button"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false">{% translate "Вибрати категорію" %}</button>
+    <div class="dropdown-menu">
         {% for item in categories %}
-            <a class="dropdown-item" href="/adverts/{{item.slug}}/">{{item.value}}</a>
+            <a class="dropdown-item"
+               href="{% url 'adverts:adverts-list-categories' item.slug %}">{{ item.value }}</a>
         {% endfor %}
-        <a class="dropdown-item" href="/adverts/other/">Інше</a>
-  </div>
+        <a class="dropdown-item"
+           href="{% url 'adverts:adverts-list-categories' 'other' %}">{% translate "Інше" %}</a>
+    </div>
 </div>

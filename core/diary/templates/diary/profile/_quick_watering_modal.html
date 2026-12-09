@@ -1,3 +1,4 @@
+{% load i18n %}
 <div class="profile-confirm-backdrop profile-quick-action-backdrop"
      id="quickWateringModal{{ diary.id }}"
      aria-hidden="true">
@@ -12,7 +13,7 @@
           aria-labelledby="quickWateringTitle{{ diary.id }}">
         {% csrf_token %}
         {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-        <h2 class="profile-confirm-title" id="quickWateringTitle{{ diary.id }}">💧 Підлив</h2>
+        <h2 class="profile-confirm-title" id="quickWateringTitle{{ diary.id }}">{% translate "💧 Підлив" %}</h2>
         <p class="profile-confirm-text">Оберіть, які рослини підлили у щоденнику “{{ diary.title }}”.</p>
         <div class="profile-quick-action-options">
             <label class="profile-quick-action-option">
@@ -21,11 +22,11 @@
                        value="1"
                        checked
                        data-quick-water-all>
-                <span>Підлити всі активні рослини</span>
+                <span>{% translate "Підлити всі активні рослини" %}</span>
             </label>
             <label class="profile-quick-action-option">
                 <input type="radio" name="apply_to_all" value="0" data-quick-water-selected>
-                <span>Обрати рослини</span>
+                <span>{% translate "Обрати рослини" %}</span>
             </label>
         </div>
         <div class="profile-quick-action-plants" data-quick-water-plants hidden>
@@ -39,10 +40,10 @@
         <div class="profile-confirm-actions">
             <button type="button"
                     class="btn profile-confirm-cancel"
-                    data-quick-water-cancel>Відмінити</button>
+                    data-quick-water-cancel>{% translate "Відмінити" %}</button>
             <button type="submit"
-                    aria-label="Зберегти полив"
-                    class="btn am-btn am-btn--primary profile-confirm-submit">Зберегти</button>
+                    aria-label="{% translate "Зберегти полив" %}"
+                    class="btn am-btn am-btn--primary profile-confirm-submit">{% translate "Зберегти" %}</button>
         </div>
     </form>
 </div>

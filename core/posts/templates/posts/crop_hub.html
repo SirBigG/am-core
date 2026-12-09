@@ -1,13 +1,14 @@
 {% extends "posts/parent_index.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script async src="{% static 'posts/j-index.js' %}"></script>
     {% if hub_sections %}
         <script defer
-                src="{% static 'posts/j-potato-sections.js' %}?v=20261123"></script>
+                src="{% static 'posts/j-potato-sections.js' %}?v=20261209-localization"></script>
     {% endif %}
     <link rel="stylesheet"
-          href="{% static 'posts/list.css' %}?v=20261123">
+          href="{% static 'posts/list.css' %}?v=20261209-localization">
 {% endblock scripts %}
 {% block canonical %}
     <link rel="canonical" href="{% full_url category.absolute_url %}">
@@ -36,7 +37,7 @@
         {% else %}
             <header class="site-catalog-hero">
                 <div class="site-catalog-hero__breadcrumbs">{% breadcrumbs category %}</div>
-                <p class="site-catalog-hero__eyebrow">Знання та Агромаркет</p>
+                <p class="site-catalog-hero__eyebrow">{% translate "Знання та Агромаркет" %}</p>
                 <h1 class="site-catalog-hero__title">{% if category.meta.h1 %}{{ category.meta.h1 }}{% else %}{{ category.value }}{% endif %}</h1>
                 {% if category.image %}
                     <img class="crop-hub__image"
@@ -46,15 +47,20 @@
                          height="200">
                 {% endif %}
                 <p class="site-catalog-hero__text">{{ description }}</p>
-                <nav class="crop-hub__actions" aria-label="Основні дії">
+                <nav class="crop-hub__actions" aria-label="{% translate "Основні дії" %}">
                     {% for action in primary_actions %}<a class="btn btn-success" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}
-                    {% if growing_guides %}<a class="btn btn-outline-success" href="#growing-guides">Як вирощувати</a>{% endif %}
-                    {% if marketplace_links.offers %}<a class="btn btn-outline-success" href="{{ marketplace_links.offers }}">Переглянути пропозиції</a>{% endif %}
+                    {% if growing_guides %}
+                        <a class="btn btn-outline-success" href="#growing-guides">{% translate "Як вирощувати" %}</a>
+                    {% endif %}
+                    {% if marketplace_links.offers %}
+                        <a class="btn btn-outline-success" href="{{ marketplace_links.offers }}">{% translate "Переглянути пропозиції" %}</a>
+                    {% endif %}
                 </nav>
             </header>
             {% if knowledge_stats %}
-                <nav class="site-content-section" aria-label="Каталог знань">
-                    <h2 class="site-content-section__title">Каталог знань</h2>
+                <nav class="site-content-section"
+                     aria-label="{% translate "Каталог знань" %}">
+                    <h2 class="site-content-section__title">{% translate "Каталог знань" %}</h2>
                     <ul class="crop-hub__grid crop-hub__metrics">
                         {% for metric in knowledge_stats %}
                             <li><a class="crop-hub__card" href="{{ metric.url }}"><strong class="crop-hub__number">{{ metric.value }}</strong><span>{{ metric.label }}</span></a></li>
@@ -63,8 +69,9 @@
                 </nav>
             {% endif %}
             {% if knowledge_sections %}
-                <nav class="site-content-section" aria-label="Розділи культури">
-                    <h2 class="site-content-section__title">Досліджуйте культуру</h2>
+                <nav class="site-content-section"
+                     aria-label="{% translate "Розділи культури" %}">
+                    <h2 class="site-content-section__title">{% translate "Досліджуйте культуру" %}</h2>
                     <ul class="crop-hub__grid">
                         {% for section in knowledge_sections %}
                             <li><a class="crop-hub__card" href="{{ section.url }}"><strong>{{ section.label }}</strong><span>{{ section.description }}</span></a></li>
@@ -79,40 +86,40 @@
             {% else %}
                 <section class="site-content-section crop-hub__market"
                          aria-labelledby="crop-market-title">
-                    <p class="site-content-section__eyebrow">Спостереження AgroMega</p>
-                    <h2 class="site-content-section__title" id="crop-market-title">Агромаркет</h2>
-                    <p>Перевірені збіги назв сортів у свіжих пропозиціях AgroMega. Один продавець і сорт — одна пропозиція. Це огляд спостережуваних оголошень, а не всього ринку України.</p>
+                    <p class="site-content-section__eyebrow">{% translate "Спостереження AgroMega" %}</p>
+                    <h2 class="site-content-section__title" id="crop-market-title">{% translate "Агромаркет" %}</h2>
+                    <p>{% translate "Перевірені збіги назв сортів у свіжих пропозиціях AgroMega. Один продавець і сорт — одна пропозиція. Це огляд спостережуваних оголошень, а не всього ринку України." %}</p>
                     <ul class="crop-hub__grid crop-hub__metrics">
                         {% for metric in market_stats %}
                             <li><a class="crop-hub__card" href="{{ metric.url }}"><strong class="crop-hub__number">{{ metric.value }}</strong><span>{{ metric.label }}</span></a></li>
                         {% endfor %}
                     </ul>
-                    {% if data_updated_at %}<p>Останнє спостереження ціни: <time datetime="{{ data_updated_at|date:'c' }}">{{ data_updated_at|date:'d.m.Y' }}</time></p>{% else %}<p>Перевірених свіжих пропозицій поки немає.</p>{% endif %}
+                    {% if data_updated_at %}<p>{% translate "Останнє спостереження ціни:" %} <time datetime="{{ data_updated_at|date:'c' }}">{{ data_updated_at|date:'d.m.Y' }}</time></p>{% else %}<p>{% translate "Перевірених свіжих пропозицій поки немає." %}</p>{% endif %}
                     {% for group in market_groups %}<p><a href="{{ group.url }}">{{ group.label }} →</a></p>{% endfor %}
-                    <p>Призначення товару та фасування уточнюйте у продавця. Засоби захисту та добрива не враховуються як сорти.</p>
+                    <p>{% translate "Призначення товару та фасування уточнюйте у продавця. Засоби захисту та добрива не враховуються як сорти." %}</p>
                 </section>
             {% endif %}
             <section class="site-content-section" aria-labelledby="crop-prices-title">
-                <h2 class="site-content-section__title" id="crop-prices-title">Ціни серед пропозицій AgroMega</h2>
+                <h2 class="site-content-section__title" id="crop-prices-title">{% translate "Ціни серед пропозицій AgroMega" %}</h2>
                 {% include "posts/includes/crop_price_overview.html" %}
             </section>
             <section class="site-content-section"
                      id="growing-guides"
                      aria-labelledby="crop-guides-title">
-                <h2 class="site-content-section__title" id="crop-guides-title">Вирощування: крок за кроком</h2>
+                <h2 class="site-content-section__title" id="crop-guides-title">{% translate "Вирощування: крок за кроком" %}</h2>
                 {% for section in growing_guides %}
                     <h3>{{ section.title }}</h3>
                     <ol class="site-variety-list">
                         {% for article in section.articles %}<li><a class="site-variety-row" href="{{ article.url }}">{{ article.title }}</a></li>{% endfor %}
                     </ol>
                 {% empty %}
-                    <p>Послідовність практичних матеріалів готується.</p>
+                    <p>{% translate "Послідовність практичних матеріалів готується." %}</p>
                 {% endfor %}
             </section>
             {% if featured_varieties %}
                 <section class="site-content-section" aria-labelledby="crop-varieties-title">
-                    <h2 class="site-content-section__title" id="crop-varieties-title">Сорти з каталогу</h2>
-                    <p>Добірка за абеткою.</p>
+                    <h2 class="site-content-section__title" id="crop-varieties-title">{% translate "Сорти з каталогу" %}</h2>
+                    <p>{% translate "Добірка за абеткою." %}</p>
                     <ul class="crop-hub__grid">
                         {% for variety in featured_varieties %}
                             <li class="crop-hub__card"><a href="{{ variety.url }}"><strong>{{ variety.title }}</strong></a>{% if variety.market_url %}<a href="{{ variety.market_url }}">Пропозиції сорту {{ variety.title }} →</a>{% endif %}</li>
@@ -122,11 +129,13 @@
             {% endif %}
             {% if additional_articles %}
                 <section class="site-content-section" aria-labelledby="crop-articles-title">
-                    <h2 class="site-content-section__title" id="crop-articles-title">Ще корисні матеріали</h2>
+                    <h2 class="site-content-section__title" id="crop-articles-title">{% translate "Ще корисні матеріали" %}</h2>
                     <ul class="site-variety-list">
                         {% for article in additional_articles %}<li><a class="site-variety-row" href="{{ article.url }}">{{ article.title }}</a></li>{% endfor %}
                     </ul>
-                    {% if more_articles_url %}<a href="{{ more_articles_url }}">Більше матеріалів →</a>{% endif %}
+                    {% if more_articles_url %}
+                        <a href="{{ more_articles_url }}">{% translate "Більше матеріалів →" %}</a>
+                    {% endif %}
                 </section>
             {% endif %}
         {% endif %}

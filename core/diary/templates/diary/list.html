@@ -1,21 +1,22 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block title %}
-    Щоденники користувачів
+    {% translate "Щоденники користувачів" %}
 {% endblock title %}
 {% block meta_description %}
-    Щоденники користувачів по вирощування рослин та догляду за тваринами
+    {% translate "Щоденники користувачів по вирощування рослин та догляду за тваринами" %}
 {% endblock meta_description %}
 {% block scripts %}
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
 {% block page_title %}
-    Щоденники користувачів
+    {% translate "Щоденники користувачів" %}
 {% endblock page_title %}
 {% block content %}
     <div class="d-flex justify-content-between justify-content-center align-items-center mb-2">
         <a class="btn btn-success btn-sm text-white"
-           href="{% url 'pro_auth:profile-diary-add' %}"><i class="icon-plus" aria-hidden="true"></i> Додати</a>
+           href="{% url 'pro_auth:profile-diary-add' %}"><i class="icon-plus" aria-hidden="true"></i> {% translate "Додати" %}</a>
     </div>
     <div class="row">
         {% for object in object_list %}

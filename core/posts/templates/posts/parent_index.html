@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras cache static %}
 {% block title %}
     {% if category.meta %}
@@ -34,7 +35,7 @@
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
 {% block second_menu %}
-    {% cache 3600 'second_menu' view.kwargs.parent category.slug %}
+    {% cache 3600 'posts_second_menu' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
     {% second_menu view.kwargs.parent category.slug %}
 {% endcache %}
 {% endblock second_menu %}
@@ -53,7 +54,7 @@
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
             <div class="site-catalog-hero__breadcrumbs">
-                {% cache 3600 'breadcrumbs' view.kwargs.parent category.slug %}
+                {% cache 3600 'posts_breadcrumbs' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
                 {% breadcrumbs category %}
             {% endcache %}
         </div>
@@ -70,7 +71,8 @@
         {% else %}
             <p class="site-catalog-hero__text">Перегляньте корисні матеріали й пов'язані записи в цій категорії.</p>
         {% endif %}
-        <ul class="site-catalog-stats" aria-label="Огляд категорії">
+        <ul class="site-catalog-stats"
+            aria-label="{% translate "Огляд категорії" %}">
             <li class="site-catalog-stats__item">{{ object_list|length }} матеріалів</li>
         </ul>
     </header>

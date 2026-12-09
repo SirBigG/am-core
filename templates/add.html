@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras events_extras cache static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -8,20 +9,20 @@
 {% endblock page_header %}
 {% block content %}
     <div class="site-action-panel">
-        <h1 class="site-action-panel__title">Що хочете додати?</h1>
-        <p class="site-action-panel__lead">Оберіть тип публікації, а далі ми покажемо потрібну форму.</p>
+        <h1 class="site-action-panel__title">{% translate "Що хочете додати?" %}</h1>
+        <p class="site-action-panel__lead">{% translate "Оберіть тип публікації, а далі ми покажемо потрібну форму." %}</p>
         <div class="site-action-grid">
             <a href="{% url 'events:event-form' %}" class="site-action-card">
                 <span class="site-action-card__icon" aria-hidden="true"><i class="icon-calendar"></i></span>
-                <span class="site-action-card__title">Подію</span>
-                <p class="site-action-card__text">Анонсуйте виставку, зустріч, семінар або іншу агроподію.</p>
-                <span class="site-action-card__cta">Додати подію</span>
+                <span class="site-action-card__title">{% translate "Подію" %}</span>
+                <p class="site-action-card__text">{% translate "Анонсуйте виставку, зустріч, семінар або іншу агроподію." %}</p>
+                <span class="site-action-card__cta">{% translate "Додати подію" %}</span>
             </a>
             <a href="{% url 'adverts:adverts-create' %}" class="site-action-card">
                 <span class="site-action-card__icon" aria-hidden="true"><i class="icon-plus"></i></span>
-                <span class="site-action-card__title">Оголошення</span>
-                <p class="site-action-card__text">Опублікуйте пропозицію, товар, послугу або запит для спільноти.</p>
-                <span class="site-action-card__cta">Додати оголошення</span>
+                <span class="site-action-card__title">{% translate "Оголошення" %}</span>
+                <p class="site-action-card__text">{% translate "Опублікуйте пропозицію, товар, послугу або запит для спільноти." %}</p>
+                <span class="site-action-card__cta">{% translate "Додати оголошення" %}</span>
             </a>
         </div>
     </div>

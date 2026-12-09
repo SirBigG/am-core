@@ -1,11 +1,12 @@
 {% extends "pro_auth/profile/profile_base.html" %}
+{% load i18n %}
 {% load static %}
 {% block profile_content %}
     <div id="profileDiaryListContent" class="profile-diary-wrap">
         <header class="profile-diary-hero">
             <div class="profile-diary-hero__copy">
-                <p class="profile-diary-eyebrow">Щоденник рослин</p>
-                <h1 class="text-success">Мої щоденники</h1>
+                <p class="profile-diary-eyebrow">{% translate "Щоденник рослин" %}</p>
+                <h1 class="text-success">{% translate "Мої щоденники" %}</h1>
                 {% if diary_dashboard.attention_count %}
                     <p>
                         Сьогодні варто перевірити {{ diary_dashboard.attention_count }} рослин
@@ -15,36 +16,36 @@
                         .
                     </p>
                 {% else %}
-                    <p>У догляді все спокійно. Продовжуйте фіксувати полив, фото, врожай і важливі зміни.</p>
+                    <p>{% translate "У догляді все спокійно. Продовжуйте фіксувати полив, фото, врожай і важливі зміни." %}</p>
                 {% endif %}
             </div>
             <div class="profile-diary-hero__actions">
                 <a class="btn dashed-btn am-btn am-btn--primary profile-diary-add-btn"
-                   href="{% url 'pro_auth:profile-diary-add' %}">+ Додати щоденник</a>
+                   href="{% url 'pro_auth:profile-diary-add' %}">{% translate "+ Додати щоденник" %}</a>
             </div>
         </header>
         <section class="profile-diary-dashboard profile-diary-dashboard--overview"
-                 aria-label="Огляд догляду">
+                 aria-label="{% translate "Огляд догляду" %}">
             <article class="profile-diary-dashboard-card profile-diary-dashboard-card--advice">
-                <p class="profile-diary-dashboard-card__kicker">Порада дня</p>
+                <p class="profile-diary-dashboard-card__kicker">{% translate "Порада дня" %}</p>
                 {% if diary_dashboard.plants_needing_attention %}
-                    <h2>Перевірте полив</h2>
+                    <h2>{% translate "Перевірте полив" %}</h2>
                     <p>
                         {% with attention=diary_dashboard.plants_needing_attention.0 %}
                             {{ attention.plant.display_name }}: {{ attention.reason }}. Якщо ґрунт сухий, додайте швидку дію поливу.
                         {% endwith %}
                     </p>
                 {% else %}
-                    <h2>Все під контролем</h2>
-                    <p>Немає рослин із простроченим поливом. Хороший момент додати фото або нотатку про стан росту.</p>
+                    <h2>{% translate "Все під контролем" %}</h2>
+                    <p>{% translate "Немає рослин із простроченим поливом. Хороший момент додати фото або нотатку про стан росту." %}</p>
                 {% endif %}
             </article>
             <a class="profile-diary-dashboard-card profile-diary-stat-card profile-diary-stat-card--link"
                href="{% url 'pro_auth:profile-plant-list' %}"
-               aria-label="Переглянути всі рослини">
+               aria-label="{% translate "Переглянути всі рослини" %}">
                 <div class="profile-diary-stat-card__header">
                     <span class="profile-diary-stat-card__icon" aria-hidden="true">🌱</span>
-                    <p>Активні рослини</p>
+                    <p>{% translate "Активні рослини" %}</p>
                     <span class="profile-diary-stat-card__arrow" aria-hidden="true">→</span>
                 </div>
                 <strong>{{ diary_dashboard.active_plants_count }}</strong>
@@ -53,7 +54,7 @@
             <article class="profile-diary-dashboard-card profile-diary-stat-card">
                 <div class="profile-diary-stat-card__header">
                     <span class="profile-diary-stat-card__icon" aria-hidden="true">✍</span>
-                    <p>Дій цього тижня</p>
+                    <p>{% translate "Дій цього тижня" %}</p>
                 </div>
                 <strong>{{ diary_dashboard.weekly_actions_count }}</strong>
                 <small>з {{ diary_dashboard.week_start|date:"j F" }}</small>
@@ -61,7 +62,7 @@
             <article class="profile-diary-dashboard-card profile-diary-stat-card">
                 <div class="profile-diary-stat-card__header">
                     <span class="profile-diary-stat-card__icon" aria-hidden="true">🧺</span>
-                    <p>Урожай сезону</p>
+                    <p>{% translate "Урожай сезону" %}</p>
                 </div>
                 {% if diary_dashboard.harvest_summary %}
                     <strong class="profile-diary-stat-card__value--text">
@@ -73,38 +74,38 @@
                     <small>останній збір · {{ diary_dashboard.last_harvest.date|date:"d.m.Y" }}</small>
                 {% else %}
                     <strong>0</strong>
-                    <small>ще не збирали</small>
+                    <small>{% translate "ще не збирали" %}</small>
                 {% endif %}
             </article>
             <article class="profile-diary-dashboard-card profile-diary-stat-card">
                 <div class="profile-diary-stat-card__header">
                     <span class="profile-diary-stat-card__icon" aria-hidden="true">📝</span>
-                    <p>Без дій</p>
+                    <p>{% translate "Без дій" %}</p>
                 </div>
                 <strong>{{ diary_dashboard.plants_without_actions_count }}</strong>
                 {% if diary_dashboard.plants_without_actions_count %}
-                    <small>рослин чекають першого запису</small>
+                    <small>{% translate "рослин чекають першого запису" %}</small>
                 {% else %}
-                    <small>усі активні рослини мають історію</small>
+                    <small>{% translate "усі активні рослини мають історію" %}</small>
                 {% endif %}
             </article>
             <article class="profile-diary-dashboard-card profile-diary-stat-card">
                 <div class="profile-diary-stat-card__header">
                     <span class="profile-diary-stat-card__icon" aria-hidden="true">⚡</span>
-                    <p>Топ щоденник</p>
+                    <p>{% translate "Топ щоденник" %}</p>
                 </div>
                 {% if diary_dashboard.most_active_diary %}
                     <strong class="profile-diary-stat-card__value--text">{{ diary_dashboard.most_active_diary.title }}</strong>
                     <small>{{ diary_dashboard.most_active_actions_count }} дій за 7 днів</small>
                 {% else %}
-                    <strong class="profile-diary-stat-card__value--text">Ще немає</strong>
-                    <small>додайте перші дії</small>
+                    <strong class="profile-diary-stat-card__value--text">{% translate "Ще немає" %}</strong>
+                    <small>{% translate "додайте перші дії" %}</small>
                 {% endif %}
             </article>
             <article class="profile-diary-dashboard-card profile-diary-stat-card">
                 <div class="profile-diary-stat-card__header">
                     <span class="profile-diary-stat-card__icon" aria-hidden="true">👀</span>
-                    <p>Потребують уваги</p>
+                    <p>{% translate "Потребують уваги" %}</p>
                 </div>
                 {% if diary_dashboard.plants_needing_attention %}
                     <strong>{{ diary_dashboard.attention_count }}</strong>
@@ -113,31 +114,31 @@
                     {% endwith %}
                 {% else %}
                     <strong>0</strong>
-                    <small>немає термінових сигналів</small>
+                    <small>{% translate "немає термінових сигналів" %}</small>
                 {% endif %}
             </article>
         </section>
         <section class="profile-diary-section">
             <div class="profile-diary-section__header">
                 <div>
-                    <h2 class="profile-diary-section__title">Щоденники</h2>
-                    <p class="profile-diary-section__lead">Швидкий доступ до зон вирощування, останніх дій і рослин, які ростуть зараз.</p>
+                    <h2 class="profile-diary-section__title">{% translate "Щоденники" %}</h2>
+                    <p class="profile-diary-section__lead">{% translate "Швидкий доступ до зон вирощування, останніх дій і рослин, які ростуть зараз." %}</p>
                 </div>
                 <div class="profile-diary-view-tabs"
                      role="tablist"
-                     aria-label="Фільтр щоденників">
+                     aria-label="{% translate "Фільтр щоденників" %}">
                     <button type="button"
                             class="profile-diary-view-tabs__button is-active"
                             data-diary-view-tab="all"
-                            aria-selected="true">Всі</button>
+                            aria-selected="true">{% translate "Всі" %}</button>
                     <button type="button"
                             class="profile-diary-view-tabs__button"
                             data-diary-view-tab="attention"
-                            aria-selected="false">Увага</button>
+                            aria-selected="false">{% translate "Увага" %}</button>
                     <button type="button"
                             class="profile-diary-view-tabs__button"
                             data-diary-view-tab="archive"
-                            aria-selected="false">Архів</button>
+                            aria-selected="false">{% translate "Архів" %}</button>
                 </div>
             </div>
             <div class="profile-diary-grid profile-diary-grid--bento">
@@ -158,7 +159,7 @@
                                                 class="btn am-btn am-btn--soft am-btn--icon am-menu__toggle profile-diary-card-menu__toggle"
                                                 data-diary-card-menu-toggle
                                                 aria-expanded="false"
-                                                aria-label="Дії зі щоденником">
+                                                aria-label="{% translate "Дії зі щоденником" %}">
                                             <span aria-hidden="true">⋯</span>
                                         </button>
                                         <div class="am-menu__dropdown profile-diary-card-menu__dropdown"
@@ -166,17 +167,18 @@
                                              hidden>
                                             <a class="btn am-btn am-btn--soft am-menu__action profile-diary-card-menu__action"
                                                href="{% url 'pro_auth:profile-diary-update' pk=object.id %}">
-                                                Змінити
+                                                {% translate "Змінити" %}
                                             </a>
                                             <a class="btn am-btn am-btn--soft profile-diary-card-menu__action profile-diary-card-archive-btn"
                                                href="{% url 'pro_auth:profile-diary-delete' pk=object.id %}"
-                                               aria-label="Архівувати щоденник"
-                                               title="Архівувати щоденник">Архівувати</a>
+                                               aria-label="{% translate "Архівувати щоденник" %}"
+                                               title="{% translate "Архівувати щоденник" %}">{% translate "Архівувати" %}</a>
                                         </div>
                                     </div>
                                 </div>
                                 {% if object.active_diary_plants %}
-                                    <div class="profile-diary-card-chips" aria-label="Рослини в щоденнику">
+                                    <div class="profile-diary-card-chips"
+                                         aria-label="{% translate "Рослини в щоденнику" %}">
                                         {% for plant in object.active_diary_plants|slice:":4" %}<span>{{ plant.display_name }}</span>{% endfor %}
                                         {% if object.active_diary_plants|length > 4 %}
                                             <span>+{{ object.active_diary_plants|length|add:"-4" }}</span>
@@ -185,37 +187,38 @@
                                 {% endif %}
                                 {% if object.description %}
                                     <div class="profile-diary-card-meta">
-                                        Опис: <span class="profile-diary-card-meta__inline">{{ object.description|safe }}</span>
+                                        {% translate "Опис:" %} <span class="profile-diary-card-meta__inline">{{ object.description|safe }}</span>
                                     </div>
                                 {% endif %}
-                                <div class="profile-diary-card-metrics" aria-label="Статистика щоденника">
+                                <div class="profile-diary-card-metrics"
+                                     aria-label="{% translate "Статистика щоденника" %}">
                                     <div>
                                         <strong>{{ object.active_diary_plants|length }}</strong>
-                                        <span>ростуть</span>
+                                        <span>{% translate "ростуть" %}</span>
                                     </div>
                                     <div>
                                         <strong>{{ object.diary_items_count }}</strong>
-                                        <span>дій</span>
+                                        <span>{% translate "дій" %}</span>
                                     </div>
                                 </div>
                                 {% if not object.active_diary_plants and object.completed_diary_plants %}
                                     <div class="am-state profile-diary-card-state">
-                                        <div class="am-state__title profile-diary-card-state__title">У цьому щоденнику немає активних рослин</div>
+                                        <div class="am-state__title profile-diary-card-state__title">{% translate "У цьому щоденнику немає активних рослин" %}</div>
                                         <div class="am-state__meta profile-diary-card-state__meta">
-                                            Усі рослини завершені. Посадіть нову рослину або архівуйте щоденник.
+                                            {% translate "Усі рослини завершені. Посадіть нову рослину або архівуйте щоденник." %}
                                         </div>
                                         <div class="am-state__actions profile-diary-card-state__actions">
                                             <a class="btn am-btn am-btn--soft"
-                                               href="{% url 'pro_auth:profile-diary-plant-add' diary_id=object.id %}">+ Посадити рослину</a>
+                                               href="{% url 'pro_auth:profile-diary-plant-add' diary_id=object.id %}">{% translate "+ Посадити рослину" %}</a>
                                             <a class="btn am-btn am-btn--soft"
-                                               href="{% url 'pro_auth:profile-diary-delete' pk=object.id %}">Архівувати щоденник</a>
+                                               href="{% url 'pro_auth:profile-diary-delete' pk=object.id %}">{% translate "Архівувати щоденник" %}</a>
                                         </div>
                                     </div>
                                 {% endif %}
                                 {% with latest_item=object.last_diary_item %}
                                     {% if latest_item %}
                                         <div class="profile-diary-card-last-event">
-                                            <div class="profile-diary-card-last-event__label">Остання дія</div>
+                                            <div class="profile-diary-card-last-event__label">{% translate "Остання дія" %}</div>
                                             <div class="profile-diary-card-last-event__meta">
                                                 {% if latest_item.action_type %}<span>{{ latest_item.get_action_type_display }}</span>{% endif %}
                                                 {% if latest_item.harvest_summary %}<span>{{ latest_item.harvest_summary }}</span>{% endif %}
@@ -223,7 +226,7 @@
                                             </div>
                                             <div class="profile-diary-card-last-event__plants">
                                                 {% if latest_item.apply_to_all %}
-                                                    Для всіх активних рослин
+                                                    {% translate "Для всіх активних рослин" %}
                                                 {% else %}
                                                     {% with target_plants=latest_item.plants.all %}
                                                         {% if target_plants|length == 1 %}
@@ -244,7 +247,7 @@
                                             {% endif %}
                                         </div>
                                     {% else %}
-                                        <div class="profile-diary-card-last-event profile-diary-card-last-event--empty">Щоденник ще не має жодної дії</div>
+                                        <div class="profile-diary-card-last-event profile-diary-card-last-event--empty">{% translate "Щоденник ще не має жодної дії" %}</div>
                                     {% endif %}
                                 {% endwith %}
                                 {% if object.active_diary_plants %}
@@ -254,37 +257,37 @@
                                                 class="btn am-btn am-btn--soft am-btn--icon profile-diary-action-icon"
                                                 data-diary-card-action-open="diaryCardActionModal{{ object.id }}"
                                                 data-diary-action-preset="watering"
-                                                title="Підлив"
-                                                aria-label="Додати полив">💧</button>
+                                                title="{% translate "Підлив" %}"
+                                                aria-label="{% translate "Додати полив" %}">💧</button>
                                         <button type="button"
                                                 class="btn am-btn am-btn--soft am-btn--icon profile-diary-action-icon"
                                                 data-diary-card-action-open="diaryCardActionModal{{ object.id }}"
                                                 data-diary-action-preset="fertilizer"
-                                                title="Добриво"
-                                                aria-label="Додати добриво">🌿</button>
+                                                title="{% translate "Добриво" %}"
+                                                aria-label="{% translate "Додати добриво" %}">🌿</button>
                                         <button type="button"
                                                 class="btn am-btn am-btn--soft am-btn--icon profile-diary-action-icon"
                                                 data-diary-card-action-open="diaryCardActionModal{{ object.id }}"
                                                 data-diary-action-preset="harvest"
-                                                title="Збір урожаю"
-                                                aria-label="Додати збір урожаю">🧺</button>
+                                                title="{% translate "Збір урожаю" %}"
+                                                aria-label="{% translate "Додати збір урожаю" %}">🧺</button>
                                         <button type="button"
                                                 class="btn am-btn am-btn--soft am-btn--icon profile-diary-action-icon"
                                                 data-diary-card-action-open="diaryCardActionModal{{ object.id }}"
                                                 data-diary-action-preset="photo"
-                                                title="Фото"
-                                                aria-label="Додати фото">📷</button>
+                                                title="{% translate "Фото" %}"
+                                                aria-label="{% translate "Додати фото" %}">📷</button>
                                         <button type="button"
                                                 class="btn am-btn am-btn--soft am-btn--icon profile-diary-action-icon"
                                                 data-diary-card-action-open="diaryCardActionModal{{ object.id }}"
                                                 data-diary-action-preset="note"
-                                                title="Нотатка"
-                                                aria-label="Додати нотатку">✏️</button>
+                                                title="{% translate "Нотатка" %}"
+                                                aria-label="{% translate "Додати нотатку" %}">✏️</button>
                                         <button type="button"
                                                 class="btn am-btn am-btn--primary am-btn--icon profile-diary-action-icon"
                                                 data-diary-card-action-open="diaryCardActionModal{{ object.id }}"
-                                                title="Інші дії"
-                                                aria-label="Відкрити інші дії">⋯</button>
+                                                title="{% translate "Інші дії" %}"
+                                                aria-label="{% translate "Відкрити інші дії" %}">⋯</button>
                                     </div>
                                 {% endif %}
                             </div>
@@ -301,13 +304,13 @@
                                 <div class="profile-diary-item-modal__header">
                                     <div>
                                         <h2 class="profile-confirm-title"
-                                            id="diaryCardActionModalTitle{{ object.id }}">Додати іншу дію</h2>
+                                            id="diaryCardActionModalTitle{{ object.id }}">{% translate "Додати іншу дію" %}</h2>
                                         <p class="profile-confirm-text">Зафіксуй подію у щоденнику “{{ object.title }}”.</p>
                                     </div>
                                     <button type="button"
                                             class="btn am-btn am-btn--soft am-btn--icon profile-diary-item-modal__close"
                                             data-diary-card-action-cancel
-                                            aria-label="Закрити форму">
+                                            aria-label="{% translate "Закрити форму" %}">
                                         <span aria-hidden="true">×</span>
                                     </button>
                                 </div>
@@ -319,35 +322,35 @@
                     {% if not archived_diaries %}
                         <div class="am-panel profile-diary-onboarding"
                              data-diary-view-static-empty="all">
-                            <h2 class="profile-diary-onboarding__title">Як почати</h2>
+                            <h2 class="profile-diary-onboarding__title">{% translate "Як почати" %}</h2>
                             <p class="profile-diary-onboarding__lead">
-                                Щоденник рослин працює просто: спочатку створи зону вирощування, потім посади рослину і додавай дії в історію.
+                                {% translate "Щоденник рослин працює просто: спочатку створи зону вирощування, потім посади рослину і додавай дії в історію." %}
                             </p>
                             <ol class="profile-diary-onboarding__list">
                                 <li class="profile-diary-onboarding__item">
                                     <span class="profile-diary-onboarding__step">1</span>
-                                    <span class="profile-diary-onboarding__text">Створи щоденник для грядки, вазона або теплички.</span>
+                                    <span class="profile-diary-onboarding__text">{% translate "Створи щоденник для грядки, вазона або теплички." %}</span>
                                 </li>
                                 <li class="profile-diary-onboarding__item">
                                     <span class="profile-diary-onboarding__step">2</span>
-                                    <span class="profile-diary-onboarding__text">Посади першу рослину і зафіксуй дату посадки.</span>
+                                    <span class="profile-diary-onboarding__text">{% translate "Посади першу рослину і зафіксуй дату посадки." %}</span>
                                 </li>
                                 <li class="profile-diary-onboarding__item">
                                     <span class="profile-diary-onboarding__step">3</span>
-                                    <span class="profile-diary-onboarding__text">Додавай дії, щоб бачити історію догляду та поради.</span>
+                                    <span class="profile-diary-onboarding__text">{% translate "Додавай дії, щоб бачити історію догляду та поради." %}</span>
                                 </li>
                             </ol>
                             <div class="profile-diary-onboarding__actions">
                                 <a class="btn am-btn am-btn--primary"
-                                   href="{% url 'pro_auth:profile-diary-add' %}">+ Додати щоденник</a>
+                                   href="{% url 'pro_auth:profile-diary-add' %}">{% translate "+ Додати щоденник" %}</a>
                             </div>
                         </div>
                     {% else %}
                         <div class="am-panel profile-diary-empty-garden"
                              data-diary-view-static-empty="all">
                             <div class="profile-diary-empty-garden__icon" aria-hidden="true">🌱</div>
-                            <h2 class="profile-diary-empty-garden__title">У вас поки немає активних щоденників</h2>
-                            <p class="profile-diary-empty-garden__text">Створіть новий щоденник для грядки, вазона або зони вирощування.</p>
+                            <h2 class="profile-diary-empty-garden__title">{% translate "У вас поки немає активних щоденників" %}</h2>
+                            <p class="profile-diary-empty-garden__text">{% translate "Створіть новий щоденник для грядки, вазона або зони вирощування." %}</p>
                         </div>
                     {% endif %}
                 {% endfor %}
@@ -364,16 +367,16 @@
                                         <span class="profile-diary-card-icon" aria-hidden="true">{{ object.plant_emoji }}</span>
                                         <span>{{ object.title }}</span>
                                     </a>
-                                    <span class="am-badge profile-diary-card-badge">В архіві</span>
+                                    <span class="am-badge profile-diary-card-badge">{% translate "В архіві" %}</span>
                                 </div>
                                 {% if object.description %}
                                     <div class="profile-diary-card-meta">
-                                        Опис: <span class="profile-diary-card-meta__inline">{{ object.description|safe }}</span>
+                                        {% translate "Опис:" %} <span class="profile-diary-card-meta__inline">{{ object.description|safe }}</span>
                                     </div>
                                 {% endif %}
                                 <div class="mt-3 d-flex gap-2 flex-wrap justify-content-start profile-diary-card-actions">
                                     <a class="btn am-btn am-btn--soft"
-                                       href="{% url 'pro_auth:profile-diary-restore' pk=object.id %}">Відновити</a>
+                                       href="{% url 'pro_auth:profile-diary-restore' pk=object.id %}">{% translate "Відновити" %}</a>
                                     {# TODO: add safe hard-delete flow for archived diaries #}
                                 </div>
                             </div>
@@ -383,24 +386,24 @@
                 <div class="am-panel am-state profile-page-panel profile-diary-empty-state profile-diary-view-empty"
                      data-diary-view-empty="attention"
                      hidden>
-                    <h2 class="am-state__title profile-diary-empty-title">Зараз немає щоденників, які потребують уваги</h2>
+                    <h2 class="am-state__title profile-diary-empty-title">{% translate "Зараз немає щоденників, які потребують уваги" %}</h2>
                     <p class="am-state__meta profile-diary-empty-text">
-                        Коли рослини довго не матимуть поливу або першого запису, їхні щоденники з’являться тут.
+                        {% translate "Коли рослини довго не матимуть поливу або першого запису, їхні щоденники з’являться тут." %}
                     </p>
                 </div>
                 <div class="am-panel am-state profile-page-panel profile-diary-empty-state profile-diary-view-empty"
                      data-diary-view-empty="archive"
                      hidden>
-                    <h2 class="am-state__title profile-diary-empty-title">В архіві поки немає щоденників</h2>
+                    <h2 class="am-state__title profile-diary-empty-title">{% translate "В архіві поки немає щоденників" %}</h2>
                     <p class="am-state__meta profile-diary-empty-text">
-                        Архівовані щоденники з’являться тут і залишаться доступними для перегляду та відновлення.
+                        {% translate "Архівовані щоденники з’являться тут і залишаться доступними для перегляду та відновлення." %}
                     </p>
                 </div>
             </div>
         </section>
     </div>
     {% if request.GET.quick_action == "watering_added" %}
-        <div class="profile-diary-toast is-visible" data-profile-diary-toast>Швидку дію “Підлив” додано до історії</div>
+        <div class="profile-diary-toast is-visible" data-profile-diary-toast>{% translate "Швидку дію “Підлив” додано до історії" %}</div>
     {% endif %}
     {% if active_diaries %}{{ active_diaries.0.diary_item_form.media }}{% endif %}
     <div class="profile-confirm-backdrop"
@@ -410,18 +413,18 @@
              role="dialog"
              aria-modal="true"
              aria-labelledby="diaryDeleteConfirmTitle">
-            <h2 class="profile-confirm-title" id="diaryDeleteConfirmTitle">Архівувати щоденник?</h2>
+            <h2 class="profile-confirm-title" id="diaryDeleteConfirmTitle">{% translate "Архівувати щоденник?" %}</h2>
             <p class="profile-confirm-text">
-                Щоденник буде перенесено в архів. Його рослини, дії та історія залишаться доступними для перегляду. Ви зможете знайти його у вкладці Архів.
+                {% translate "Щоденник буде перенесено в архів. Його рослини, дії та історія залишаться доступними для перегляду. Ви зможете знайти його у вкладці Архів." %}
             </p>
             <p class="profile-confirm-helper">
-                Якщо щоденник знову знадобиться, його можна буде відновити пізніше без втрати історії.
+                {% translate "Якщо щоденник знову знадобиться, його можна буде відновити пізніше без втрати історії." %}
             </p>
             <div class="profile-confirm-actions">
-                <button type="button" class="btn profile-confirm-cancel" data-confirm-cancel>Ні</button>
+                <button type="button" class="btn profile-confirm-cancel" data-confirm-cancel>{% translate "Ні" %}</button>
                 <button type="button"
                         class="btn am-btn am-btn--primary profile-confirm-submit"
-                        data-confirm-submit>Архівувати</button>
+                        data-confirm-submit>{% translate "Архівувати" %}</button>
             </div>
         </div>
     </div>

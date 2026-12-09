@@ -4,10 +4,10 @@
          data-post-id="{{ object.pk }}"
          data-title="{{ publication_metadata.title }}"
          data-vote-url="{% url 'api-post-useful' %}"
-         data-vote-success="{% translate 'Дякуємо за відгук!' %}"
-         data-vote-error="{% translate 'Не вдалося зберегти голос. Спробуйте ще раз.' %}"
-         data-vote-loading="{% translate 'Зберігаємо…' %}"
-         data-copy-success="{% translate 'Посилання скопійовано.' %}">
+         data-vote-success="{% translate "Дякуємо за відгук!" %}"
+         data-vote-error="{% translate "Не вдалося зберегти голос. Спробуйте ще раз." %}"
+         data-vote-loading="{% translate "Зберігаємо…" %}"
+         data-copy-success="{% translate "Посилання скопійовано." %}">
     <div class="publication-actions__row">
         <button type="button" class="btn btn-outline-secondary" data-share hidden>{% translate "Поділитися" %}</button>
         <div class="publication-actions__row" data-vote-controls hidden>
@@ -38,6 +38,6 @@
           aria-live="polite"
           data-vote-status></span>
     <noscript>
-        <a href="https://www.facebook.com/sharer/sharer.php?u={% full_url object.get_absolute_url as share_url %}{{ share_url|urlencode }}">{% translate "Поділитися у Facebook" %}</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ publication_canonical_url|urlencode }}">{% translate "Поділитися у Facebook" %}</a>
     </noscript>
 </section>

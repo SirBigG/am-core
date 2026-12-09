@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
@@ -10,8 +11,8 @@
     <div class="site-form-panel">
         <div class="site-form-panel__header">
             <div>
-                <h1 class="site-form-panel__title">Зв’яжіться з нами</h1>
-                <p class="site-form-panel__lead">Напишіть тему, контакт для відповіді та короткий опис питання.</p>
+                <h1 class="site-form-panel__title">{% translate "Зв’яжіться з нами" %}</h1>
+                <p class="site-form-panel__lead">{% translate "Напишіть тему, контакт для відповіді та короткий опис питання." %}</p>
             </div>
         </div>
         <form method="post">
@@ -26,7 +27,7 @@
                 </div>
             {% endfor %}
             <div class="site-form-actions">
-                <button type="submit" class="btn btn-success">Відправити</button>
+                <button type="submit" class="btn btn-success">{% translate "Відправити" %}</button>
             </div>
         </form>
     </div>

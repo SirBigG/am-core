@@ -1,4 +1,5 @@
 from dal import autocomplete
+from django.utils.translation import gettext as _
 from django.views.generic import TemplateView
 from mptt.utils import get_cached_trees
 from taggit.models import Tag
@@ -52,9 +53,9 @@ class CategoriesIndex(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         metadata = {
-            "title": "Категорії",
-            "description": "Список доступних категорій.",
-            "page_title": "Публікації за категоріями",
+            "title": _("Категорії"),
+            "description": _("Список доступних категорій."),
+            "page_title": _("Публікації за категоріями"),
         }
         roots = get_cached_trees(Category.objects.select_related("meta").order_by("tree_id", "lft"))
         roots = [root for root in roots if root.is_active]
@@ -62,10 +63,11 @@ class CategoriesIndex(TemplateView):
             roots = [root for root in roots if root.slug == self.kwargs["slug"]]
             category = roots[0] if roots else None
             if category:
+                page_title = _("Публікації в категорії %(category)s") % {"category": category.value}
                 metadata = {
                     "title": category.value,
-                    "description": f"Публікації в категорії {category.value}",
-                    "page_title": f"Публікації в категорії {category.value}",
+                    "description": page_title,
+                    "page_title": page_title,
                 }
         context["roots"] = sorted(roots, key=lambda category: category.value)
         context["metadata"] = metadata

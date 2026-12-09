@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static post_extras %}
 {% block title %}
     {{ company.name }}
@@ -38,15 +39,18 @@
             <h2 class="h5 float-start me-3 mb-0 py-2">Пропозиції</h2>
             {% if offer_categories or products or selected_category %}
                 <details {% if selected_category or offer_sort == "price" %}open{% endif %}>
-                    <summary class="btn btn-outline-success">Фільтр</summary>
-                    <form method="get" action="#offers" class="d-flex flex-wrap align-items-end gap-3 mt-3 p-3 border rounded bg-white">
+                    <summary class="btn btn-outline-success">{% translate "Фільтр" %}</summary>
+                    <form method="get"
+                          action="#offers"
+                          class="d-flex flex-wrap align-items-end gap-3 mt-3 p-3 border rounded bg-white">
                         {% if offer_categories %}
                             <div>
-                                <label for="offer-category" class="site-form-label mb-1">Категорія</label>
+                                <label for="offer-category" class="site-form-label mb-1">{% translate "Категорія" %}</label>
                                 <select id="offer-category" name="category" class="form-select">
-                                    <option value="">Усі категорії</option>
+                                    <option value="">{% translate "Усі категорії" %}</option>
                                     {% for category in offer_categories %}
-                                        <option value="{{ category.slug }}" {% if category.slug == selected_category %}selected{% endif %}>{{ category.value }}</option>
+                                        <option value="{{ category.slug }}"
+                                                {% if category.slug == selected_category %}selected{% endif %}>{{ category.value }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -58,8 +62,10 @@
                                 <option value="price" {% if offer_sort == "price" %}selected{% endif %}>Від найнижчої ціни</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-success">Показати</button>
-                        {% if selected_category or offer_sort == "price" %}<a class="btn btn-outline-success" href="{{ request.path }}#offers">Скинути</a>{% endif %}
+                        <button type="submit" class="btn btn-success">{% translate "Показати" %}</button>
+                        {% if selected_category or offer_sort == "price" %}
+                            <a class="btn btn-outline-success" href="{{ request.path }}#offers">{% translate "Скинути" %}</a>
+                        {% endif %}
                     </form>
                 </details>
             {% endif %}
@@ -69,9 +75,7 @@
             {% for product in products %}
                 <article class="site-product-card">
                     <h3 class="site-product-card__title">{{ product.name }}</h3>
-                    {% if product.description %}
-                        <p class="site-product-card__text">{{ product.description }}</p>
-                    {% endif %}
+                    {% if product.description %}<p class="site-product-card__text">{{ product.description }}</p>{% endif %}
                     {% if product.display_price %}
                         <p class="site-product-card__price">
                             {{ product.display_price }}{% if not product.price and product.max_price > product.display_price %} – {{ product.max_price }}{% endif %}
@@ -82,7 +86,7 @@
                     {% endif %}
                     {% if product.post_id %}
                         <a href="{{ product.post.get_absolute_url }}"
-                           class="site-product-card__link">Опис</a>
+                           class="site-product-card__link">{% translate "Опис" %}</a>
                     {% endif %}
                 </article>
             {% empty %}
