@@ -1,6 +1,8 @@
 {% extends "pro_auth/profile/profile_base.html" %}
 {% load i18n %}
 {% block profile_content %}
+    {% translate "Без категорії" as no_category %}
+    {% translate "Не вказано" as unspecified %}
     <div class="profile-plant-library">
         <header class="profile-plant-library__hero">
             <div>
@@ -39,7 +41,7 @@
                         <header class="profile-plant-library-card__header">
                             <span class="profile-plant-library-card__icon" aria-hidden="true">{{ plant.plant_emoji }}</span>
                             <div class="profile-plant-library-card__heading">
-                                <p>{{ plant.category.value|default:"Без категорії" }}</p>
+                                <p>{{ plant.category.value|default:no_category }}</p>
                                 <h2>{{ plant.display_name }}</h2>
                             </div>
                             <span class="profile-plant-library-card__status">
@@ -61,13 +63,13 @@
                             <div>
                                 <dt>{% translate "Сорт" %}</dt>
                                 <dd>
-                                    {{ plant.variety|default:"Не вказано" }}
+                                    {{ plant.variety|default:unspecified }}
                                 </dd>
                             </div>
                             <div>
                                 <dt>{% translate "Власна назва" %}</dt>
                                 <dd>
-                                    {{ plant.title|default:"Не вказано" }}
+                                    {{ plant.title|default:unspecified }}
                                 </dd>
                             </div>
                             <div>
@@ -79,7 +81,7 @@
                             <div>
                                 <dt>{% translate "Вік" %}</dt>
                                 <dd>
-                                    {{ plant.age_days }} дн.
+                                    {% blocktranslate with count=plant.age_days %}{{ count }} дн.{% endblocktranslate %}
                                 </dd>
                             </div>
                             {% if plant.completed_at %}
@@ -130,7 +132,7 @@
                             {% endif %}
                         </div>
                         <footer class="profile-plant-library-card__footer">
-                            <span>Додано {{ plant.created|date:"d.m.Y" }}</span>
+                            <span>{% blocktranslate with date=plant.created|date:"d.m.Y" %}Додано {{ date }}{% endblocktranslate %}</span>
                             {% if plant.profile_diaries %}
                                 <a href="{% url 'pro_auth:profile-diary-detail' pk=plant.profile_diaries.0.id %}">
                                     {% translate "Відкрити щоденник" %} <span aria-hidden="true">→</span>

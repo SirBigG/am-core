@@ -22,10 +22,10 @@
                 <p class="site-list-card__text">{{ advert.description|striptags|truncatechars:160 }}</p>
                 <ul class="site-list-card__meta"
                     aria-label="{% translate "Дані оголошення" %}">
-                    {% if advert.author %}<li class="site-list-card__meta-item">Автор: {{ advert.author }}</li>{% endif %}
-                    <li class="site-list-card__meta-item">Контакти: {{ advert.contact }}</li>
-                    {% if advert.location %}<li class="site-list-card__meta-item">Локація: {{ advert.location }}</li>{% endif %}
-                    {% if advert.price %}<li class="site-list-card__meta-item">Ціна: {{ advert.price }} грн.</li>{% endif %}
+                    {% if advert.author %}<li class="site-list-card__meta-item">{% translate "Автор:" %} {{ advert.author }}</li>{% endif %}
+                    <li class="site-list-card__meta-item">{% translate "Контакти:" %} {{ advert.contact }}</li>
+                    {% if advert.location %}<li class="site-list-card__meta-item">{% translate "Локація:" %} {{ advert.location }}</li>{% endif %}
+                    {% if advert.price %}<li class="site-list-card__meta-item">{% translate "Ціна:" %} {% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</li>{% endif %}
                 </ul>
                 <div class="site-list-card__actions">
                     <a class="site-list-card__link" href="{{ advert.get_absolute_url }}">{% translate "Докладніше" %}</a>

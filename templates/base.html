@@ -1,6 +1,7 @@
 {% load static_push post_extras events_extras static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-{# djlint:off #}<html lang="{{ site_language|default:'uk' }}"{% if request.resolver_match.url_name == "plant-diary" %} class="plant-diary-landing-html"{% endif %}>{# djlint:on #}
+{# djlint:off #}<html lang="{{ LANGUAGE_CODE }}"{% if request.resolver_match.url_name == "plant-diary" %} class="plant-diary-landing-html"{% endif %}>{# djlint:on #}
 <head>
     <script>
         window.agromegaConsentConfig = {

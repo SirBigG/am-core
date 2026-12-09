@@ -5,12 +5,15 @@ from django.contrib.auth import get_user_model
 from django.contrib.flatpages.models import FlatPage
 from django.contrib.sites.models import Site
 from django.db import IntegrityError, transaction
+from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import gettext, override
 from rest_framework.authtoken.models import Token
 
+from core.adverts.models import Advert
 from core.classifier.models import Category
+from core.events.models import EventType
 from core.posts.localized_content import TranslationConflict, change_translation, import_translation
 from core.posts.localized_models import LocalizedRevision
 from core.posts.models import Post
@@ -82,6 +85,21 @@ class LocalizedContentTests(TestCase):
         response = self.client.post(reverse("switch-language"), {"language": "de", "next": "/search/"})
         self.assertRedirects(response, "/de/search/", fetch_redirect_response=False)
         self.assertEqual(self.client.post(reverse("switch-language"), {"language": "es"}).status_code, 400)
+
+    def test_interface_locale_does_not_change_stable_slugs(self):
+        for language in ("en", "es"):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(Advert(title="Зерно пшениці").make_slug(), "zerno-pshenytsi")
+        with override("es"):
+            event_type = EventType.objects.create(title="Ярмарок")
+        self.assertEqual(event_type.slug, "jarmarok")
+
+    def test_translated_error_template_renders_without_request(self):
+        with override("es"):
+            response = render_to_string("500.html")
+        self.assertIn('lang="es"', response)
+        self.assertIn("Se ha producido un error", response)
+        self.assertIn("noindex,nofollow", response)
 
     def test_original_draft_live_and_withdrawn_url_behavior(self):
         english, created = self.proposal()

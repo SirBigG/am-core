@@ -14,7 +14,7 @@
         {% csrf_token %}
         {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
         <h2 class="profile-confirm-title" id="quickWateringTitle{{ diary.id }}">{% translate "💧 Підлив" %}</h2>
-        <p class="profile-confirm-text">Оберіть, які рослини підлили у щоденнику “{{ diary.title }}”.</p>
+        <p class="profile-confirm-text">{% blocktranslate with title=diary.title %}Оберіть, які рослини підлили у щоденнику “{{ title }}”.{% endblocktranslate %}</p>
         <div class="profile-quick-action-options">
             <label class="profile-quick-action-option">
                 <input type="radio"

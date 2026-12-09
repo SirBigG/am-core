@@ -1,11 +1,11 @@
 {% load i18n %}
 {% load l10n %}
-<nav class="potato-tabs" aria-label="На цій сторінці">
-    <a href="#varieties">Сорти</a>
-    <a href="#grow">Вирощування</a>
-    <a href="#protect">Хвороби й захист</a>
-    <a href="#market">Де купити</a>
-    <a href="#prices">Ціни</a>
+<nav class="potato-tabs" aria-label="{% translate "На цій сторінці" %}">
+    <a href="#varieties">{% translate "Сорти" %}</a>
+    <a href="#grow">{% translate "Вирощування" %}</a>
+    <a href="#protect">{% translate "Хвороби й захист" %}</a>
+    <a href="#market">{% translate "Де купити" %}</a>
+    <a href="#prices">{% translate "Ціни" %}</a>
     <a href="#companies">{% translate "Компанії" %}</a>
     {% if hub_sections.show_adverts %}
         <a href="#adverts">{% translate "Оголошення" %}</a>
@@ -17,8 +17,8 @@
              aria-labelledby="potato-varieties-title">
         <div class="potato-heading">
             <div>
-                <h2 id="potato-varieties-title">Сорти</h2>
-                <p>Знайдіть сорт за назвою або характеристиками.</p>
+                <h2 id="potato-varieties-title">{% translate "Сорти" %}</h2>
+                <p>{% translate "Знайдіть сорт за назвою або характеристиками." %}</p>
             </div>
             {% if hub_sections.catalog_url %}<a class="potato-link" href="{{ hub_sections.catalog_url }}">{% translate "Усі сорти" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
         </div>
@@ -33,20 +33,20 @@
                        placeholder="{% translate "Назва сорту" %}"
                        aria-label="{% translate "Назва сорту" %}">
                 <button class="potato-hero__button potato-hero__button--primary"
-                        type="submit">Знайти</button>
+                        type="submit">{% translate "Знайти" %}</button>
                 <button class="potato-hero__button"
                         type="button"
                         id="potato-filter-toggle"
                         aria-controls="potato-filter-panel"
                         aria-expanded="false"
-                        hidden>Фільтри</button>
+                        hidden>{% translate "Фільтри" %}</button>
                 {% if hub_sections.has_active_filters %}
                     <a class="potato-link" href="{{ category.absolute_url }}#varieties">{% translate "Скинути" %}</a>
                 {% endif %}
             </div>
             <details id="potato-filter-panel"
                      {% if hub_sections.has_active_filters %}open{% endif %}>
-                <summary>Фільтри</summary>
+                <summary>{% translate "Фільтри" %}</summary>
                 {% include "posts/includes/category_filter_fields.html" with countries=hub_sections.countries attribute_filters=hub_sections.attribute_filters %}
                 <div class="site-form-actions">
                     <button class="potato-hero__button potato-hero__button--primary"
@@ -59,27 +59,27 @@
                 <article class="potato-card">
                     <h3>{{ variety.title }}</h3>
                     <div class="potato-card__links">
-                        <a class="potato-link" href="{{ variety.absolute_url }}">Про сорт →</a>
+                        <a class="potato-link" href="{{ variety.absolute_url }}">{% translate "Про сорт →" %}</a>
                         {% if variety.has_offers %}
                             <a class="potato-link"
-                               href="{% url 'market:variety' variety.pk %}{{ hub_sections.market_query }}">Пропозиції <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
+                               href="{% url 'market:variety' variety.pk %}{{ hub_sections.market_query }}">{% translate "Пропозиції" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
                         {% else %}
-                            <span class="potato-muted">Пропозицій поки немає</span>
+                            <span class="potato-muted">{% translate "Пропозицій поки немає" %}</span>
                         {% endif %}
                     </div>
                 </article>
             {% empty %}
-                <p>Сортів за цими умовами не знайдено.</p>
+                <p>{% translate "Сортів за цими умовами не знайдено." %}</p>
             {% endfor %}
         </div>
     </section>
     <section class="potato-panel" id="grow" aria-labelledby="potato-grow-title">
         <div class="potato-heading">
             <div>
-                <h2 id="potato-grow-title">Вирощування та догляд</h2>
-                <p>Оберіть етап і відкрийте потрібні матеріали.</p>
+                <h2 id="potato-grow-title">{% translate "Вирощування та догляд" %}</h2>
+                <p>{% translate "Оберіть етап і відкрийте потрібні матеріали." %}</p>
             </div>
-            {% if hub_sections.guide_url %}<a class="potato-link" href="{{ hub_sections.guide_url }}">Усі матеріали <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
+            {% if hub_sections.guide_url %}<a class="potato-link" href="{{ hub_sections.guide_url }}">{% translate "Усі матеріали" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
         </div>
         {% for section in hub_sections.guides %}
             <details class="potato-guide"
@@ -97,8 +97,8 @@
              aria-labelledby="potato-protect-title">
         <div class="potato-heading">
             <div>
-                <h2 id="potato-protect-title">Хвороби, шкідники та захист</h2>
-                <p>Знайдіть можливу причину за ознаками або відкрийте довідник засобів захисту.</p>
+                <h2 id="potato-protect-title">{% translate "Хвороби, шкідники та захист" %}</h2>
+                <p>{% translate "Знайдіть можливу причину за ознаками або відкрийте довідник засобів захисту." %}</p>
             </div>
         </div>
         <div class="potato-cards">
@@ -106,9 +106,11 @@
                 <article class="potato-card">
                     <h3>{{ section.label }}</h3>
                     <p>{{ section.description }}</p>
-                    <a class="potato-link" href="{{ section.url }}">Переглянути <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
+                    <a class="potato-link" href="{{ section.url }}">{% translate "Переглянути" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
                 </article>
-                {% empty %}<p>Матеріали про захист готуються до публікації.</p>{% endfor %}
+            {% empty %}
+                <p>{% translate "Матеріали про захист готуються до публікації." %}</p>
+            {% endfor %}
         </div>
     </section>
     <section class="potato-panel potato-panel--market"
@@ -116,34 +118,36 @@
              aria-labelledby="potato-market-title">
         <div class="potato-heading">
             <div>
-                <h2 id="potato-market-title">Де купити</h2>
-                <p>Сорти з найбільшою кількістю актуальних пропозицій.</p>
+                <h2 id="potato-market-title">{% translate "Де купити" %}</h2>
+                <p>{% translate "Сорти з найбільшою кількістю актуальних пропозицій." %}</p>
             </div>
-            {% if hub_sections.market_url %}<a class="potato-link" href="{{ hub_sections.market_url }}">Побачити всі пропозиції <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
+            {% if hub_sections.market_url %}<a class="potato-link" href="{{ hub_sections.market_url }}">{% translate "Побачити всі пропозиції" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
         </div>
         <div class="potato-cards">
             {% for variety in hub_sections.popular %}
                 <article class="potato-card">
                     <h3>{{ variety.title }}</h3>
-                    <p>Пропозицій: {{ variety.market_offer_count }} · Продавців: {{ variety.market_seller_count }}</p>
+                    <p>{% blocktranslate with offers=variety.market_offer_count sellers=variety.market_seller_count %}Пропозицій: {{ offers }} · Продавців: {{ sellers }}{% endblocktranslate %}</p>
                     <a class="potato-link"
-                       href="{% url 'market:variety' variety.pk %}{{ hub_sections.market_query }}">Пропозиції сорту <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
+                       href="{% url 'market:variety' variety.pk %}{{ hub_sections.market_query }}">{% translate "Пропозиції сорту" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
                 </article>
             {% empty %}
-                <p>У цій категорії поки немає актуальних пропозицій із цінами.</p>
+                <p>{% translate "У цій категорії поки немає актуальних пропозицій із цінами." %}</p>
             {% endfor %}
         </div>
-        {% if hub_sections.popular %}<a class="potato-hero__button" href="#prices">Порівняти ціни ↓</a>{% endif %}
+        {% if hub_sections.popular %}
+            <a class="potato-hero__button" href="#prices">{% translate "Порівняти ціни ↓" %}</a>
+        {% endif %}
     </section>
     <section class="potato-panel"
              id="prices"
              aria-labelledby="potato-prices-title">
         <div class="potato-heading">
             <div>
-                <h2 id="potato-prices-title">Порівняння цін</h2>
-                <p>Перегляньте ціни продавців на всі сорти в таблиці або виберіть один сорт.</p>
+                <h2 id="potato-prices-title">{% translate "Порівняння цін" %}</h2>
+                <p>{% translate "Перегляньте ціни продавців на всі сорти в таблиці або виберіть один сорт." %}</p>
             </div>
-            {% if hub_sections.market_url %}<a class="potato-link" href="{{ hub_sections.market_url }}">Побачити всі пропозиції <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
+            {% if hub_sections.market_url %}<a class="potato-link" href="{{ hub_sections.market_url }}">{% translate "Побачити всі пропозиції" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
         </div>
         {% if hub_sections.popular %}
             <div class="potato-search potato-price-tools mb-3" hidden>
@@ -154,7 +158,7 @@
                 </select>
                 <button class="potato-hero__button"
                         type="button"
-                        data-price-label="{% translate "Ціна продавця" %}">Сортувати за ціною</button>
+                        data-price-label="{% translate "Ціна продавця" %}">{% translate "Сортувати за ціною" %}</button>
             </div>
             <div class="potato-table"
                  role="region"
@@ -164,13 +168,14 @@
                     <thead>
                         <tr>
                             <th scope="col">{% translate "Сорт" %}</th>
-                            <th scope="col">Пропозиція</th>
+                            <th scope="col">{% translate "Пропозиція" %}</th>
                             <th scope="col" data-price-heading>{% translate "Ціна" %}</th>
-                            <th scope="col">Продавець</th>
+                            <th scope="col">{% translate "Продавець" %}</th>
                             <th scope="col">{% translate "Оновлено" %}</th>
                         </tr>
                     </thead>
                     <tbody id="potato-price-rows">
+                        {% translate "(валюту не вказано)" as currency_unavailable %}
                         {% for variety in hub_sections.popular %}
                             {% for offer in variety.market_offers %}
                                 <tr data-variety="{{ variety.pk }}"
@@ -178,7 +183,7 @@
                                     data-currency="{{ offer.currency|default_if_none:"" }}">
                                     <td>{{ variety.title }}</td>
                                     <td>{{ offer.name|default:variety.title }}</td>
-                                    <td>{{ offer.market_price_min }}{% if offer.market_price_max != offer.market_price_min %} – {{ offer.market_price_max }}{% endif %} {{ offer.get_currency_display|default:"(валюту не вказано)" }}</td>
+                                    <td>{{ offer.market_price_min }}{% if offer.market_price_max != offer.market_price_min %} – {{ offer.market_price_max }}{% endif %} {{ offer.get_currency_display|default:currency_unavailable }}</td>
                                     <td><a class="potato-link" href="{{ offer.company.get_absolute_url }}">{{ offer.company.name }}</a></td>
                                     <td>{{ offer.price_updated_at|date:"d.m.Y" }}</td>
                                 </tr>
@@ -200,9 +205,9 @@
                     <span data-price-more-arrow aria-hidden="true">↓</span>
                 </button>
             </div>
-            <p class="potato-note">Діапазон заявлених цін наведено там, де продавець указав кілька цін. Сортування групує пропозиції за валютою. Фасування, призначення товару й доставку уточнюйте у продавця.</p>
+            <p class="potato-note">{% translate "Діапазон заявлених цін наведено там, де продавець указав кілька цін. Сортування групує пропозиції за валютою. Фасування, призначення товару й доставку уточнюйте у продавця." %}</p>
         {% else %}
-            <p>Цін для порівняння поки немає.</p>
+            <p>{% translate "Цін для порівняння поки немає." %}</p>
         {% endif %}
     </section>
     <section class="potato-panel"
@@ -211,19 +216,19 @@
         <div class="potato-heading">
             <div>
                 <h2 id="potato-companies-title">{% translate "Компанії" %}</h2>
-                <p>Перегляньте профілі продавців цієї культури.</p>
+                <p>{% translate "Перегляньте профілі продавців цієї культури." %}</p>
             </div>
-            {% if hub_sections.companies_url %}<a class="potato-link" href="{{ hub_sections.companies_url }}">Компанії в AgroMega <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
+            {% if hub_sections.companies_url %}<a class="potato-link" href="{{ hub_sections.companies_url }}">{% translate "Компанії в AgroMega" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endif %}
         </div>
         <div class="potato-cards">
             {% for company in hub_sections.companies %}
                 <article class="potato-card">
                     <h3>{{ company.name }}</h3>
                     {% if company.location.region %}<p>{{ company.location.region.value }}</p>{% endif %}
-                    <a class="potato-link" href="{{ company.get_absolute_url }}">Профіль →</a>
+                    <a class="potato-link" href="{{ company.get_absolute_url }}">{% translate "Профіль →" %}</a>
                 </article>
             {% empty %}
-                <p>Компаній у цій категорії поки немає.</p>
+                <p>{% translate "Компаній у цій категорії поки немає." %}</p>
             {% endfor %}
         </div>
     </section>
@@ -234,16 +239,16 @@
             <div class="potato-heading">
                 <h2 id="crop-adverts-title">{% translate "Оголошення" %}</h2>
                 <a class="potato-link"
-                   href="{% url 'adverts:list' %}?category={{ category.slug|urlencode }}">Усі оголошення категорії <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
+                   href="{% url 'adverts:list' %}?category={{ category.slug|urlencode }}">{% translate "Усі оголошення категорії" %} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>
             </div>
             {% if hub_sections.adverts %}
                 <div class="potato-cards">
                     {% for advert in hub_sections.adverts %}
                         <article class="potato-card">
                             <h3>{{ advert.title }}</h3>
-                            {% if advert.price %}<p>{{ advert.price }} грн.</p>{% endif %}
+                            {% if advert.price %}<p>{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>{% endif %}
                             {% if advert.location %}<p>{{ advert.location }}</p>{% endif %}
-                            <a class="potato-link" href="{{ advert.get_absolute_url }}">Докладніше →</a>
+                            <a class="potato-link" href="{{ advert.get_absolute_url }}">{% translate "Докладніше →" %}</a>
                         </article>
                     {% endfor %}
                 </div>
@@ -254,7 +259,7 @@
     {% endif %}
 </div>
 {% if hub_sections.additional_sections %}
-    <nav class="potato-panel" aria-label="Інші розділи">
+    <nav class="potato-panel" aria-label="{% translate "Інші розділи" %}">
         {% for section in hub_sections.additional_sections %}<a class="potato-link" href="{{ section.url }}">{{ section.label }} <span class="catalog-arrow-up-right" aria-hidden="true">→</span></a>{% endfor %}
     </nav>
 {% endif %}

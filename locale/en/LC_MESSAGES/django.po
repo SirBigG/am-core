@@ -41,6 +41,29 @@ msgstr "Varieties: %(count)s"
 msgid "%(name)s: пропозиції"
 msgstr "%(name)s: offers"
 
+msgid "%(plant)s: %(reason)s. Якщо ґрунт сухий, додайте швидку дію поливу."
+msgstr ""
+"%(plant)s: %(reason)s. If the soil is dry, log a quick watering action."
+
+msgid "%(price)s грн."
+msgstr "UAH %(price)s"
+
+msgid ""
+"%(recorded)s · медіана %(median)s %(currency)s · діапазон "
+"%(minimum)s–%(maximum)s %(currency)s · продавців %(sellers)s"
+msgstr ""
+"%(recorded)s · median %(median)s %(currency)s · range "
+"%(minimum)s–%(maximum)s %(currency)s · sellers %(sellers)s"
+
+msgid "%(title)s фото"
+msgstr "%(title)s photos"
+
+msgid "%(title)s фотогалерея"
+msgstr "%(title)s photo gallery"
+
+msgid "(валюту не вказано)"
+msgstr "(currency not specified)"
+
 msgid "+ Додати дію"
 msgstr "+ Log an action"
 
@@ -68,6 +91,16 @@ msgstr "6 May 2026"
 msgid "90 днів"
 msgstr "90 days"
 
+msgid ""
+"<a href=\"%(feedback_url)s\">Напишіть нам</a>, і ми додамо інформацію "
+"найближчим часом."
+msgstr ""
+"<a href=\"%(feedback_url)s\">Contact us</a> and we’ll add the information as"
+" soon as we can."
+
+msgid "<a href=\"%(feedback_url)s\">Повідомте нам</a> про проблему."
+msgstr "<a href=\"%(feedback_url)s\">Let us know</a> about the problem."
+
 msgid "A title and body are required."
 msgstr "A title and body are required."
 
@@ -79,6 +112,9 @@ msgstr "AI recommendations"
 
 msgid "AI-порада"
 msgstr "AI tip"
+
+msgid "AI-порада · %(status)s"
+msgstr "AI tip · %(status)s"
 
 msgid "AI-підказка"
 msgstr "AI suggestion"
@@ -724,8 +760,14 @@ msgstr "Publication information"
 msgid "Інше"
 msgstr "Other"
 
+msgid "Інші варіанти"
+msgstr "More suggestions"
+
 msgid "Інші дії"
 msgstr "Other actions"
+
+msgid "Інші розділи"
+msgstr "Other sections"
 
 msgid "Історія"
 msgstr "History"
@@ -743,6 +785,12 @@ msgstr ""
 "the lowest and highest recorded prices each day. The median uses the last "
 "recorded offer from each seller that day. For offers with a price range, the"
 " midpoint is used. Pack sizes are shown in their original units."
+
+msgid "Історія спостережень за 30 днів · %(currency)s"
+msgstr "30-day observation history · %(currency)s"
+
+msgid "Історія цін у таблиці · %(currency)s"
+msgstr "Price history table · %(currency)s"
 
 msgid "А-Я"
 msgstr "Alphabetical"
@@ -764,6 +812,9 @@ msgstr "Agricultural listings in Ukraine"
 
 msgid "Агромаркет"
 msgstr "AgroMarket"
+
+msgid "Агромаркет · Компанії"
+msgstr "AgroMarket · Companies"
 
 msgid "Агроподії"
 msgstr "Agricultural events"
@@ -818,6 +869,9 @@ msgstr ""
 
 msgid "Архівувати"
 msgstr "Archive"
+
+msgid "Архівувати рослину"
+msgstr "Archive plant"
 
 msgid "Архівувати рослину?"
 msgstr "Archive this plant?"
@@ -878,6 +932,12 @@ msgstr "Currency unspecified"
 msgid "Ваше ім'я або назва господарства"
 msgstr "Your name or the name of your farm"
 
+msgid "Вебсайт:"
+msgstr "Website:"
+
+msgid "Верхня межа шкали: %(maximum)s %(currency)s, нижня: 0."
+msgstr "Scale maximum: %(maximum)s %(currency)s, minimum: 0."
+
 msgid "Вже додано %(existing)s фото. Можна додати ще %(available)s."
 msgstr "Photos already added: %(existing)s. You can add %(available)s more."
 
@@ -910,11 +970,20 @@ msgstr "Delete"
 msgid "Видалити дію"
 msgstr "Delete action"
 
+msgid "Видалити рослину назавжди"
+msgstr "Permanently delete plant"
+
 msgid "Видалити це оголошення назавжди?"
 msgstr "Permanently delete this listing?"
 
 msgid "Вийти"
 msgstr "Sign out"
+
+msgid "Вирощування"
+msgstr "Growing"
+
+msgid "Вирощування та догляд"
+msgstr "Growing and care"
 
 msgid "Вирощування: крок за кроком"
 msgstr "Growing: step by step"
@@ -994,6 +1063,9 @@ msgstr ""
 "All the plants from your journals, with their status, history and key "
 "details in one place."
 
+msgid "Всі фото %(title)s."
+msgstr "All photos of %(title)s."
+
 msgid "Вхід"
 msgstr "Sign in"
 
@@ -1002,6 +1074,9 @@ msgstr "Yesterday"
 
 msgid "Від вищої ціни"
 msgstr "Highest price first"
+
+msgid "Від найнижчої ціни"
+msgstr "Lowest price first"
 
 msgid "Від нижчої ціни"
 msgstr "Lowest price first"
@@ -1033,6 +1108,9 @@ msgstr "Cancel"
 msgid "Відновити"
 msgstr "Restore"
 
+msgid "Відновити рослину з архіву"
+msgstr "Restore plant from archive"
+
 msgid "Відновити щоденник"
 msgstr "Restore journal"
 
@@ -1050,6 +1128,18 @@ msgstr "Home"
 
 msgid "Готуємо рекомендацію…"
 msgstr "Preparing recommendation…"
+
+msgid ""
+"Графік показує лише збережені спостереження для товарів, що входять до "
+"поточної вибірки. Пропуски означають відсутність спостережень; зміна складу "
+"й фасування пропозицій також впливає на діапазон."
+msgstr ""
+"The chart shows only saved observations for products in the current "
+"selection. Gaps indicate missing observations. Changes to the mix of offers "
+"or pack sizes also affect the range."
+
+msgid "Груп за алфавітом: %(count)s"
+msgstr "Alphabetical groups: %(count)s"
 
 msgid "Грядка біля дому"
 msgstr "Bed by the house"
@@ -1096,8 +1186,18 @@ msgstr "Date the state registration ceased to be valid"
 msgid "Дата публікації:"
 msgstr "Publication date:"
 
+msgid "Де купити"
+msgstr "Where to buy"
+
 msgid "Деактивувати це оголошення? Воно зникне з публічного списку."
 msgstr "Deactivate this listing? It will disappear from the public list."
+
+msgid ""
+"Денні діапазони зафіксованих цін, %(currency)s. Точні значення в таблиці "
+"нижче."
+msgstr ""
+"Daily ranges of observed prices in %(currency)s. See the table below for "
+"exact values."
 
 msgid "Державний реєстр"
 msgstr "State register"
@@ -1136,6 +1236,12 @@ msgstr "For a bed, pot, greenhouse or other growing area."
 msgid "Для нової рослини заповніть категорію, сорт або назву."
 msgstr "Enter a category, variety or name for the new plant."
 
+msgid "До %(date)s"
+msgstr "Until %(date)s"
+
+msgid "До публікації"
+msgstr "Back to the article"
+
 msgid "До щоденників"
 msgstr "Back to journals"
 
@@ -1144,6 +1250,9 @@ msgstr "Feeding"
 
 msgid "Добірка за абеткою."
 msgstr "Listed alphabetically."
+
+msgid "Довідник культури"
+msgstr "Crop guide"
 
 msgid ""
 "Догляд за рослинами без системи часто виглядає однаково: сьогодні ви "
@@ -1234,6 +1343,9 @@ msgstr "Enables advertising services, including Google AdSense."
 msgid "Докладніше"
 msgstr "Learn more"
 
+msgid "Докладніше →"
+msgstr "See details →"
+
 msgid "Домівка"
 msgstr "Home"
 
@@ -1246,8 +1358,28 @@ msgstr "Explore this crop"
 msgid "Дякуємо за відгук!"
 msgstr "Thank you for your feedback!"
 
+msgid ""
+"Діапазон заявлених цін наведено там, де продавець указав кілька цін. "
+"Сортування групує пропозиції за валютою. Фасування, призначення товару й "
+"доставку уточнюйте у продавця."
+msgstr ""
+"A price range is shown where the seller has listed multiple prices. Sorting "
+"groups offers by currency. Check pack sizes, intended use and delivery with "
+"the seller."
+
+msgid ""
+"Діапазон заявлених цін у поточних пропозиціях. Різні фасування та одиниці "
+"продажу враховані разом. Це не середня ціна і не ціна за кілограм."
+msgstr ""
+"Range of listed prices in current offers. Different pack sizes and units of "
+"sale are included together. These figures represent neither an average price"
+" nor a price per kilogram."
+
 msgid "Діапазон цін"
 msgstr "Price range"
+
+msgid "Діапазон цін · %(variety)s"
+msgstr "Price range · %(variety)s"
 
 msgid "Дій"
 msgstr "Actions"
@@ -1257,6 +1389,11 @@ msgstr "Actions this week"
 
 msgid "Дій ще немає."
 msgstr "No actions yet."
+
+msgid ""
+"Діліться фото ваших улюбленців %(title)s. Їх обов'язково подивиться багато "
+"людей."
+msgstr "Share your favorite photos of %(title)s with the community."
 
 msgid "Дії з подією"
 msgstr "Event actions"
@@ -1273,6 +1410,12 @@ msgstr "Journal activity"
 msgid "Дії щоденника %(title)s"
 msgstr "Actions for the %(title)s journal"
 
+msgid "З описом: %(count)s"
+msgstr "With a description: %(count)s"
+
+msgid "За замовчуванням"
+msgstr "Default"
+
 msgid "За кількістю пропозицій"
 msgstr "By number of offers"
 
@@ -1288,6 +1431,9 @@ msgstr "By lowest price in UAH"
 msgid "За цей період збережених цін поки немає."
 msgstr "No prices have been recorded for this period yet."
 
+msgid "За цими умовами застосувань не знайдено."
+msgstr "No uses match these criteria."
+
 msgid "За цими умовами пропозицій поки немає."
 msgstr "No offers match these filters yet."
 
@@ -1297,10 +1443,16 @@ msgstr "Forget about feeding, treatment or transplanting"
 msgid "Забули пароль?"
 msgstr "Forgot your password?"
 
+msgid "Завантажити фото публікації: %(title)s"
+msgstr "Upload a photo for %(title)s"
+
 msgid ""
 "Завантажте квадратне фото або логотип, щоб профіль було легше впізнати."
 msgstr ""
 "Upload a square photo or logo to make your profile easier to recognise."
+
+msgid "Завантажуємо…"
+msgstr "Loading…"
 
 msgid "Завершена"
 msgstr "Finished"
@@ -1323,6 +1475,9 @@ msgstr "Close"
 msgid "Закрити форму"
 msgstr "Close form"
 
+msgid "Закрито"
+msgstr "Closed"
+
 msgid "Запис про підживлення збережено."
 msgstr "The feeding entry was saved."
 
@@ -1342,6 +1497,9 @@ msgstr "Enter the main details and add photos and contact information."
 msgid "Зараз немає щоденників, які потребують уваги"
 msgstr "No journals need attention right now"
 
+msgid "Зараз немає інших публікацій для показу."
+msgstr "There are no other articles to show right now."
+
 msgid "Зараз тут нічого не росте."
 msgstr "Nothing is growing here right now."
 
@@ -1353,6 +1511,9 @@ msgstr "Apply"
 
 msgid "Застосувати до всіх активних рослин"
 msgstr "Apply to all active plants"
+
+msgid "Застосувати фільтри"
+msgstr "Apply filters"
 
 msgid "Зафіксуй подію у щоденнику “%(title)s”."
 msgstr "Log an event in “%(title)s”."
@@ -1438,11 +1599,29 @@ msgstr "Contents"
 msgid "Знайдено: %(count)s"
 msgstr "Results: %(count)s"
 
+msgid ""
+"Знайдіть можливу причину за ознаками або відкрийте довідник засобів захисту."
+msgstr ""
+"Use the symptoms to find a possible cause or open the crop protection guide."
+
 msgid "Знайдіть новини, оголошення, компанії, події або довідкові матеріали."
 msgstr "Find news, listings, companies, events or reference articles."
 
+msgid ""
+"Знайдіть продавця за категорією товарів або регіоном. Переглядайте "
+"пропозиції та контакти компаній."
+msgstr ""
+"Find a seller by product category or region. Browse offers and company "
+"contact details."
+
+msgid "Знайдіть сорт за назвою або характеристиками."
+msgstr "Find a variety by name or characteristics."
+
 msgid "Знайомо?"
 msgstr "Sound familiar?"
+
+msgid "Знайти"
+msgstr "Find"
 
 msgid "Знайти сорт"
 msgstr "Find a variety"
@@ -1468,6 +1647,9 @@ msgid ""
 msgstr ""
 "A directory of companies, products, and contacts for finding partners or "
 "suppliers."
+
+msgid "Каталог матеріалів"
+msgstr "Article catalog"
 
 msgid "Категорія"
 msgstr "Category"
@@ -1513,8 +1695,20 @@ msgstr ""
 msgid "Коментарі"
 msgstr "Comments"
 
+msgid "Компаній у цій категорії поки немає."
+msgstr "There are no companies in this category yet."
+
+msgid "Компаній: %(count)s"
+msgstr "Companies: %(count)s"
+
 msgid "Компанії"
 msgstr "Companies"
+
+msgid "Компанії в AgroMega"
+msgstr "Companies on AgroMega"
+
+msgid "Компанії не знайдено."
+msgstr "No companies found."
 
 msgid "Контакти"
 msgstr "Contact"
@@ -1561,6 +1755,9 @@ msgstr "Summer greenhouse for vegetables and herbs with regular watering."
 msgid "Макс."
 msgstr "Max."
 
+msgid "Максимум"
+msgstr "Maximum"
+
 msgid "Маркет"
 msgstr "Market"
 
@@ -1569,6 +1766,9 @@ msgstr "Articles"
 
 msgid "Матеріали посібника готуються до публікації."
 msgstr "Guide content is being prepared for publication."
+
+msgid "Матеріали про захист готуються до публікації."
+msgstr "Crop protection articles are being prepared for publication."
 
 msgid ""
 "Матеріали про рослинництво, садівництво, тваринництво, породи, сорти та "
@@ -1587,6 +1787,13 @@ msgstr "Already have an account?"
 
 msgid "Медіана"
 msgstr "Median"
+
+msgid ""
+"Медіанна ціна та діапазон у %(currency)s. Точні значення доступні під "
+"графіком."
+msgstr ""
+"Median price and range in %(currency)s. Exact values are available below the"
+" chart."
 
 msgid ""
 "Менше хаосу, більше ясності: уся важлива інформація про рослини зібрана в "
@@ -1634,11 +1841,17 @@ msgstr "My journals"
 msgid "Мін."
 msgstr "Min."
 
+msgid "Мінімум"
+msgstr "Minimum"
+
 msgid "Місто"
 msgstr "City"
 
 msgid "Місто/село"
 msgstr "Town or village"
+
+msgid "На цій сторінці"
+msgstr "On this page"
 
 msgid "Навігація особистого кабінету"
 msgstr "Account navigation"
@@ -1765,6 +1978,11 @@ msgstr "Can’t remember when you last watered your plants"
 msgid "Неактивне"
 msgstr "Inactive"
 
+msgid ""
+"Недостатньо історії для графіка: потрібні спостереження щонайменше за два "
+"різні дні."
+msgstr "The chart needs price observations from at least two different days."
+
 msgid "Немає подій за вибраними фільтрами"
 msgstr "No events match these filters"
 
@@ -1812,8 +2030,14 @@ msgstr "Choose a crop group to see the varieties in the state register."
 msgid "Оберіть дію та за потреби змініть дату перед збереженням."
 msgstr "Choose an action and adjust the date if needed before saving."
 
+msgid "Оберіть етап і відкрийте потрібні матеріали."
+msgstr "Choose a stage to find relevant articles."
+
 msgid "Оберіть категорію"
 msgstr "Select a category"
+
+msgid "Оберіть культуру"
+msgstr "Choose a crop"
 
 msgid ""
 "Оберіть культуру або групу культур, щоб переглянути сорти, країну походження"
@@ -2026,6 +2250,9 @@ msgstr "Last action"
 msgid "Останнє спостереження ·"
 msgstr "Last observation ·"
 
+msgid "Останнє спостереження · %(updated)s"
+msgstr "Latest observation · %(updated)s"
+
 msgid "Останнє спостереження ціни:"
 msgstr "Last price observation:"
 
@@ -2062,6 +2289,9 @@ msgstr "Check watering"
 msgid "Переглядайте матеріали списком або перемкніться на алфавітний режим."
 msgstr "Browse the list or switch to alphabetical view."
 
+msgid "Переглянути"
+msgstr "View"
+
 msgid "Переглянути всі рослини"
 msgstr "View all plants"
 
@@ -2070,6 +2300,9 @@ msgstr "View companies"
 
 msgid "Переглянути пропозиції"
 msgstr "View offers"
+
+msgid "Переглянути пропозиції в Агромаркеті →"
+msgstr "View offers on AgroMarket →"
 
 msgid "Переглянути пропозиції →"
 msgstr "View offers →"
@@ -2080,11 +2313,22 @@ msgstr "View offers for %(entity_name)s →"
 msgid "Перегляньте активні рослини та швидко відкрийте їхні щоденники."
 msgstr "View your active plants and quickly open their journals."
 
+msgid "Перегляньте корисні матеріали й пов'язані записи в цій категорії."
+msgstr "Browse articles and related entries in this category."
+
+msgid "Перегляньте профілі продавців цієї культури."
+msgstr "Browse the profiles of sellers for this crop."
+
 msgid ""
 "Перегляньте сорти за алфавітом і відкрийте публікації з описом, якщо вони "
 "доступні."
 msgstr ""
 "Browse varieties alphabetically and open the descriptions where available."
+
+msgid ""
+"Перегляньте ціни продавців на всі сорти в таблиці або виберіть один сорт."
+msgstr ""
+"Browse sellers' prices for all varieties in the table or select one variety."
 
 msgid "Перегляньте ціни та пропозиції продавців в Агромаркеті."
 msgstr "View prices and seller offers in AgroMarket."
@@ -2119,6 +2363,12 @@ msgstr "Price history period"
 msgid "Побачити більше"
 msgstr "Show more"
 
+msgid "Побачити всі пропозиції"
+msgstr "See all offers"
+
+msgid "Пов'язані товари"
+msgstr "Related products"
+
 msgid "Повернутися до добірки"
 msgstr "Back to the selection"
 
@@ -2140,11 +2390,20 @@ msgstr "Your message has been sent. Thank you!"
 msgid "Подій поки немає"
 msgstr "No events yet"
 
+msgid "Подій: %(count)s"
+msgstr "Events: %(count)s"
+
+msgid "Поділитись фото %(title)s"
+msgstr "Share a photo of %(title)s"
+
 msgid "Поділитися"
 msgstr "Share"
 
 msgid "Поділитися у Facebook"
 msgstr "Share on Facebook"
+
+msgid "Поділіться фото ваших улюбленців %(title)s з іншими користувачами"
+msgstr "Share your photos of %(title)s with other users"
 
 msgid "Подію"
 msgstr "An event"
@@ -2158,6 +2417,9 @@ msgstr "Events"
 msgid "Події агросфери"
 msgstr "Agricultural events"
 
+msgid "Позицій: %(count)s"
+msgstr "Entries: %(count)s"
+
 msgid ""
 "Показано заявлені ціни з актуальних пропозицій. Фасування й умови продажу "
 "уточнюйте у продавців."
@@ -2168,8 +2430,14 @@ msgstr ""
 msgid "Показати"
 msgstr "Show"
 
+msgid "Показати застосування"
+msgstr "Show uses"
+
 msgid "Показати ↓"
 msgstr "Show ↓"
+
+msgid "Поки немає пропозицій."
+msgstr "There are no offers yet."
 
 msgid "Полив"
 msgstr "Watering"
@@ -2229,6 +2497,12 @@ msgstr "Popular categories"
 
 msgid "Порада дня"
 msgstr "Tip of the day"
+
+msgid "Порівняння цін"
+msgstr "Price comparison"
+
+msgid "Порівняти ціни ↓"
+msgstr "Compare prices ↓"
 
 msgid "Порівняти →"
 msgstr "Compare →"
@@ -2343,20 +2617,50 @@ msgstr "Hide plant journal banner"
 msgid "Про нас"
 msgstr "About us"
 
+msgid "Про сорт →"
+msgstr "About this variety →"
+
+msgid "Продавець"
+msgstr "Seller"
+
 msgid "Продавців"
 msgstr "Sellers"
 
 msgid "Продавців:"
 msgstr "Sellers:"
 
+msgid "Продавців: %(count)s"
+msgstr "Sellers: %(count)s"
+
+msgid "Пропозицій"
+msgstr "Offers"
+
+msgid "Пропозицій %(offers)s · продавців %(sellers)s"
+msgstr "Offers: %(offers)s · Sellers: %(sellers)s"
+
+msgid "Пропозицій поки немає"
+msgstr "No offers yet"
+
 msgid "Пропозицій:"
 msgstr "Offers:"
+
+msgid "Пропозицій: %(count)s"
+msgstr "Offers: %(count)s"
 
 msgid "Пропозицій: %(offers)s · Компаній: %(sellers)s"
 msgstr "Offers: %(offers)s · Companies: %(sellers)s"
 
 msgid "Пропозицій: %(offers)s · Продавців: %(sellers)s"
 msgstr "Offers: %(offers)s · Sellers: %(sellers)s"
+
+msgid "Пропозиція"
+msgstr "Offer"
+
+msgid "Пропозиції"
+msgstr "Offers"
+
+msgid "Пропозиції (%(offers)s) · Продавці (%(sellers)s)"
+msgstr "Offers (%(offers)s) · Sellers (%(sellers)s)"
 
 msgid ""
 "Пропозиції від користувачів: техніка, рослини, тварини, послуги та інші "
@@ -2378,17 +2682,26 @@ msgstr "Seller offers"
 msgid "Пропозиції продавців: %(entity_name)s"
 msgstr "Seller offers: %(entity_name)s"
 
+msgid "Пропозиції сорту"
+msgstr "Offers for this variety"
+
 msgid "Пропозиції сорту %(title)s →"
 msgstr "Offers for %(title)s →"
 
 msgid "Профіль"
 msgstr "Profile"
 
+msgid "Профіль →"
+msgstr "Profile →"
+
 msgid "Прізвище"
 msgstr "Surname"
 
 msgid "Публікації"
 msgstr "Publications"
+
+msgid "Публікації в категорії"
+msgstr "Articles in this category"
 
 msgid "Публікації в категорії %(category)s"
 msgstr "Publications in the %(category)s category"
@@ -2399,11 +2712,17 @@ msgstr "Publications by category"
 msgid "Підказка з’явиться після першої дії"
 msgstr "A tip will appear after the first action"
 
+msgid "Підкатегорій: %(count)s"
+msgstr "Subcategories: %(count)s"
+
 msgid "Підлив"
 msgstr "Watering"
 
 msgid "Підлити всі активні рослини"
 msgstr "Water all active plants"
+
+msgid "Підрозділи категорії"
+msgstr "Category sections"
 
 msgid "Підтвердження видалення"
 msgstr "Confirm deletion"
@@ -2413,6 +2732,9 @@ msgstr "Confirm move"
 
 msgid "Підходить для грядок, теплиць, вазонів і домашніх рослин"
 msgstr "Works for beds, greenhouses, pots and houseplants"
+
+msgid "Підібрати сорт"
+msgstr "Find a variety"
 
 msgid "Після входу ми повернемо вас на цю форму."
 msgstr "You’ll return to this form after signing in."
@@ -2434,6 +2756,9 @@ msgstr ""
 msgid "РРРР-ММ-ДД"
 msgstr "YYYY-MM-DD"
 
+msgid "Регіон"
+msgstr "Region"
+
 msgid "Регіон компанії"
 msgstr "Company region"
 
@@ -2451,6 +2776,9 @@ msgstr "View mode"
 
 msgid "Реклама"
 msgstr "Advertising"
+
+msgid "Рекомендація для: %(target)s"
+msgstr "Recommendation for: %(target)s"
 
 msgid "Рекомендована зона для вирощування"
 msgstr "Recommended growing zone"
@@ -2489,6 +2817,13 @@ msgid "Рослина"
 msgstr "Plant"
 
 msgid ""
+"Рослина <strong>%(plant)s</strong> буде повністю видалена разом з її "
+"історією, діями та пов’язаними записами. Цю дію не можна скасувати."
+msgstr ""
+"<strong>%(plant)s</strong> will be permanently deleted along with its "
+"history, activity and related entries. This action cannot be undone."
+
+msgid ""
 "Рослина <strong>%(plant)s</strong> буде прибрана з щоденника "
 "<strong>%(diary)s</strong> і прив’язана до іншого активного щоденника."
 msgstr ""
@@ -2501,6 +2836,13 @@ msgid ""
 msgstr ""
 "<strong>%(plant)s</strong> will leave the growing list, and its history will"
 " be saved in the archive."
+
+msgid ""
+"Рослина <strong>%(plant)s</strong> знову з’явиться серед тих, що ростуть, і "
+"для неї можна буде додавати нові дії."
+msgstr ""
+"<strong>%(plant)s</strong> will return to the growing list so you can log "
+"new actions for it."
 
 msgid ""
 "Рослина перейде в Архів, зникне зі списку тих, що ростуть зараз, але її "
@@ -2546,6 +2888,9 @@ msgstr "Currently growing"
 msgid "Рік державної реєстрації"
 msgstr "Year of state registration"
 
+msgid "Свіжі оголошення аграрної тематики"
+msgstr "Recent agricultural classifieds"
+
 msgid "Селекціонер"
 msgstr "Breeder"
 
@@ -2573,8 +2918,17 @@ msgstr "Variety"
 msgid "Сорт у реєстрі"
 msgstr "Variety in the registry"
 
+msgid "Сорти"
+msgstr "Varieties"
+
 msgid "Сорти з каталогу"
 msgstr "Varieties in the catalog"
+
+msgid "Сорти з найбільшою кількістю актуальних пропозицій."
+msgstr "Varieties with the most current offers."
+
+msgid "Сортування"
+msgstr "Sort order"
 
 msgid ""
 "Сортування групує ціни за валютою. Фасування, наявність і доставку уточнюйте"
@@ -2585,6 +2939,18 @@ msgstr ""
 
 msgid "Сортувати"
 msgstr "Sort"
+
+msgid "Сортувати за ціною"
+msgstr "Sort by price"
+
+msgid "Сортів за цими умовами не знайдено."
+msgstr "No varieties match these criteria."
+
+msgid "Сортів із пропозиціями: %(count)s"
+msgstr "Varieties with offers: %(count)s"
+
+msgid "Сортів: %(count)s"
+msgstr "Varieties: %(count)s"
 
 msgid "Соцмережі"
 msgstr "Social media"
@@ -2615,6 +2981,9 @@ msgstr "Try a different name, a shorter query, or select “All”."
 
 msgid "Спільнота"
 msgstr "Community"
+
+msgid "Сталася помилка або сторінка ще в розробці."
+msgstr "An error occurred or the page is still under development."
 
 msgid "Статистика рослин"
 msgstr "Plant statistics"
@@ -2681,6 +3050,9 @@ msgstr "Page %(current)s of %(total)s"
 msgid "Сторінки результатів"
 msgstr "Results pages"
 
+msgid "Строк дії минув"
+msgstr "Expired"
+
 msgid "Структуровані характеристики ще доповнюються."
 msgstr "Structured characteristics are still being added."
 
@@ -2689,6 +3061,13 @@ msgstr "Today"
 
 msgid "Сьогодні варто перевірити %(count)s рослин"
 msgstr "Plants to check today: %(count)s"
+
+msgid "Сьогодні варто перевірити %(count)s рослин."
+msgstr "Plants to check today: %(count)s."
+
+msgid ""
+"Сьогодні варто перевірити %(count)s рослин. Останній полив був %(date)s."
+msgstr "Plants to check today: %(count)s. Last watered on %(date)s."
 
 msgid "Так"
 msgstr "Yes"
@@ -2735,6 +3114,9 @@ msgstr "You don’t have any active journals yet"
 msgid "У вас поки немає оголошень"
 msgstr "You don’t have any listings yet"
 
+msgid "У вибраній категорії поки немає актуальних пропозицій із цінами."
+msgstr "There are no current offers with prices in the selected category yet."
+
 msgid ""
 "У вкладці Ростуть — рослини, за якими ви доглядаєте зараз. В Архіві — "
 "завершені рослини з доступною історією та можливістю відновлення."
@@ -2768,8 +3150,14 @@ msgid ""
 msgstr ""
 "This journal has no active plants. Add a new plant before logging an action."
 
+msgid "У цій категорії немає пропозицій."
+msgstr "There are no offers in this category."
+
 msgid "У цій категорії поки немає активних оголошень."
 msgstr "There are no active listings in this category yet."
+
+msgid "У цій категорії поки немає актуальних пропозицій із цінами."
+msgstr "There are no current offers with prices in this category yet."
 
 msgid "У цій категорії поки немає пропозицій за правилами Агромаркету."
 msgstr ""
@@ -2797,6 +3185,9 @@ msgstr "Sign in to your account"
 
 msgid "Увійти через соціальну мережу"
 msgstr "Sign in with a social account"
+
+msgid "Увімкніть JavaScript, щоб побачити випадкові публікації."
+msgstr "Enable JavaScript to see article suggestions."
 
 msgid ""
 "Український агропортал про культури, сорти, події, компанії та оголошення. "
@@ -2831,6 +3222,9 @@ msgstr "Everything under control"
 msgid "Усміхнений агроном"
 msgstr "A smiling grower"
 
+msgid "Усі"
+msgstr "All"
+
 msgid "Усі дії в одному місці"
 msgstr "All your actions in one place"
 
@@ -2850,6 +3244,12 @@ msgstr ""
 msgid "Усі категорії"
 msgstr "All categories"
 
+msgid "Усі матеріали"
+msgstr "All articles"
+
+msgid "Усі оголошення категорії"
+msgstr "All listings in this category"
+
 msgid "Усі пропозиції категорії →"
 msgstr "All offers in this category →"
 
@@ -2862,6 +3262,9 @@ msgstr "All plants have finished. Plant something new or archive the journal."
 msgid "Усі сорти"
 msgstr "All varieties"
 
+msgid "Усі сорти вибраної категорії · Пропозицій: %(offers)s"
+msgstr "All varieties in the selected category · Offers: %(offers)s"
+
 msgid "Файл не вибрано"
 msgstr "No file selected"
 
@@ -2870,6 +3273,9 @@ msgstr "Ask the seller about pack sizes and units."
 
 msgid "Фото"
 msgstr "Photo"
+
+msgid "Фото %(number)s додано"
+msgstr "Photo %(number)s added"
 
 msgid "Фото 2"
 msgstr "Photo 2"
@@ -2898,6 +3304,9 @@ msgstr "Filter"
 msgid "Фільтр щоденників"
 msgstr "Filter journals"
 
+msgid "Фільтри"
+msgstr "Filters"
+
 msgid "Фільтрувати"
 msgstr "Filter"
 
@@ -2906,6 +3315,12 @@ msgstr "Characteristics"
 
 msgid "Характеристики сорту"
 msgstr "Variety characteristics"
+
+msgid "Хвороби й захист"
+msgstr "Diseases and crop protection"
+
+msgid "Хвороби, шкідники та захист"
+msgstr "Diseases, pests and crop protection"
 
 msgid ""
 "Це допомагає швидко перевірити попередній догляд, не забути важливі дії й "
@@ -2933,8 +3348,14 @@ msgstr "People interested in your listing will see these contact details."
 msgid "Цікавинки на додачу"
 msgstr "More to explore"
 
+msgid "Цін для порівняння поки немає."
+msgstr "There are no prices to compare yet."
+
 msgid "Ціна"
 msgstr "Price"
+
+msgid "Ціна потребує оновлення."
+msgstr "The price needs updating."
 
 msgid "Ціна продавця"
 msgstr "Seller price"
@@ -2942,8 +3363,17 @@ msgstr "Seller price"
 msgid "Ціна:"
 msgstr "Price:"
 
+msgid "Ціни"
+msgstr "Prices"
+
+msgid "Ціни відсортовано в межах кожної валюти."
+msgstr "Prices are sorted within each currency."
+
 msgid "Ціни серед пропозицій AgroMega"
 msgstr "Prices for AgroMega offers"
+
+msgid "Чинних пропозицій немає."
+msgstr "There are no active offers."
 
 msgid "Чинних пропозицій продавців поки немає."
 msgstr "No active seller offers yet."
@@ -3111,6 +3541,9 @@ msgstr "active plants"
 msgid "в категорії"
 msgstr "in the category"
 
+msgid "в категорії %(category)s"
+msgstr "in %(category)s"
+
 msgid "від %(minimum)s"
 msgstr "from %(minimum)s"
 
@@ -3119,6 +3552,9 @@ msgstr "UAH"
 
 msgid "до"
 msgstr "until"
+
+msgid "до %(date)s"
+msgstr "until %(date)s"
 
 msgid "до %(maximum)s"
 msgstr "to %(maximum)s"

@@ -40,7 +40,7 @@
             </p>
             <ul class="site-catalog-stats"
                 aria-label="{% translate "Огляд реєстру" %}">
-                <li class="site-catalog-stats__item">{{ object_list|length }} розділів</li>
+                <li class="site-catalog-stats__item">{% blocktranslate with count=object_list|length %}Розділів: {{ count }}{% endblocktranslate %}</li>
             </ul>
         </header>
         <ul class="site-link-grid">

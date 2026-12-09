@@ -19,7 +19,7 @@
                              width="350"
                              height="260"
                              class="advert-existing-photo__image">
-                        <figcaption class="advert-existing-photo__caption">Фото {{ forloop.counter }} додано</figcaption>
+                        <figcaption class="advert-existing-photo__caption">{% blocktranslate with number=forloop.counter %}Фото {{ number }} додано{% endblocktranslate %}</figcaption>
                     </figure>
                 {% endfor %}
             </div>

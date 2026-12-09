@@ -58,7 +58,7 @@
                 {% breadcrumbs category %}
             {% endcache %}
         </div>
-        <p class="site-catalog-hero__eyebrow">Каталог матеріалів</p>
+        <p class="site-catalog-hero__eyebrow">{% translate "Каталог матеріалів" %}</p>
         <h1 class="site-catalog-hero__title">
             {% if category.meta and category.meta.h1 %}
                 {{ category.meta.h1 }}
@@ -69,11 +69,11 @@
         {% if category.meta and category.meta.text %}
             <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
         {% else %}
-            <p class="site-catalog-hero__text">Перегляньте корисні матеріали й пов'язані записи в цій категорії.</p>
+            <p class="site-catalog-hero__text">{% translate "Перегляньте корисні матеріали й пов'язані записи в цій категорії." %}</p>
         {% endif %}
         <ul class="site-catalog-stats"
             aria-label="{% translate "Огляд категорії" %}">
-            <li class="site-catalog-stats__item">{{ object_list|length }} матеріалів</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=object_list|length %}Матеріалів: {{ count }}{% endblocktranslate %}</li>
         </ul>
     </header>
     {% include "posts/helpers/object_list.html" %}

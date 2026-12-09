@@ -1,6 +1,7 @@
+{% load i18n %}
 {% if products %}
     <section class="site-content-section">
-        <h2 class="site-content-section__title">Пов'язані товари</h2>
+        <h2 class="site-content-section__title">{% translate "Пов'язані товари" %}</h2>
         <div class="row mb-3">
             {% for product in products %}
                 <div class="col-4 col-lg-3">

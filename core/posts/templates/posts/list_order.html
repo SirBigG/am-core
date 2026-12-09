@@ -14,7 +14,7 @@
                 <div class="site-catalog-hero__breadcrumbs">{% breadcrumbs category %}</div>
                 <ul class="site-catalog-stats ms-auto mb-0"
                     aria-label="{% translate "Огляд матеріалів" %}">
-                    <li class="site-catalog-stats__item">{{ post_count }} позицій</li>
+                    <li class="site-catalog-stats__item">{% blocktranslate with count=post_count %}Позицій: {{ count }}{% endblocktranslate %}</li>
                 </ul>
             </div>
             <p class="site-catalog-hero__eyebrow">{% translate "Алфавітний каталог" %}</p>
@@ -31,14 +31,16 @@
                 <p class="site-catalog-hero__text">{% translate "Швидко знайдіть матеріал за першою літерою або відфільтруйте записи за країною." %}</p>
             {% endif %}
             <details {% if has_active_filters %}open{% endif %}>
-                <summary class="btn btn-outline-success btn-sm">Фільтри</summary>
+                <summary class="btn btn-outline-success btn-sm">{% translate "Фільтри" %}</summary>
                 <form class="mt-3"
                       id="category-filters"
                       method="get"
                       action="{{ request.path }}">
                     {% include "posts/includes/category_filter_fields.html" %}
                     <div class="site-form-actions">
-                        <input type="submit" class="btn btn-success" value="Фільтрувати">
+                        <input type="submit"
+                               class="btn btn-success"
+                               value="{% translate "Фільтрувати" %}">
                     </div>
                 </form>
             </details>

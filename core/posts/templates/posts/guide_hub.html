@@ -32,8 +32,8 @@
             {% endif %}
             <ul class="site-catalog-stats"
                 aria-label="{% translate "Огляд посібника" %}">
-                <li class="site-catalog-stats__item">Розділів: {{ guide_sections|length }}</li>
-                <li class="site-catalog-stats__item">Матеріалів: {{ post_count }}</li>
+                <li class="site-catalog-stats__item">{% blocktranslate with count=guide_sections|length %}Розділів: {{ count }}{% endblocktranslate %}</li>
+                <li class="site-catalog-stats__item">{% blocktranslate with count=post_count %}Матеріалів: {{ count }}{% endblocktranslate %}</li>
             </ul>
         </header>
         {% if guide_sections %}

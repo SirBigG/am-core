@@ -33,7 +33,7 @@
             {% endif %}
             <ul class="site-catalog-stats"
                 aria-label="{% translate "Огляд списку" %}">
-                <li class="site-catalog-stats__item">{{ page_obj.paginator.count }} матеріалів</li>
+                <li class="site-catalog-stats__item">{% blocktranslate with count=page_obj.paginator.count %}Матеріалів: {{ count }}{% endblocktranslate %}</li>
             </ul>
         </header>
         <nav class="site-segmented-control"

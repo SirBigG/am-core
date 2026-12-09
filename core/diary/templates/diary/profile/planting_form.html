@@ -12,7 +12,7 @@
         </a>
         <h1 class="profile-page-title">{% translate "Посадити рослину" %}</h1>
         <p class="profile-page-lead">
-            Додайте нову рослину до щоденника <strong>{{ diary.title }}</strong> {% translate "і зафіксуйте старт її історії." %}
+            {% blocktranslate with diary=diary.title %}Додайте нову рослину до щоденника <strong>{{ diary }}</strong> і зафіксуйте старт її історії.{% endblocktranslate %}
         </p>
         <p class="profile-page-helper">{% translate "Після посадки рослина з’явиться у вкладці Ростуть, а в історії щоденника збережеться перший запис із датою посадки." %}</p>
         <form method="post">

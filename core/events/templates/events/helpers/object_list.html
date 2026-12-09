@@ -27,7 +27,7 @@
                     {% if event.stop %}
                         <li class="site-list-card__meta-item">
                             <i class="icon-clock" aria-hidden="true"></i>
-                            до {{ event.stop|date:"d E Y H:i" }}
+                            {% blocktranslate with date=event.stop|date:"d E Y H:i" %}до {{ date }}{% endblocktranslate %}
                         </li>
                     {% endif %}
                     {% if event.location %}

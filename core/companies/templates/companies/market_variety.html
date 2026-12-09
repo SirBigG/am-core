@@ -1,6 +1,7 @@
 {% extends "companies/market_base.html" %}
 {% load i18n %}
 {% block market_content %}
+    {% translate "Валюта не вказана" as currency_unavailable %}
     {% url 'market:category' variety.rubric.slug as back_url %}
     <div class="am-market__selection">
         <a class="am-market__link"
@@ -12,7 +13,7 @@
         <div class="am-market__main-column">
             <section class="am-market__panel" aria-labelledby="am-offers-title">
                 <h2 id="am-offers-title">{% translate "Пропозиції продавців" %}</h2>
-                <p class="am-market__muted">Пропозицій: {{ variety.market_offer_count }} · Продавців: {{ variety.market_seller_count }}</p>
+                <p class="am-market__muted">{% blocktranslate with offers=variety.market_offer_count sellers=variety.market_seller_count %}Пропозицій: {{ offers }} · Продавців: {{ sellers }}{% endblocktranslate %}</p>
                 <form method="get" class="am-market__controls">
                     {% if selected_hub %}<input type="hidden" name="hub" value="{{ selected_hub }}">{% endif %}
                     {% if selected_region %}<input type="hidden" name="region" value="{{ selected_region }}">{% endif %}
@@ -35,7 +36,7 @@
                                 <small>{{ offer.company.location.value }}</small>
                             </div>
                             <div class="am-market__rate">
-                                <strong>{{ offer.market_price_min }}{% if offer.market_price_min != offer.market_price_max %}–{{ offer.market_price_max }}{% endif %} {{ offer.get_currency_display|default:"Валюта не вказана" }}</strong>
+                                <strong>{{ offer.market_price_min }}{% if offer.market_price_min != offer.market_price_max %}–{{ offer.market_price_max }}{% endif %} {{ offer.get_currency_display|default:currency_unavailable }}</strong>
                                 <small>{{ offer.name }} · {{ offer.price_updated_at|date:"d.m.Y" }}</small>
                             </div>
                             {% if offer.link %}

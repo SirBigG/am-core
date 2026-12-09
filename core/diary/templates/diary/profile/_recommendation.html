@@ -3,11 +3,11 @@
     {% if recommendation %}
         <section class="am-panel profile-diary-recommendation profile-diary-recommendation--{{ recommendation.severity }}">
             <div class="profile-diary-recommendation__eyebrow">
-                <span>AI-порада · {{ recommendation.status }}</span>
+                <span>{% blocktranslate with status=recommendation.status %}AI-порада · {{ status }}{% endblocktranslate %}</span>
                 <span>{{ recommendation.generatedAt }}</span>
             </div>
             {% if recommendation_target_label %}
-                <p class="profile-diary-recommendation__target">Рекомендація для: {{ recommendation_target_label }}</p>
+                <p class="profile-diary-recommendation__target">{% blocktranslate with target=recommendation_target_label %}Рекомендація для: {{ target }}{% endblocktranslate %}</p>
             {% endif %}
             <h2 class="profile-diary-recommendation__title">{{ recommendation.title }}</h2>
             <p class="profile-diary-recommendation__summary">{{ recommendation.summary }}</p>

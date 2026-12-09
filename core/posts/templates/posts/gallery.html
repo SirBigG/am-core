@@ -1,8 +1,11 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load post_extras static %}
 {% block extra_meta %}
-    <meta content="{{ post.title }} фотогалерея" property="og:title">
-    <meta content="Всі фото {{ post.title }}." property="og:description">
+    <meta content="{% blocktranslate with title=post.title %}{{ title }} фотогалерея{% endblocktranslate %}"
+          property="og:title">
+    <meta content="{% blocktranslate with title=post.title %}Всі фото {{ title }}.{% endblocktranslate %}"
+          property="og:description">
     {#        <meta content="" property="og:image">#}
     <meta content="{{ page_canonical_url }}" property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
@@ -12,17 +15,17 @@
     <link rel="stylesheet" href="{% static "posts/gallery.css" %}">
 {% endblock scripts %}
 {% block page_title %}
-    {{ post.title }} фото
+    {% blocktranslate with title=post.title %}{{ title }} фото{% endblocktranslate %}
 {% endblock page_title %}
 {% block title %}
-    {{ post.title }} фотогалерея
+    {% blocktranslate with title=post.title %}{{ title }} фотогалерея{% endblocktranslate %}
 {% endblock title %}
 {% block meta_description %}
-    Всі фото {{ post.title }}.
+    {% blocktranslate with title=post.title %}Всі фото {{ title }}.{% endblocktranslate %}
 {% endblock meta_description %}
 {% block base_content_block %}
     <div class="col-12">
-        <a href="{{ post.get_absolute_url }}" class="btn btn-link mb-3">До публікації</a>
+        <a href="{{ post.get_absolute_url }}" class="btn btn-link mb-3">{% translate "До публікації" %}</a>
     </div>
     <div class="col-12">
         {% for photo in object_list %}

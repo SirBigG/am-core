@@ -1,11 +1,11 @@
 from io import BytesIO
 
 from ckeditor.fields import RichTextField
+from django.conf import settings
 from django.core.cache import cache
 from django.core.files import File
 from django.db import models
 from django.urls import reverse
-from django.utils.translation import get_language
 from PIL import Image
 from transliterate import slugify
 
@@ -21,7 +21,7 @@ class EventType(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title.lower(), get_language())
+            self.slug = slugify(self.title.lower(), settings.LANGUAGE_CODE)
         super().save(*args, **kwargs)
 
 
@@ -46,7 +46,7 @@ class Event(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(f"{self.title.lower()} {self.location.slug}", get_language())
+            self.slug = slugify(f"{self.title.lower()} {self.location.slug}", settings.LANGUAGE_CODE)
         if self.poster:
             im = Image.open(BytesIO(self.poster.read()))
             if im.mode != "RGB":

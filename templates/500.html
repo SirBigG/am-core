@@ -1,13 +1,11 @@
 {% extends "base.html" %}
-
+{% load i18n %}
 {% load post_extras static %}
-
 {% block scripts %}
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/main.css" %}">
 {% endblock scripts %}
-
 {% block content %}
     <h1 class="text-center">500</h1>
-    <h2 class="text-center">Упс. Сталась помилка або сторінка в розробці. Вибачте за незручності. Напишіть нам у форму <a href="/feedback/">зворотнього зв'язку</a> і ми вирішимо проблему найближчим часом.</h2>
+    <h2 class="text-center">{% translate "Сталася помилка або сторінка ще в розробці." %} {% url "feedback-form" as feedback_url %}{% blocktranslate with feedback_url=feedback_url %}<a href="{{ feedback_url }}">Повідомте нам</a> про проблему.{% endblocktranslate %}</h2>
 {% endblock content %}

@@ -12,8 +12,7 @@
         </a>
         <h1 class="profile-page-title">{% translate "Перенести рослину" %}</h1>
         <p class="profile-page-lead">
-            {% translate "Рослина" %} <strong>{{ plant.display_name }}</strong> буде прибрана з щоденника
-            <strong>{{ source_diary.title }}</strong> і прив’язана до іншого активного щоденника.
+            {% blocktranslate with plant=plant.display_name diary=source_diary.title %}Рослина <strong>{{ plant }}</strong> буде прибрана з щоденника <strong>{{ diary }}</strong> і прив’язана до іншого активного щоденника.{% endblocktranslate %}
         </p>
         <p class="profile-page-helper">{% translate "Після пересадки рослина зникне зі списку тих, що ростуть у цьому щоденнику, але її попередня історія тут залишиться доступною." %}</p>
         <form method="post">

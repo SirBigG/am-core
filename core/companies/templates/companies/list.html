@@ -14,11 +14,11 @@
 {% block content %}
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
-            <p class="site-catalog-hero__eyebrow">Агромаркет · Компанії</p>
+            <p class="site-catalog-hero__eyebrow">{% translate "Агромаркет · Компанії" %}</p>
             <h1 class="site-catalog-hero__title">{% translate "Компанії" %}</h1>
-            <p class="site-catalog-hero__text">Знайдіть продавця за категорією товарів або регіоном. Переглядайте пропозиції та контакти компаній.</p>
+            <p class="site-catalog-hero__text">{% translate "Знайдіть продавця за категорією товарів або регіоном. Переглядайте пропозиції та контакти компаній." %}</p>
             <ul class="site-catalog-stats">
-                <li class="site-catalog-stats__item">{{ paginator.count }} компаній</li>
+                <li class="site-catalog-stats__item">{% blocktranslate with count=paginator.count %}Компаній: {{ count }}{% endblocktranslate %}</li>
             </ul>
         </header>
         {% include "companies/market_tabs.html" %}
@@ -33,7 +33,7 @@
                 </select>
             </label>
             <label class="site-form-label">
-                Регіон
+                {% translate "Регіон" %}
                 <select name="region" class="form-select">
                     <option value="">{% translate "Усі регіони" %}</option>
                     {% for item in company_regions %}<option value="{{ item.slug }}"
@@ -71,7 +71,7 @@
                     </div>
                 </article>
             {% empty %}
-                <div class="am-state">Компанії не знайдено.</div>
+                <div class="am-state">{% translate "Компанії не знайдено." %}</div>
             {% endfor %}
         </div>
         {% include "companies/market_pagination.html" %}

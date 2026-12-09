@@ -78,9 +78,9 @@
             </h1>
             <ul class="site-article-meta"
                 aria-label="{% translate "Інформація про публікацію" %}">
-                {% if object.author %}<li class="site-article-meta__item">Автор: {{ object.author }}</li>{% endif %}
-                <li class="site-article-meta__item">Опубліковано: {{ object.publish_date|date:"d b Y" }}</li>
-                <li class="site-article-meta__item">Оновлено: {{ object.update_date|date:"d b Y" }}</li>
+                {% if object.author %}<li class="site-article-meta__item">{% translate "Автор:" %} {{ object.author }}</li>{% endif %}
+                <li class="site-article-meta__item">{% translate "Опубліковано:" %} {{ object.publish_date|date:"d b Y" }}</li>
+                <li class="site-article-meta__item">{% translate "Оновлено:" %} {{ object.update_date|date:"d b Y" }}</li>
                 <li class="site-article-meta__item">
                     <i class="icon-eye"></i> {{ object.hits }}
                 </li>

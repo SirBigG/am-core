@@ -2,7 +2,6 @@ from datetime import date, datetime
 
 from django.conf import settings
 from django.db import models
-from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from mptt.fields import TreeForeignKey
 from mptt.models import MPTTModel
@@ -19,7 +18,7 @@ from core.services.models import MetaData
 
 
 def _get_or_create_registry_category(title, parent_id=None):
-    slug = slugify(title, get_language())
+    slug = slugify(title, settings.LANGUAGE_CODE)
     category = VarietyCategory.objects.filter(slug=slug).first()
     if category is None:
         category = VarietyCategory.objects.create(title=title, parent_id=parent_id)
@@ -165,7 +164,7 @@ class VarietyCategory(MPTTModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title.lower(), get_language())
+            self.slug = slugify(self.title.lower(), settings.LANGUAGE_CODE)
         super().save(*args, **kwargs)
         if not self.absolute_url:
             _url = "/registry/"
@@ -225,7 +224,7 @@ class Variety(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title.lower(), get_language())
+            self.slug = slugify(self.title.lower(), settings.LANGUAGE_CODE)
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):

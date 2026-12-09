@@ -6,14 +6,14 @@
     <form method="get" action="{{ related_catalog.path }}" class="mb-3">
         <label for="catalog-crop">{% translate "Культура" %}</label>
         <select name="catalog_crop" id="catalog-crop" class="form-select">
-            <option value="">Оберіть культуру</option>
+            <option value="">{% translate "Оберіть культуру" %}</option>
             {% for crop in related_catalog.crop_choices %}
                 <option value="{{ crop.id }}"
                         {% if crop.id == related_catalog.selected_crop %} selected{% endif %}>{{ crop.label }}</option>
             {% endfor %}
         </select>
         <button type="submit"
-                class="potato-hero__button potato-hero__button--primary mt-3">Показати застосування</button>
+                class="potato-hero__button potato-hero__button--primary mt-3">{% translate "Показати застосування" %}</button>
     </form>
 {% endif %}
 {% for block in related_catalog.blocks %}
@@ -38,7 +38,7 @@
                         <div class="site-filter-field">
                             <label for="{{ field.name }}">{{ field.label }}</label>
                             <select name="{{ field.name }}" id="{{ field.name }}" class="form-select">
-                                <option value="">Усі</option>
+                                <option value="">{% translate "Усі" %}</option>
                                 {% for option in field.options %}
                                     <option value="{{ option.id }}"
                                             {% if option.id == field.value %} selected{% endif %}>{{ option.label }}</option>
@@ -48,7 +48,7 @@
                     {% endfor %}
                 </div>
                 <button type="submit"
-                        class="potato-hero__button potato-hero__button--primary mt-3">Застосувати фільтри</button>
+                        class="potato-hero__button potato-hero__button--primary mt-3">{% translate "Застосувати фільтри" %}</button>
             </form>
         {% endif %}
         {% if block.filtered %}
@@ -64,15 +64,15 @@
                         <a class="potato-link" href="{{ card.href }}">{{ card.title }} <span aria-hidden="true">→</span></a>
                         {% if card.method_labels %}<small class="text-body-secondary">{{ card.method_labels|join:", " }}</small>{% endif %}
                         {% if card.market.url %}
-                            <a class="potato-link d-block" href="{{ card.market.url }}">Пропозиції ({{ card.market.offers }}) · Продавці ({{ card.market.sellers }}) <span aria-hidden="true">→</span></a>
+                            <a class="potato-link d-block" href="{{ card.market.url }}">{% blocktranslate with offers=card.market.offers sellers=card.market.sellers %}Пропозиції ({{ offers }}) · Продавці ({{ sellers }}){% endblocktranslate %} <span aria-hidden="true">→</span></a>
                         {% elif card.market %}
-                            <span class="d-block">Чинних пропозицій немає.</span>
+                            <span class="d-block">{% translate "Чинних пропозицій немає." %}</span>
                         {% endif %}
                     </li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p role="status">За цими умовами застосувань не знайдено.</p>
+            <p role="status">{% translate "За цими умовами застосувань не знайдено." %}</p>
         {% endif %}
         {% if block.next_url %}<a class="potato-link" href="{{ block.next_url }}">{% translate "Наступна сторінка" %} <span aria-hidden="true">→</span></a>{% endif %}
     </section>

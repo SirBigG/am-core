@@ -1,4 +1,6 @@
-<nav class="second-menu-container" aria-label="Підрозділи категорії">
+{% load i18n %}
+<nav class="second-menu-container"
+     aria-label="{% translate "Підрозділи категорії" %}">
     <div class="container">
         <div class="nav second-menu">
             {% for item in menu_items %}

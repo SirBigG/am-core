@@ -52,7 +52,7 @@
         <div class="site-form-panel site-search-empty">
             <h2 class="site-form-panel__title">{% translate "Нічого не знайшли" %}</h2>
             <p class="site-form-panel__lead">
-                Напишіть <a href="{% url 'feedback-form' %}">нам</a> і ми додамо інформацію найближчим часом.
+                {% url "feedback-form" as feedback_url %}{% blocktranslate with feedback_url=feedback_url %}<a href="{{ feedback_url }}">Напишіть нам</a>, і ми додамо інформацію найближчим часом.{% endblocktranslate %}
             </p>
         </div>
     {% endif %}

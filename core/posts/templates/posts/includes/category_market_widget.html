@@ -2,7 +2,7 @@
 <section class="site-content-section crop-hub__market"
          aria-labelledby="crop-market-title">
     <p class="site-content-section__eyebrow">{% translate "Агромаркет" %}</p>
-    <h2 class="site-content-section__title" id="crop-market-title">{{ widget.category_name }}: пропозиції</h2>
+    <h2 class="site-content-section__title" id="crop-market-title">{% blocktranslate with name=widget.category_name %}{{ name }}: пропозиції{% endblocktranslate %}</h2>
     <p>{% translate "Пропозиції з вибраної категорії Агромаркету. Наявність, призначення товару та фасування уточнюйте у продавця." %}</p>
     <ul class="crop-hub__grid crop-hub__metrics">
         {% for metric in widget.stats %}
@@ -15,7 +15,7 @@
             {% for item in widget.items %}
                 <li class="crop-hub__card">
                     <a href="{{ item.url }}"><strong>{{ item.title }}</strong></a>
-                    <span>Пропозицій: {{ item.offer_count }} · Компаній: {{ item.seller_count }}</span>
+                    <span>{% blocktranslate with offers=item.offer_count sellers=item.seller_count %}Пропозицій: {{ offers }} · Компаній: {{ sellers }}{% endblocktranslate %}</span>
                 </li>
             {% endfor %}
         </ul>

@@ -57,9 +57,9 @@
         {% endif %}
         <ul class="site-catalog-stats"
             aria-label="{% translate "Огляд списку сортів" %}">
-            <li class="site-catalog-stats__item">{{ variety_count }} сортів</li>
-            <li class="site-catalog-stats__item">{{ linked_variety_count }} з описом</li>
-            <li class="site-catalog-stats__item">{{ group_count }} груп за алфавітом</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=variety_count %}Сортів: {{ count }}{% endblocktranslate %}</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=linked_variety_count %}З описом: {{ count }}{% endblocktranslate %}</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=group_count %}Груп за алфавітом: {{ count }}{% endblocktranslate %}</li>
         </ul>
     </header>
     {% if posts %}

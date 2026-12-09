@@ -31,7 +31,7 @@
                 {% translate "Виставки, зустрічі, навчання та інші події для аграрної спільноти. Додавайте подію, щоб її побачили користувачі AgroMega." %}
             </p>
             <ul class="site-catalog-stats" aria-label="{% translate "Огляд подій" %}">
-                <li class="site-catalog-stats__item">{{ page_obj.paginator.count }} подій</li>
+                <li class="site-catalog-stats__item">{% blocktranslate with count=page_obj.paginator.count %}Подій: {{ count }}{% endblocktranslate %}</li>
             </ul>
             <div>
                 <a href="{% url 'events:event-form' %}" class="btn btn-success">

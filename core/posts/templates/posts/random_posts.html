@@ -12,7 +12,7 @@
                 hx-swap="outerHTML"
                 hx-disabled-elt="this">
             <span aria-hidden="true">↻</span>
-            Інші варіанти
+            {% translate "Інші варіанти" %}
         </button>
     </div>
     {% if posts %}
@@ -35,6 +35,6 @@
             {% endfor %}
         </div>
     {% else %}
-        <p class="site-random-posts__empty">Зараз немає інших публікацій для показу.</p>
+        <p class="site-random-posts__empty">{% translate "Зараз немає інших публікацій для показу." %}</p>
     {% endif %}
 </section>

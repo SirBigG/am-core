@@ -71,7 +71,7 @@
                 {% if diary_detail_dashboard.last_watering %}
                     <h2>{% translate "Останній полив" %}</h2>
                     <p>
-                        Полив був {{ diary_detail_dashboard.last_watering.date|date:"j F" }}. Перевірте вологість ґрунту перед наступною дією.
+                        {% blocktranslate with date=diary_detail_dashboard.last_watering.date|date:"j F" %}Полив був {{ date }}. Перевірте вологість ґрунту перед наступною дією.{% endblocktranslate %}
                     </p>
                 {% else %}
                     <h2>{% translate "Почніть історію" %}</h2>
@@ -89,7 +89,7 @@
                 <p>{% translate "Поливів за тиждень" %}</p>
                 <strong>{{ diary_detail_dashboard.weekly_watering_count }}</strong>
                 {% if diary_detail_dashboard.last_watering %}
-                    <small>останній {{ diary_detail_dashboard.last_watering.date|date:"j F" }}</small>
+                    <small>{% blocktranslate with date=diary_detail_dashboard.last_watering.date|date:"j F" %}останній {{ date }}{% endblocktranslate %}</small>
                 {% else %}
                     <small>{% translate "ще не було" %}</small>
                 {% endif %}
@@ -113,7 +113,7 @@
                 <p class="profile-diary-dashboard-card__kicker">{% translate "Історія" %}</p>
                 <strong>{{ diary_detail_dashboard.entries_count }}</strong>
                 {% if diary_detail_dashboard.history_days_count %}
-                    <span>{{ diary_detail_dashboard.history_days_count }} днів історії</span>
+                    <span>{% blocktranslate with count=diary_detail_dashboard.history_days_count %}{{ count }} днів історії{% endblocktranslate %}</span>
                 {% else %}
                     <span>{% translate "почніть з першої дії" %}</span>
                 {% endif %}
@@ -183,7 +183,7 @@
                 <p class="am-state__meta profile-diary-empty-text">
                     {% translate "Посадіть нову рослину або архівуйте щоденник, якщо він завершив своє призначення." %}
                 </p>
-                <p class="am-state__meta profile-diary-empty-text">0 активних · {{ completed_diary_plants|length }} завершених</p>
+                <p class="am-state__meta profile-diary-empty-text">{% blocktranslate with count=completed_diary_plants|length %}0 активних · {{ count }} завершених{% endblocktranslate %}</p>
                 <div class="am-state__actions profile-diary-status-banner__actions">
                     <a class="btn am-btn am-btn--soft"
                        href="{% url 'pro_auth:profile-diary-plant-add' diary_id=object.id %}">{% translate "+ Посадити рослину" %}</a>
@@ -462,8 +462,7 @@
                                                     {% endif %}
                                                     <h2 class="profile-confirm-title" id="plantMoveModalTitle{{ plant.id }}">{% translate "Пересадити рослину" %}</h2>
                                                     <p class="profile-confirm-text">
-                                                        {% translate "Рослина" %} <strong>{{ plant.display_name }}</strong> буде прибрана з щоденника
-                                                        <strong>{{ object.title }}</strong> і прив’язана до іншого активного щоденника.
+                                                        {% blocktranslate with plant=plant.display_name diary=object.title %}Рослина <strong>{{ plant }}</strong> буде прибрана з щоденника <strong>{{ diary }}</strong> і прив’язана до іншого активного щоденника.{% endblocktranslate %}
                                                     </p>
                                                     <p class="profile-confirm-helper">{% translate "Попередня історія в цьому щоденнику залишиться доступною." %}</p>
                                                     <div class="profile-form-group am-form-group profile-plant-action-field">
@@ -499,8 +498,7 @@
                                                         {% translate "Архівувати рослину?" %}
                                                     </h2>
                                                     <p class="profile-confirm-text">
-                                                        {% translate "Рослина" %} <strong>{{ plant.display_name }}</strong> зникне зі списку тих, що ростуть зараз,
-                                                        але її історія збережеться в архіві.
+                                                        {% blocktranslate with plant=plant.display_name %}Рослина <strong>{{ plant }}</strong> зникне зі списку тих, що ростуть зараз, але її історія збережеться в архіві.{% endblocktranslate %}
                                                     </p>
                                                     <p class="profile-confirm-helper">{% translate "Ви зможете переглядати всі записи та відновити рослину пізніше." %}</p>
                                                     <div class="profile-confirm-actions">
@@ -532,7 +530,7 @@
                                                     <span class="profile-diary-plant-management__name">{{ plant.display_name }}</span>
                                                     <span class="profile-diary-plant-management__meta">
                                                         {% if plant.completed_at %}
-                                                            В архіві з {{ plant.completed_at|date:"j F Y" }}
+                                                            {% blocktranslate with date=plant.completed_at|date:"j F Y" %}В архіві з {{ date }}{% endblocktranslate %}
                                                         {% else %}
                                                             {% translate "В архіві" %}
                                                         {% endif %}

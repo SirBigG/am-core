@@ -84,14 +84,14 @@
                 {% if object.category %}· {{ object.category.value }}{% endif %}
             </p>
             <h1 class="site-detail-hero__title">{{ object.title }}</h1>
-            {% if advert.price %}<p class="site-detail-price">{{ advert.price }} грн.</p>{% endif %}
+            {% if advert.price %}<p class="site-detail-price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>{% endif %}
             <ul class="site-article-meta">
                 <li class="site-article-meta__item">
                     <i class="icon-calendar" aria-hidden="true"></i>
-                    <span>Оновлено: {{ object.updated|date:"d b Y" }}</span>
+                    <span>{% translate "Оновлено:" %} {{ object.updated|date:"d b Y" }}</span>
                 </li>
                 <li class="site-article-meta__item">
-                    <span>Статус оголошення: {{ object.public_status }}</span>
+                    <span>{% translate "Статус оголошення:" %} {{ object.public_status }}</span>
                 </li>
                 {% if advert.location %}
                     <li class="site-article-meta__item">

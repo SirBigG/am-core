@@ -2,8 +2,9 @@
 {% load i18n %}
 {% load post_extras static %}
 {% block extra_meta %}
-    <meta content="Поділитись фото {{ post.title }}" property="og:title">
-    <meta content="Поділіться фото ваших улюбленців {{ post.title }} з іншими користувачами"
+    <meta content="{% blocktranslate with title=post.title %}Поділитись фото {{ title }}{% endblocktranslate %}"
+          property="og:title">
+    <meta content="{% blocktranslate with title=post.title %}Поділіться фото ваших улюбленців {{ title }} з іншими користувачами{% endblocktranslate %}"
           property="og:description">
     <meta content="{{ page_canonical_url }}" property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
@@ -12,9 +13,9 @@
     <script src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
-{% block page_title %}Завантажити фото публікації: {{ post.title }}{% endblock page_title %}
-{% block title %}Поділитись фото {{ post.title }}{% endblock title %}
-{% block meta_description %}Діліться фото ваших улюбленців {{ post.title }}. Їх обов'язково подивиться багато людей.{% endblock meta_description %}
+{% block page_title %}{% blocktranslate with title=post.title %}Завантажити фото публікації: {{ title }}{% endblocktranslate %}{% endblock page_title %}
+{% block title %}{% blocktranslate with title=post.title %}Поділитись фото {{ title }}{% endblocktranslate %}{% endblock title %}
+{% block meta_description %}{% blocktranslate with title=post.title %}Діліться фото ваших улюбленців {{ title }}. Їх обов'язково подивиться багато людей.{% endblocktranslate %}{% endblock meta_description %}
 {% block content %}
     <form method="post"
           action="{{ request.path }}"

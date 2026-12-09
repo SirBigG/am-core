@@ -6,7 +6,6 @@ from django.core.files import File
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from PIL import Image, ImageOps
 from transliterate import slugify
@@ -119,7 +118,7 @@ class Advert(models.Model):
         return _("Активне")
 
     def make_slug(self):
-        return slugify(self.title.lower(), get_language())
+        return slugify(self.title.lower(), settings.LANGUAGE_CODE)
 
     def get_slug(self):
         return self.slug if self.slug else self.make_slug()

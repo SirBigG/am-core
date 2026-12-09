@@ -63,7 +63,7 @@
         {% endif %}
         <ul class="site-catalog-stats"
             aria-label="{% translate "Огляд категорії" %}">
-            <li class="site-catalog-stats__item">{{ object_list|length }} підкатегорій</li>
+            <li class="site-catalog-stats__item">{% blocktranslate with count=object_list|length %}Підкатегорій: {{ count }}{% endblocktranslate %}</li>
         </ul>
     </header>
     <ul class="site-link-grid">

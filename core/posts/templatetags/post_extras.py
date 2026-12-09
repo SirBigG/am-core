@@ -8,6 +8,7 @@ from django.core.files.storage import storages
 from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
+from django.utils.translation import get_language_from_path
 from lxml import etree, html
 
 from core.adverts.models import Advert
@@ -244,7 +245,7 @@ def event_structured_data(event):
 @register.simple_tag
 def canonical_url(request, page=None):
     """Keep only the resolved page number on opted-in public lists."""
-    path = request.path or "/"
+    path = getattr(request, "path", "") or "/"
     if page and page > 1:
         path += f"?page={page}"
     return public_url(path)
@@ -260,6 +261,11 @@ def public_url(path):
 @register.simple_tag
 def robots_content(request, page=None):
     """Keep private workflows, search, and query variants out of the index."""
+    path = getattr(request, "path", "")
+    if not path:
+        return "noindex,nofollow"
+    if locale := get_language_from_path(path):
+        path = path[len(locale) + 1 :] or "/"
     non_indexable_prefixes = (
         "/adverts/create/",
         "/confirm/",
@@ -272,7 +278,7 @@ def robots_content(request, page=None):
         "/service/feedback/",
         "/user/",
     )
-    if request.path.startswith(non_indexable_prefixes) or (request.GET and not page):
+    if path.startswith(non_indexable_prefixes) or (request.GET and not page):
         return "noindex,follow"
     return "index,follow"
 

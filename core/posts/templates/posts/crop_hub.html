@@ -122,7 +122,7 @@
                     <p>{% translate "Добірка за абеткою." %}</p>
                     <ul class="crop-hub__grid">
                         {% for variety in featured_varieties %}
-                            <li class="crop-hub__card"><a href="{{ variety.url }}"><strong>{{ variety.title }}</strong></a>{% if variety.market_url %}<a href="{{ variety.market_url }}">Пропозиції сорту {{ variety.title }} →</a>{% endif %}</li>
+                            <li class="crop-hub__card"><a href="{{ variety.url }}"><strong>{{ variety.title }}</strong></a>{% if variety.market_url %}<a href="{{ variety.market_url }}">{% blocktranslate with title=variety.title %}Пропозиції сорту {{ title }} →{% endblocktranslate %}</a>{% endif %}</li>
                         {% endfor %}
                     </ul>
                 </section>

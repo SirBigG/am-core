@@ -6,8 +6,8 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 import requests
+from django.conf import settings
 from django.db import transaction
-from django.utils.translation import get_language
 from openpyxl import load_workbook
 from transliterate import slugify
 
@@ -234,7 +234,7 @@ def parse_varieties(api: bool = False, token: str = None, start_row: int = 2, wo
         base_category_title = item.base_category_title
         if base_category_title not in base_categories:
             # Check if category already exists
-            slug = slugify(base_category_title, get_language())
+            slug = slugify(base_category_title, settings.LANGUAGE_CODE)
             base_category = VarietyCategory.objects.filter(slug=slug).first()
             if base_category is None:
                 base_category = VarietyCategory.objects.create(title=base_category_title)
@@ -244,7 +244,7 @@ def parse_varieties(api: bool = False, token: str = None, start_row: int = 2, wo
         children_category_title = item.child_category_title
         if children_category_title not in children_categories:
             # Check if category already exists
-            slug = slugify(children_category_title, get_language())
+            slug = slugify(children_category_title, settings.LANGUAGE_CODE)
             children_category = VarietyCategory.objects.filter(slug=slug).first()
             if children_category is None:
                 children_category = VarietyCategory.objects.create(
@@ -342,7 +342,7 @@ def parse_inactive_varieties(api: bool = False, token: str = None, start_row: in
         base_category_title = item.base_category_title
         if base_category_title not in base_categories:
             # Check if category already exists
-            slug = slugify(base_category_title, get_language())
+            slug = slugify(base_category_title, settings.LANGUAGE_CODE)
             base_category = VarietyCategory.objects.filter(slug=slug).first()
             if base_category is None:
                 base_category = VarietyCategory.objects.create(title=base_category_title)
@@ -352,7 +352,7 @@ def parse_inactive_varieties(api: bool = False, token: str = None, start_row: in
         children_category_title = item.child_category_title
         if children_category_title not in children_categories:
             # Check if category already exists
-            slug = slugify(children_category_title, get_language())
+            slug = slugify(children_category_title, settings.LANGUAGE_CODE)
             children_category = VarietyCategory.objects.filter(slug=slug).first()
             if children_category is None:
                 children_category = VarietyCategory.objects.create(

@@ -12,7 +12,7 @@
     <h1>{{ market_title }}</h1>
     <p><a class="potato-link" href="{{ back }}"><span aria-hidden="true">←</span> {% translate "Повернутися до добірки" %}</a></p>
     {% if offers %}
-        <p>Пропозицій: {{ offers.paginator.count }} · Продавців: {{ seller_count }}</p>
+        <p>{% blocktranslate with offers=offers.paginator.count sellers=seller_count %}Пропозицій: {{ offers }} · Продавців: {{ sellers }}{% endblocktranslate %}</p>
         <ul class="list-unstyled">
             {% for offer in offers %}
                 <li class="border rounded p-3 mb-3">

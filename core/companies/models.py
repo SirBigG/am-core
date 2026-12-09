@@ -11,7 +11,6 @@ from django.db import models
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
 from transliterate import slugify
 
 from core.classifier.models import Location
@@ -234,11 +233,11 @@ class Company(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name.lower(), get_language())
+            self.slug = slugify(self.name.lower(), settings.LANGUAGE_CODE)
         super().save(*args, **kwargs)
 
     def get_slug(self):
-        return self.slug or slugify(self.name.lower(), get_language())
+        return self.slug or slugify(self.name.lower(), settings.LANGUAGE_CODE)
 
     def get_absolute_url(self):
         return reverse("companies:detail", args=[self.get_slug(), str(self.id)])

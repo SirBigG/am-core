@@ -1,18 +1,18 @@
 {% load i18n %}
 {% if price_overview %}
-    <p>Діапазон заявлених цін у поточних пропозиціях. Різні фасування та одиниці продажу враховані разом. Це не середня ціна і не ціна за кілограм.</p>
+    <p>{% translate "Діапазон заявлених цін у поточних пропозиціях. Різні фасування та одиниці продажу враховані разом. Це не середня ціна і не ціна за кілограм." %}</p>
     {% for group in price_overview %}
         <div class="crop-hub__card">
             <p class="site-product-card__price">{{ group.min }}{% if group.max != group.min %} – {{ group.max }}{% endif %} {{ group.currency }}</p>
-            <p>Пропозицій: {{ group.offer_count }} · Продавців: {{ group.seller_count }}</p>
+            <p>{% blocktranslate with offers=group.offer_count sellers=group.seller_count %}Пропозицій: {{ offers }} · Продавців: {{ sellers }}{% endblocktranslate %}</p>
             <p>{% translate "Оновлено" %} <time datetime="{{ group.updated_at|date:'c' }}">{{ group.updated_at|date:'d.m.Y' }}</time></p>
             {% if group.has_chart %}
-                <p>Історія спостережень за 30 днів · {{ group.currency }}</p>
-                <p>Верхня межа шкали: {{ group.chart_max }} {{ group.currency }}, нижня: 0.</p>
+                <p>{% blocktranslate with currency=group.currency %}Історія спостережень за 30 днів · {{ currency }}{% endblocktranslate %}</p>
+                <p>{% blocktranslate with maximum=group.chart_max currency=group.currency %}Верхня межа шкали: {{ maximum }} {{ currency }}, нижня: 0.{% endblocktranslate %}</p>
                 <svg viewBox="0 0 620 180"
                      width="100%"
                      role="img"
-                     aria-label="Денні діапазони зафіксованих цін, {{ group.currency }}. Точні значення в таблиці нижче.">
+                     aria-label="{% blocktranslate with currency=group.currency %}Денні діапазони зафіксованих цін, {{ currency }}. Точні значення в таблиці нижче.{% endblocktranslate %}">
                     <path d="M20 20V160H600" fill="none" stroke="currentColor" opacity="0.3" />
                     {% for day in group.history %}
                         <line x1="{{ day.x }}" x2="{{ day.x }}" y1="{{ day.y_min }}" y2="{{ day.y_max }}" stroke="currentColor" stroke-width="6"><title>{{ day.day|date:'d.m.Y' }}: {{ day.min }} – {{ day.max }} {{ group.currency }}</title></line>
@@ -22,18 +22,18 @@
                 </svg>
                 <p>{{ group.start|date:'d.m.Y' }} — {{ group.end|date:'d.m.Y' }}</p>
             {% else %}
-                <p>Недостатньо історії для графіка: потрібні спостереження щонайменше за два різні дні.</p>
+                <p>{% translate "Недостатньо історії для графіка: потрібні спостереження щонайменше за два різні дні." %}</p>
             {% endif %}
             {% if group.history %}
                 <details>
-                    <summary>Історія цін у таблиці · {{ group.currency }}</summary>
+                    <summary>{% blocktranslate with currency=group.currency %}Історія цін у таблиці · {{ currency }}{% endblocktranslate %}</summary>
                     <table>
                         <thead>
                             <tr>
                                 <th scope="col">{% translate "Дата" %}</th>
-                                <th scope="col">Мінімум</th>
-                                <th scope="col">Максимум</th>
-                                <th scope="col">Пропозицій</th>
+                                <th scope="col">{% translate "Мінімум" %}</th>
+                                <th scope="col">{% translate "Максимум" %}</th>
+                                <th scope="col">{% translate "Пропозицій" %}</th>
                             </tr>
                         </thead>
                         <tbody>{% for day in group.history %}<tr><td>{{ day.day|date:'d.m.Y' }}</td><td>{{ day.min }}</td><td>{{ day.max }}</td><td>{{ day.offer_count }}</td></tr>{% endfor %}</tbody>
@@ -42,8 +42,8 @@
             {% endif %}
         </div>
     {% endfor %}
-    <p>Графік показує лише збережені спостереження для товарів, що входять до поточної вибірки. Пропуски означають відсутність спостережень; зміна складу й фасування пропозицій також впливає на діапазон.</p>
-    <p><a href="{{ marketplace_links.offers }}">Переглянути пропозиції в Агромаркеті →</a></p>
+    <p>{% translate "Графік показує лише збережені спостереження для товарів, що входять до поточної вибірки. Пропуски означають відсутність спостережень; зміна складу й фасування пропозицій також впливає на діапазон." %}</p>
+    <p><a href="{{ marketplace_links.offers }}">{% translate "Переглянути пропозиції в Агромаркеті →" %}</a></p>
 {% else %}
-    <p class="am-state">У вибраній категорії поки немає актуальних пропозицій із цінами.</p>
+    <p class="am-state">{% translate "У вибраній категорії поки немає актуальних пропозицій із цінами." %}</p>
 {% endif %}
