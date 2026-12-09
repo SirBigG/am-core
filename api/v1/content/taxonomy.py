@@ -5,7 +5,7 @@ from django.contrib.admin.models import ADDITION, CHANGE
 from django.core.exceptions import ValidationError as ModelValidationError
 from django.db import connection
 from django.db.models import Q
-from django.urls import get_resolver, reverse
+from django.urls import get_resolver
 from django.urls.resolvers import LocalePrefixPattern
 from django.utils import timezone
 from rest_framework import serializers
@@ -148,9 +148,7 @@ def save_category(serializer, request):
         for post in posts:
             if not post.rubric.parent_id:
                 raise serializers.ValidationError("A structural root cannot own articles.")
-            post.absolute_url = reverse(
-                "post-detail", args=(post.rubric.parent.slug, post.rubric.slug, post.slug, post.pk)
-            )
+            post.absolute_url = post._canonical_path()
             if len(post.absolute_url) > 512:
                 raise serializers.ValidationError("Moving this category would exceed an article URL limit.")
         Post.objects.bulk_update(posts, ["absolute_url"])

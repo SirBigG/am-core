@@ -18,6 +18,7 @@ from core.events.models import EventType
 from core.posts.localized_content import TranslationConflict, change_translation, import_translation
 from core.posts.localized_models import LocalizedRevision
 from core.posts.models import Post
+from core.posts.publication_checks import SitePostPublication
 from core.search.indexing import sync_index
 from core.search.query import search_documents
 
@@ -133,6 +134,44 @@ class LocalizedContentTests(TestCase):
         self.assertNotContains(self.client.get("/sitemap-main.xml"), en_url)
         change_translation(actor=self.editor, revision_id=english.pk, action="publish")
         self.assertContains(self.client.get(en_url), "Translated orchard")
+
+    def test_move_updates_original_and_both_translation_routes(self):
+        token = Token.objects.create(user=self.editor)
+        endpoint = reverse("content-post-detail", args=[self.post.pk])
+        headers = {"authorization": f"Token {token.key}"}
+        draft = self.client.patch(endpoint, {"review_original": True}, content_type="application/json", headers=headers)
+        action_url = reverse("content-translation-action", args=[draft.json()["editorial_revision_id"]])
+        for action in ("submit", "approve", "publish"):
+            data = {"action": action, "confirm_language": True, "content_language": "uk"}
+            self.assertEqual(self.client.post(action_url, data, headers=headers).status_code, 200)
+        en, _ = self.proposal("en", title="Orchard in English")
+        es, _ = self.proposal("es", title="Huerto en español")
+        self.publish(en)
+        self.publish(es)
+        self.assertEqual(SitePostPublication.objects.filter(post=self.post).count(), 3)
+        sync_index(rebuild=True)
+        destination = Category.objects.create(value="Orchard", slug="orchard", parent=self.post.rubric.parent)
+        self.assertEqual(
+            self.client.patch(
+                endpoint, {"rubric": destination.pk}, content_type="application/json", headers=headers
+            ).status_code,
+            200,
+        )
+        self.post.refresh_from_db()
+        new_path = self.post.absolute_url
+        self.assertNotEqual(new_path, self.original_url)
+        expected = {"uk": new_path, "en": "/en" + new_path, "es": "/es" + new_path}
+        rows = SitePostPublication.objects.filter(post=self.post)
+        self.assertEqual(dict(rows.values_list("content_locale", "canonical_path")), expected)
+        self.assertEqual(set(rows.values_list("category_id", flat=True)), {destination.pk})
+        for locale, path in expected.items():
+            prefix = "" if locale == "uk" else f"/{locale}"
+            self.assertRedirects(self.client.get(prefix + self.original_url), path, status_code=301)
+            self.assertContains(self.client.get(path), f'<link rel="canonical" href="https://testserver{path}">')
+            self.assertContains(self.client.get("/sitemap-main.xml"), path)
+        self.assertFalse(search_documents("orchard", locale="en").filter(revision_id=en.pk).exists())
+        sync_index()
+        self.assertEqual(search_documents("orchard", locale="en").get(revision_id=en.pk).canonical_url, expected["en"])
 
     def test_stale_source_and_immutable_published_revision(self):
         live, _ = self.proposal()

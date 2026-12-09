@@ -193,7 +193,10 @@ def visible_documents(queryset, *, archive=False, locale=None):
     if locale is not None:
         translations = translations.filter(content_locale=locale)
     published = translations.filter(
-        post_id=OuterRef("source_id"), content_locale=OuterRef("locale"), translation_id=OuterRef("revision_id")
+        post_id=OuterRef("source_id"),
+        content_locale=OuterRef("locale"),
+        translation_id=OuterRef("revision_id"),
+        canonical_path=OuterRef("canonical_url"),
     )
     return queryset.filter(condition).filter(Q(locale="") | Q(Exists(published)))
 
