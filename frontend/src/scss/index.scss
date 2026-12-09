@@ -27,10 +27,37 @@ $card-inner-border-radius: 0px;
     margin-left: auto;
 }
 
-#hero-area .search-bar {
+.home-hero-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     max-width: 720px;
-    margin-right: auto;
-    margin-left: auto;
+    margin: 2.5rem auto 0;
+}
+
+.home-hero-search__field,
+.home-hero-search__submit {
+    min-height: 56px;
+}
+
+.home-hero-search__field {
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem 0 0 0.75rem;
+    font-size: 1rem;
+}
+
+.home-hero-search__field:focus {
+    z-index: 1;
+}
+
+.home-hero-search__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+    font-weight: 700;
 }
 
 .home-hero-actions {
@@ -239,51 +266,15 @@ $card-inner-border-radius: 0px;
         line-height: 1.55;
     }
 
-    #hero-area .search-bar {
+    .home-hero-search {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
         margin-top: 1.25rem;
     }
 
-    #hero-area .search-bar fieldset {
-        display: grid;
-        gap: 0.75rem;
-        overflow: visible;
-        background: transparent;
-    }
-
-    #hero-area .search-bar .search-form {
-        display: grid;
-        gap: 0.75rem;
-    }
-
-    #hero-area .search-bar .form-group {
-        width: 100%;
-        border-left: 0;
-        float: none;
-    }
-
-    #hero-area .search-bar .form-group .form-control {
-        height: 54px;
-        border-radius: 16px;
-    }
-
-    #hero-area .search-bar .btn-common {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.6rem;
-        position: static;
-        width: 100%;
-        min-height: 54px;
-        border-radius: 16px;
-        font-size: 0.95rem;
-        font-weight: 800;
-        line-height: 1.2;
-        text-transform: uppercase;
-    }
-
-    #hero-area .search-bar .btn-common i {
-        margin-right: 0;
-        font-size: 1rem;
+    .home-hero-search__field,
+    .home-hero-search__submit {
+        border-radius: 0.75rem;
     }
 
     .home-hero-actions {
@@ -360,81 +351,6 @@ $card-inner-border-radius: 0px;
   color: #fff;
   font-weight: 400;
   line-height: 26px;
-}
-
-.search-bar {
-  margin-top: 40px;
-}
-
-.search-bar .search-form {
-  width: 100%;
-}
-
-.search-bar fieldset {
-  background: #fff;
-  overflow: hidden;
-  padding: 0 190px 0 0;
-  border-radius: 4px;
-}
-
-.search-bar fieldset {
-  margin: 0;
-  border: 0;
-  padding: 0;
-  width: 100%;
-  position: relative;
-}
-
-.search-bar .form-group:first-child {
-  border: 0;
-}
-
-.search-bar .form-group {
-  margin: 0;
-  float: left;
-  width: 100%;
-  padding: 0;
-  border-left: 1px solid #dbdbdb;
-}
-
-.search-bar .form-group .form-control {
-  position: relative;
-  z-index: 1;
-  border: 0;
-  height: 60px;
-  width: 100%;
-  border-radius: 0;
-  font-size: 16px;
-  line-height: 30px;
-  padding: 15px;
-}
-
-.search-bar .btn-common {
-  top: 0;
-  right: 0;
-  padding: 0;
-  z-index: 2;
-  width: 100px;
-  border-radius: 0;
-  border: none;
-  cursor: pointer;
-  line-height: 60px;
-  text-align: center;
-  position: absolute;
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  transition: all 0.4s ease-in-out;
-  -moz-transition: all 0.4s ease-in-out;
-  -webkit-transition: all 0.4s ease-in-out;
-  -o-transition: all 0.4s ease-in-out;
-}
-
-.search-bar .btn-common i {
-  font-size: 38px;
-  vertical-align: middle;
 }
 
 .search-button {

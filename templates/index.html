@@ -23,27 +23,23 @@
                             <p>
                                 {% translate "Український агропортал про культури, сорти, події, компанії та оголошення. Шукайте потрібну інформацію, ведіть щоденник рослин і додавайте власні матеріали." %}
                             </p>
-                            <div class="search-bar">
-                                <fieldset>
-                                    {# djlint:off D018 #}
-                                    <form class="search-form" action="/search/" method="get" role="search">
-                                        <div class="form-group">
-                                            <label class="sr-only" for="homeSearchInput">{% translate "Пошук на сайті" %}</label>
-                                            <input type="search"
-                                                   id="homeSearchInput"
-                                                   name="q"
-                                                   class="form-control"
-                                                   placeholder="{% translate "Що шукаєте?" %}"
-                                                   autocomplete="off"
-                                                   enterkeyhint="search">
-                                        </div>
-                                        <button class="btn btn-common btn-success" type="submit">
-                                            <i class="icon-search" aria-hidden="true"></i>
-                                            <span>{% translate "Шукати" %}</span>
-                                        </button>
-                                    </form>
-                                </fieldset>
-                            </div>
+                            <form class="home-hero-search"
+                                  action="{% url 'post-search-list' %}"
+                                  method="get"
+                                  role="search">
+                                <label class="visually-hidden" for="homeSearchInput">{% translate "Пошук на сайті" %}</label>
+                                <input type="search"
+                                       id="homeSearchInput"
+                                       name="q"
+                                       class="form-control home-hero-search__field"
+                                       placeholder="{% translate "Що шукаєте?" %}"
+                                       autocomplete="off"
+                                       enterkeyhint="search">
+                                <button class="btn btn-success home-hero-search__submit" type="submit">
+                                    <i class="icon-search" aria-hidden="true"></i>
+                                    {% translate "Шукати" %}
+                                </button>
+                            </form>
                             <div class="home-hero-actions"
                                  aria-label="{% translate "Популярні дії" %}">
                                 <a class="btn btn-success" href="{% url 'add' %}">{% translate "Створити" %}</a>
