@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib.flatpages.models import FlatPage
 from django.contrib.flatpages.views import flatpage, render_flatpage
 from django.contrib.sites.shortcuts import get_current_site
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import translation
@@ -44,33 +44,32 @@ def flatpage_sitemap_paths(site_id):
             yield flatpage_path(url, locale)
 
 
-def untranslated_response(request, original_path):
-    query = request.GET.copy()
-    query["translation-unavailable"] = request.LANGUAGE_CODE
-    response = HttpResponseRedirect(f"{original_path}?{query.urlencode()}")
-    add_never_cache_headers(response)
-    return response
-
-
 def flatpage_with_translation(request, url):
     base_locale = settings.LANGUAGE_CODE
+    locale = request.LANGUAGE_CODE
     path = "/" + url.lstrip("/")
     site = get_current_site(request)
+    site_translations = flatpage_translations(site.pk)
     try:
         page = get_object_or_404(FlatPage, url=path, sites=site.pk)
     except Http404:
+        if locale != base_locale and not (
+            settings.APPEND_SLASH
+            and not path.endswith("/")
+            and site_translations.filter(flatpage__url=f"{path}/", locale=locale).exists()
+        ):
+            raise
         return flatpage(request, url)
-    if page.registration_required and not request.user.is_authenticated:
-        return render_flatpage(request, page)
-    locale = request.LANGUAGE_CODE
     translations = {
         item.locale: item.flatpage_live_revision
-        for item in flatpage_translations(site.pk).filter(flatpage=page).select_related("flatpage_live_revision")
+        for item in site_translations.filter(flatpage=page).select_related("flatpage_live_revision")
     }
-    if locale != base_locale:
-        revision = translations.get(locale)
-        if revision is None:
-            return untranslated_response(request, flatpage_path(page.url, base_locale))
+    revision = translations.get(locale)
+    if locale != base_locale and revision is None:
+        raise Http404
+    if page.registration_required and not request.user.is_authenticated:
+        return render_flatpage(request, page)
+    if revision is not None:
         page.title = escape(revision.title)
         page.content = revision.body
         page.translation_metadata = {
@@ -90,6 +89,14 @@ def flatpage_with_translation(request, url):
 
 def post_language_publications(post):
     return eligible_translation_publications().filter(post=post).select_related("translation", "approval")
+
+
+def posts_in_locale(queryset):
+    locale = translation.get_language()
+    if locale == settings.LANGUAGE_CODE:
+        return queryset
+    publications = eligible_translation_publications().filter(content_locale=locale)
+    return queryset.filter(pk__in=publications.values("post_id"))
 
 
 def card_publications(post_ids):
@@ -114,11 +121,12 @@ def localized_post_cards(posts):
     cards = []
     for post in posts:
         publication = by_post.get(post.pk)
-        if publication is not None:
-            post = copy(post)
-            post.title = publication.translation.title
-            post.text = publication.translation.body
-            post.display_url = publication.canonical_path
+        if publication is None:
+            continue
+        post = copy(post)
+        post.title = publication.translation.title
+        post.text = publication.translation.body
+        post.display_url = publication.canonical_path
         cards.append(post)
     return cards
 

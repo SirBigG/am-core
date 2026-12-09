@@ -25,7 +25,8 @@
 {% endblock meta_description %}
 {% block base_content_block %}
     <div class="col-12">
-        <a href="{{ post.get_absolute_url }}" class="btn btn-link mb-3">{% translate "До публікації" %}</a>
+        <a href="{{ post.display_url|default:post.get_absolute_url }}"
+           class="btn btn-link mb-3">{% translate "До публікації" %}</a>
     </div>
     <div class="col-12">
         {% for photo in object_list %}

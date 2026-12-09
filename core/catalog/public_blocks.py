@@ -112,7 +112,6 @@ def localized_anchor_path(anchor, locale, *, category):
         .filter(post=anchor, content_locale=locale)
         .values_list("canonical_path", flat=True)
         .first()
-        or anchor.absolute_url
     )
 
 

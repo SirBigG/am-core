@@ -1,27 +1,24 @@
 {% load i18n %}
 {% if site_languages|length > 1 %}
-    <li class="nav-item">
-        <div class="btn-group {% if mobile %}dropup{% endif %}">
-            <button type="button"
-                    class="btn btn-link dropdown-toggle text-success{% if mobile %} mobile-bottom-nav__control{% endif %}"
-                    data-bs-toggle="dropdown"
-                    {% if mobile %}data-bs-display="static"{% endif %}
-                    aria-expanded="false"
-                    aria-label="{% translate "Мова сайту" %}">{{ site_language|upper }}</button>
-            <form method="post"
-                  action="{% url 'switch-language' %}"
-                  class="dropdown-menu dropdown-menu-end">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                {% for code, label in site_languages %}
-                    <button class="dropdown-item{% if code == site_language %} active{% endif %}"
-                            type="submit"
-                            name="language"
-                            value="{{ code }}"
-                            lang="{{ code }}"
-                            {% if code == site_language %}aria-current="true"{% endif %}>{{ label }}</button>
-                {% endfor %}
-            </form>
-        </div>
+    <li class="nav-item dropdown">
+        <button type="button"
+                class="btn nav-link dropdown-toggle site-header__link"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="{% translate "Мова сайту" %}">{{ site_language|upper }}</button>
+        <form method="post"
+              action="{% url 'switch-language' %}"
+              class="dropdown-menu dropdown-menu-end position-absolute">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% for code, label in site_languages %}
+                <button class="dropdown-item site-header__dropdown-link{% if code == site_language %} bg-light fw-bold{% endif %}"
+                        type="submit"
+                        name="language"
+                        value="{{ code }}"
+                        lang="{{ code }}"
+                        {% if code == site_language %}aria-current="true"{% endif %}>{{ label }}</button>
+            {% endfor %}
+        </form>
     </li>
 {% endif %}

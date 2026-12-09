@@ -1,13 +1,15 @@
-{% load i18n %}
+{% load i18n post_extras %}
 <nav class="second-menu-container"
      aria-label="{% translate "Підрозділи категорії" %}">
     <div class="container">
         <div class="nav second-menu">
             {% for item in menu_items %}
                 {% if slug and slug == item.slug %}
-                    <a class="nav-item nav-link active" href="{{ item.absolute_url }}">{{ item.value }}</a>
+                    <a class="nav-item nav-link active"
+                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.value }}</a>
                 {% else %}
-                    <a class="nav-item nav-link" href="{{ item.absolute_url }}">{{ item.value }}</a>
+                    <a class="nav-item nav-link"
+                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.value }}</a>
                 {% endif %}
             {% endfor %}
         </div>

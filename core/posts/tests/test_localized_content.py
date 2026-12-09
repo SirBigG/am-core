@@ -60,7 +60,7 @@ class LocalizedContentTests(TestCase):
         for action in ("submit", "approve", "publish"):
             change_translation(actor=self.editor, revision_id=revision.pk, action=action, confirm_language=True)
 
-    def test_interface_switcher_uses_django_selection_and_fallback(self):
+    def test_interface_switcher_uses_django_language_selection(self):
         self.assertRedirects(
             self.client.get("/", headers={"accept-language": "es-ES"}), "/es/", fetch_redirect_response=False
         )
@@ -79,6 +79,36 @@ class LocalizedContentTests(TestCase):
         )
         response = self.client.post(reverse("switch-language"), {"language": "es", "next": "//example.test/"})
         self.assertRedirects(response, "/es/", fetch_redirect_response=False)
+
+    def test_switcher_targets_published_translations_or_the_selected_home(self):
+        english, _ = self.proposal("en")
+        self.publish(english)
+        en_url = "/en" + self.original_url
+        endpoint = reverse("switch-language")
+        self.assertRedirects(
+            self.client.post(endpoint, {"language": "en", "next": self.original_url + "?ref=test"}),
+            en_url + "?ref=test",
+            fetch_redirect_response=False,
+        )
+        self.assertRedirects(
+            self.client.post(endpoint, {"language": "es", "next": en_url}), "/es/", fetch_redirect_response=False
+        )
+        self.assertRedirects(
+            self.client.post(endpoint, {"language": "uk", "next": en_url}),
+            self.original_url,
+            fetch_redirect_response=False,
+        )
+        page_url = "/page/localization-fixture/"
+        self.assertRedirects(
+            self.client.post(endpoint, {"language": "es", "next": page_url}), "/es/", fetch_redirect_response=False
+        )
+        spanish_page, _ = self.proposal("es", flatpage=True)
+        self.publish(spanish_page)
+        self.assertRedirects(
+            self.client.post(endpoint, {"language": "es", "next": page_url}),
+            "/es" + page_url,
+            fetch_redirect_response=False,
+        )
 
     @override_settings(LANGUAGES=(("uk", "Українська"), ("de", "Deutsch")))
     def test_fourth_language_is_configured_without_schema_changes(self):
@@ -119,9 +149,7 @@ class LocalizedContentTests(TestCase):
         self.assertContains(response, "Description of the article")
         self.assertContains(response, f"https://testserver{en_url}")
         self.assertContains(response, 'lang="en"')
-        self.assertRedirects(
-            self.client.get(es_url), self.original_url + "?translation-unavailable=es", fetch_redirect_response=False
-        )
+        self.assertEqual(self.client.get(es_url).status_code, 404)
         self.assertContains(self.client.get(self.original_url), "Український текст")
         self.assertContains(self.client.get("/sitemap-main.xml"), en_url)
         self.assertNotContains(self.client.get("/sitemap-main.xml"), es_url)
@@ -129,9 +157,7 @@ class LocalizedContentTests(TestCase):
         self.assertContains(self.client.get(es_url), 'hreflang="en"')
         self.assertContains(self.client.get(en_url), 'hreflang="es"')
         change_translation(actor=self.editor, revision_id=english.pk, action="unpublish")
-        self.assertRedirects(
-            self.client.get(en_url), self.original_url + "?translation-unavailable=en", fetch_redirect_response=False
-        )
+        self.assertEqual(self.client.get(en_url).status_code, 404)
         self.assertNotContains(self.client.get("/sitemap-main.xml"), en_url)
         change_translation(actor=self.editor, revision_id=english.pk, action="publish")
         self.assertContains(self.client.get(en_url), "Translated orchard")
@@ -198,13 +224,10 @@ class LocalizedContentTests(TestCase):
     def test_flatpage_translations_preserve_original_site_memberships(self):
         draft, _ = self.proposal("es", title="Política de cookies", flatpage=True)
         url = "/es/page/localization-fixture/"
-        self.assertRedirects(
-            self.client.get(url),
-            "/page/localization-fixture/?translation-unavailable=es",
-            fetch_redirect_response=False,
-        )
+        self.assertEqual(self.client.get(url).status_code, 404)
         self.publish(draft)
         self.assertContains(self.client.get(url), "Política de cookies")
+        self.assertRedirects(self.client.get(url.rstrip("/")), url, status_code=301)
         self.assertContains(self.client.get("/page/localization-fixture/"), "Українські правила")
         self.assertEqual(list(self.page.sites.values_list("pk", flat=True)), [1])
 
@@ -221,19 +244,11 @@ class LocalizedContentTests(TestCase):
         other = Site.objects.create(domain="second.example", name="Second")
         self.page.sites.add(other)
         with self.settings(SITE_ID=other.pk):
-            self.assertRedirects(
-                self.client.get(url),
-                "/page/localization-fixture/?translation-unavailable=es",
-                fetch_redirect_response=False,
-            )
+            self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_legacy_saved_ui_prefix_does_not_redirect_to_itself(self):
         Post.objects.filter(pk=self.post.pk).update(absolute_url="/en" + self.original_url)
-        self.assertRedirects(
-            self.client.get("/en" + self.original_url),
-            self.original_url + "?translation-unavailable=en",
-            fetch_redirect_response=False,
-        )
+        self.assertEqual(self.client.get("/en" + self.original_url).status_code, 404)
         self.assertContains(self.client.get(self.original_url), "Український текст")
         revision, _ = self.proposal("es")
         self.publish(revision)
@@ -248,6 +263,50 @@ class LocalizedContentTests(TestCase):
         self.assertContains(response, "Frutales traducidos")
         Category.objects.filter(pk=self.post.rubric_id).update(is_active=False)
         self.assertNotContains(self.client.get("/sitemap-main.xml"), "/es" + self.original_url)
+
+    def test_article_discovery_shows_only_the_current_languages_published_material(self):
+        english, _ = self.proposal("en", title="Orchard in English")
+        self.publish(english)
+        ukrainian = PostFactory(
+            title="Ukrainian-only orchard",
+            slug="orchard-uk",
+            text="Orchard",
+            rubric=self.post.rubric,
+            publisher=self.editor,
+        )
+        ukrainian.get_absolute_url()
+        for path in ("/", "/crops/", "/crops/garden/", "/crops/garden/list/"):
+            with self.subTest(path=path):
+                en = self.client.get("/en" + path)
+                self.assertContains(en, "Orchard in English")
+                self.assertContains(en, "/en" + self.original_url)
+                self.assertNotContains(en, ukrainian.title)
+                es = self.client.get("/es" + path)
+                self.assertNotContains(es, "Orchard in English")
+                self.assertNotContains(es, ukrainian.title)
+        sync_index(rebuild=True)
+        self.assertTrue(search_documents("orchard", locale="uk").filter(source_id=ukrainian.pk).exists())
+        self.assertEqual(
+            list(search_documents("orchard", locale="en").values_list("source_id", flat=True)), [self.post.pk]
+        )
+        self.assertFalse(search_documents("orchard", locale="es").exists())
+        with self.settings(UNIFIED_SEARCH_ENABLED=False):
+            response = self.client.get("/en/search/", {"q": "Orchard"})
+            self.assertContains(response, "Orchard in English")
+            self.assertNotContains(response, ukrainian.title)
+
+    def test_footer_publishes_simple_page_links_in_the_current_language(self):
+        cookie_policy = FlatPage.objects.get(url="/cookies_policy/", sites=settings.SITE_ID)
+        with patch("core.posts.views.get_rotating_ids", return_value=[]):
+            self.assertNotContains(self.client.get("/es/"), 'href="/es/page/cookies_policy/"')
+            draft, _ = import_translation(
+                actor=self.editor,
+                locale="es",
+                flatpage_id=cookie_policy.pk,
+                fields={"title": "Política de cookies", "body": "<p>Texto.</p>"},
+            )
+            self.publish(draft)
+            self.assertContains(self.client.get("/es/"), 'href="/es/page/cookies_policy/"')
 
     def test_api_and_admin_share_permissions_and_revision_lifecycle(self):
         endpoint = reverse("content-post-translations", args=[self.post.pk])
@@ -337,9 +396,7 @@ class LocalizedContentTests(TestCase):
             visible=False,
             canonical_path="/es/crops/",
         )
-        self.assertRedirects(
-            self.client.get(es_url), self.original_url + "?translation-unavailable=es", fetch_redirect_response=False
-        )
+        self.assertEqual(self.client.get(es_url).status_code, 404)
         self.assertNotContains(self.client.get(en_url), 'hreflang="es"')
         self.assertContains(self.client.get(self.original_url), "Український текст")
         self.assertNotContains(self.client.get("/sitemap-main.xml"), es_url)

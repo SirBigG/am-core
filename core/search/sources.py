@@ -190,6 +190,8 @@ def visible_documents(queryset, *, archive=False, locale=None):
     for kind, sources in eligible_sources(archive=archive).items():
         sources = sources.filter(pk=OuterRef("source_id"))
         if kind == ResourceType.POST:
+            if locale is not None and locale != settings.LANGUAGE_CODE:
+                continue
             sources = sources.alias(current_path=Func("absolute_url", function="posts_unprefixed_article_path")).filter(
                 current_path=OuterRef("canonical_url")
             )

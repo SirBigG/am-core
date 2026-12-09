@@ -3,6 +3,11 @@
 <header class="navbar navbar-expand-lg site-header">
     <div class="container">
         <a class="navbar-brand site-header__brand" href="{% url 'index' %}">Agro Mega</a>
+        {% if site_languages|length > 1 %}
+            <ul class="navbar-nav d-lg-none flex-row align-items-center ms-auto">
+                {% include "helpers/language_switcher.html" %}
+            </ul>
+        {% endif %}
         <div class="collapse navbar-collapse justify-content-center"
              id="main-menu-collapse">
             <ul class="navbar-nav site-header__nav">

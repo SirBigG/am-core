@@ -1,7 +1,10 @@
 import random
 
+from django.conf import settings
 from django.core.cache import cache
+from django.utils.translation import get_language
 
+from core.posts.localized_views import posts_in_locale
 from core.posts.models import Post
 from core.utils.rotating import order_by_id_list
 
@@ -10,21 +13,22 @@ RANDOM_RECOMMENDATION_CANDIDATES_CACHE_TTL = 300
 
 
 def _candidate_pool():
+    if get_language() != settings.LANGUAGE_CODE:
+        return list(_eligible_candidates())
     candidates = cache.get(RANDOM_RECOMMENDATION_CANDIDATES_CACHE_KEY)
     if candidates is None:
-        candidates = list(
-            Post.objects.filter(status=True, photo__image__isnull=False)
-            .exclude(photo__image="")
-            .order_by()
-            .values_list("pk", "rubric__tree_id")
-            .distinct()
-        )
+        candidates = list(_eligible_candidates())
         cache.set(
             RANDOM_RECOMMENDATION_CANDIDATES_CACHE_KEY,
             candidates,
             RANDOM_RECOMMENDATION_CANDIDATES_CACHE_TTL,
         )
     return candidates
+
+
+def _eligible_candidates():
+    posts = posts_in_locale(Post.objects.filter(status=True, photo__image__isnull=False))
+    return posts.exclude(photo__image="").order_by().values_list("pk", "rubric__tree_id").distinct()
 
 
 def _diverse_ids(candidates, limit, rng):

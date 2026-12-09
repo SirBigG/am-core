@@ -8,7 +8,17 @@ from django.urls import Resolver404, resolve, reverse, translate_url
 from django.utils import translation
 from django.utils.cache import add_never_cache_headers, patch_vary_headers
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
+
+FOOTER_FLATPAGES = (
+    ("about", _("Про нас")),
+    ("privacy_policy", _("Політика конфіденційності")),
+    ("cookies_policy", _("Політика cookies")),
+    ("terms", _("Умови користування")),
+    ("publication_rules", _("Правила публікацій")),
+    ("adverts_rules", _("Правила оголошень")),
+)
 
 
 def normalize_locale(value):
@@ -35,16 +45,29 @@ def original_post_path(stored_path):
 
 
 def language_switcher(request):
-    unavailable = request.GET.get("translation-unavailable")
-    fallback_notice = None
-    if unavailable in dict(settings.LANGUAGES) and unavailable != settings.LANGUAGE_CODE:
-        with translation.override(unavailable):
-            fallback_notice = translation.gettext("Цей переклад ще недоступний. Показано оригінал.")
+    from django.contrib.sites.shortcuts import get_current_site
+
+    from core.posts.localized_views import flatpage_path, flatpage_translations
+
+    locale = translation.get_language()
+    paths = {f"/{slug}/" for slug, _label in FOOTER_FLATPAGES}
+    if locale != settings.LANGUAGE_CODE:
+        paths = set(
+            flatpage_translations(get_current_site(request).pk)
+            .filter(locale=locale, flatpage__url__in=paths, flatpage__registration_required=False)
+            .values_list("flatpage__url", flat=True)
+        )
+    cookie_policy_locale = locale if "/cookies_policy/" in paths else settings.LANGUAGE_CODE
     return {
         "site_languages": settings.LANGUAGES,
-        "site_language": translation.get_language(),
-        "fallback_notice": fallback_notice,
-        "fallback_notice_locale": unavailable,
+        "site_language": locale,
+        "site_flatpage_links": [
+            {"label": label, "url": flatpage_path(f"/{slug}/", locale)}
+            for slug, label in FOOTER_FLATPAGES
+            if f"/{slug}/" in paths
+        ],
+        "cookie_policy_locale": cookie_policy_locale,
+        "cookie_policy_url": flatpage_path("/cookies_policy/", cookie_policy_locale),
     }
 
 
@@ -85,7 +108,7 @@ def switch_language(request):
                 match = resolve(unquote(parts.path))
             except Resolver404:
                 match = None
-            if match:
+            if match and _has_localized_destination(request, match, locale):
                 target = translate_url(path, locale)
 
     response = HttpResponseRedirect(target)
@@ -101,3 +124,23 @@ def switch_language(request):
     )
     add_never_cache_headers(response)
     return response
+
+
+def _has_localized_destination(request, match, locale):
+    from django.contrib.sites.shortcuts import get_current_site
+
+    from core.posts.localized_content import eligible_translation_publications
+    from core.posts.localized_views import flatpage_translations
+
+    if locale == settings.LANGUAGE_CODE:
+        return True
+    if match.url_name == "post-detail":
+        return eligible_translation_publications().filter(post_id=match.kwargs["pk"], content_locale=locale).exists()
+    if match.url_name == "gallery":
+        return (
+            eligible_translation_publications().filter(post_id=match.kwargs["post_id"], content_locale=locale).exists()
+        )
+    if match.url_name == "django.contrib.flatpages.views.flatpage":
+        path = "/" + match.kwargs["url"].lstrip("/")
+        return flatpage_translations(get_current_site(request).pk).filter(flatpage__url=path, locale=locale).exists()
+    return True

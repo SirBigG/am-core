@@ -8,12 +8,12 @@ from django.core.files.storage import storages
 from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language_from_path
+from django.utils.translation import get_language, get_language_from_path
 from lxml import etree, html
 
 from core.adverts.models import Advert
 from core.classifier.models import Category
-from core.posts.localized_views import card_publications, localized_guide_posts, localized_post_cards
+from core.posts.localized_views import card_publications, localized_guide_posts, localized_post_cards, posts_in_locale
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Post
 from core.utils.images import imgproxy_url as build_image_url
@@ -164,7 +164,7 @@ def collection_structured_data(context, title, objects):
             url = obj.get("absolute_url") or obj.get("url") or obj.get("data", {}).get("link")
         else:
             name = getattr(obj, "title", None) or getattr(obj, "value", None)
-            url = getattr(obj, "absolute_url", None)
+            url = getattr(obj, "display_url", None) or getattr(obj, "absolute_url", None)
             if not url and hasattr(obj, "get_absolute_url"):
                 url = obj.get_absolute_url()
         if name and url:
@@ -316,6 +316,14 @@ def breadcrumbs(category, post_title=None):
     }
 
 
+@register.filter
+def category_navigation_path(path):
+    locale = get_language()
+    if path and locale and locale != settings.LANGUAGE_CODE:
+        return f"/{locale}{path}"
+    return path
+
+
 @register.inclusion_tag("posts/post_adverts_block.html")
 def post_adverts():
     """Creating main page menu.
@@ -366,7 +374,10 @@ def random_posts(current_post_id=None):
 
 
 def _rotating_post_cards(queryset, scope, limit):
-    ids = get_rotating_ids(queryset, scope, limit)
+    localized = get_language() != settings.LANGUAGE_CODE
+    if localized:
+        scope = f"{scope}:{get_language()}"
+    ids = get_rotating_ids(posts_in_locale(queryset), scope, limit)
     cache_key = f"public_post_cards_v2:{scope}:{limit}:{rotation_bucket()}:{','.join(map(str, ids))}"
     cards = cache.get(cache_key)
     if cards is None:
@@ -386,7 +397,10 @@ def _rotating_post_cards(queryset, scope, limit):
     rendered_cards = []
     for card in cards:
         rendered_card = dict(card)
-        if publication := publications.get(card["id"]):
+        publication = publications.get(card["id"])
+        if localized and publication is None:
+            continue
+        if publication:
             rendered_card.update(title=publication.translation.title, absolute_url=publication.canonical_path)
         if rendered_card["photo__image"]:
             rendered_card["photo__image"] = imgproxy_url(

@@ -46,35 +46,17 @@
                 </li>
                 <li>
                     <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'about/' %}">{% translate "Про нас" %}</a>
-                </li>
-                <li>
-                    <a class="dropdown-item text-success no-decoration"
                        href="{% url 'feedback-form' %}">{% translate "Контакти" %}</a>
                 </li>
                 <li>
                     <hr class="dropdown-divider">
                 </li>
-                <li>
-                    <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'privacy_policy/' %}">{% translate "Політика конфіденційності" %}</a>
-                </li>
-                <li>
-                    <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}">{% translate "Політика cookies" %}</a>
-                </li>
-                <li>
-                    <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'terms/' %}">{% translate "Умови користування" %}</a>
-                </li>
-                <li>
-                    <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'publication_rules/' %}">{% translate "Правила публікацій" %}</a>
-                </li>
-                <li>
-                    <a class="dropdown-item text-success no-decoration"
-                       href="{% url 'django.contrib.flatpages.views.flatpage' 'adverts_rules/' %}">{% translate "Правила оголошень" %}</a>
-                </li>
+                {% for page in site_flatpage_links %}
+                    <li>
+                        <a class="dropdown-item text-success no-decoration"
+                           href="{{ page.url }}">{{ page.label }}</a>
+                    </li>
+                {% endfor %}
                 <li>
                     <button type="button"
                             class="dropdown-item text-success no-decoration"
@@ -152,9 +134,6 @@
             {% endif %}
         </div>
     </div>
-    <ul class="list-unstyled mb-0 mobile-bottom-nav__item">
-        {% include "helpers/language_switcher.html" with mobile=True %}
-    </ul>
 </div>
 <div class="wrapper flex-grow-1"></div>
 <footer class="page-footer site-footer bg-light d-none d-lg-block border-top border-success">
@@ -163,30 +142,11 @@
             <div class="col-3 mx-auto">
                 <p class="site-footer__heading text-uppercase h5">{% translate "Про нас" %}</p>
                 <ul class="list-unstyled">
-                    <li class="mb-1">
-                        <a href="{% url 'django.contrib.flatpages.views.flatpage' 'about/' %}"
-                           class="site-footer__link no-decoration">{% translate "Про нас" %}</a>
-                    </li>
-                    <li class="mb-1">
-                        <a href="{% url 'django.contrib.flatpages.views.flatpage' 'privacy_policy/' %}"
-                           class="site-footer__link no-decoration">{% translate "Політика конфіденційності" %}</a>
-                    </li>
-                    <li class="mb-1">
-                        <a href="{% url 'django.contrib.flatpages.views.flatpage' 'cookies_policy/' %}"
-                           class="site-footer__link no-decoration">{% translate "Політика cookies" %}</a>
-                    </li>
-                    <li class="mb-1">
-                        <a href="{% url 'django.contrib.flatpages.views.flatpage' 'terms/' %}"
-                           class="site-footer__link no-decoration">{% translate "Умови користування" %}</a>
-                    </li>
-                    <li class="mb-1">
-                        <a href="{% url 'django.contrib.flatpages.views.flatpage' 'publication_rules/' %}"
-                           class="site-footer__link no-decoration">{% translate "Правила публікацій" %}</a>
-                    </li>
-                    <li class="mb-1">
-                        <a href="{% url 'django.contrib.flatpages.views.flatpage' 'adverts_rules/' %}"
-                           class="site-footer__link no-decoration">{% translate "Правила оголошень" %}</a>
-                    </li>
+                    {% for page in site_flatpage_links %}
+                        <li class="mb-1">
+                            <a href="{{ page.url }}" class="site-footer__link no-decoration">{{ page.label }}</a>
+                        </li>
+                    {% endfor %}
                     <li class="mb-1">
                         <button type="button" class="cookie-settings-link" data-cookie-settings-open>{% translate "Налаштування cookies" %}</button>
                     </li>
