@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from api.v1.content.views import ContentTokenMixin
 from core.posts.models import Post
+from core.posts.original_editorial import DETAIL_VISIBILITY
 from core.registry.models import Company, Variety
 
 
@@ -65,11 +66,11 @@ class VarietyPublicationView(ContentTokenMixin, APIView):
 
         with transaction.atomic():
             variety = get_object_or_404(Variety.objects.select_for_update(), pk=variety_id)
-            publications = Post.objects.all()
+            publications = Post.objects.filter(DETAIL_VISIBILITY)
             if variety.publication_id is None:
                 # Keep the target from being deleted before the foreign key is saved.
-                publications = publications.select_for_update(no_key=True)
-            if not publications.filter(pk=publication_id).exists():
+                publications = publications.select_for_update(no_key=True, of=("self",))
+            if publications.filter(pk=publication_id).values_list("pk", flat=True).first() is None:
                 raise NotFound("Publication not found.")
 
             if variety.publication_id is None:

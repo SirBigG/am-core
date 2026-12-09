@@ -64,9 +64,37 @@ ALLOWED_TAGS = {
 }
 
 
-def clean_rich_text(value):
+ORIGINAL_MEDIA_TAGS = {"figure", "figcaption", "h1", "h6", "img", "mark", "small", "tfoot", "u"}
+
+
+def _content_url(value, *, original=False, image=False):
+    if not value or value.startswith("//") or any(char.isspace() or char == "\\" or ord(char) < 32 for char in value):
+        return False
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return False
+    if parts.scheme in {"https", "http"} or (parts.scheme == "mailto" and not image):
+        return True
+    return not parts.scheme and not parts.netloc and (original or value.startswith("/"))
+
+
+def _preserve_original_attributes(element, attributes):
+    for key in ("id", "class", "title", "alt"):
+        if key in attributes:
+            element.set(key, attributes[key])
+    for key in ("width", "height", "colspan", "rowspan"):
+        value = attributes.get(key, "")
+        if value.isascii() and value.isdecimal() and len(value) <= 4:
+            element.set(key, value)
+    if element.tag == "img" and _content_url(attributes.get("src"), original=True, image=True):
+        element.set("src", attributes["src"])
+
+
+def clean_rich_text(value, *, original=False):
     if not value:
         return ""
+    allowed = ALLOWED_TAGS | ORIGINAL_MEDIA_TAGS if original else ALLOWED_TAGS
     fragment = html.fragment_fromstring(value, create_parent="div")
     for element in list(fragment.iterdescendants()):
         tag = element.tag
@@ -75,22 +103,17 @@ def clean_rich_text(value):
                 element.drop_tree()
             else:
                 element.getparent().remove(element)
-        elif tag not in ALLOWED_TAGS:
+        elif tag not in allowed:
             element.drop_tag()
         else:
-            href = element.get("href", "") if tag == "a" else ""
+            attributes = dict(element.attrib)
             element.attrib.clear()
-            try:
-                parts = urlsplit(href)
-                if (
-                    parts.scheme in {"https", "http", "mailto"}
-                    or href.startswith("/")
-                    and not href.startswith("//")
-                    and not parts.netloc
-                ) and not any(char.isspace() or char == "\\" for char in href):
-                    element.set("href", href)
-            except ValueError:
-                pass
+            if tag == "a" and _content_url(attributes.get("href"), original=original):
+                element.set("href", attributes["href"])
+            if original:
+                _preserve_original_attributes(element, attributes)
+                if tag == "img" and not element.get("src"):
+                    element.drop_tree()
     return html.tostring(fragment, encoding="unicode")[5:-6]
 
 

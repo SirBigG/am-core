@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.contrib.sites.models import Site
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -95,6 +97,16 @@ class OriginalEditorialTests(TestCase):
         path = post.get_absolute_url()
         self.assertEqual(self.client.get(path).status_code, 404)
         self.assertEqual(self.client.get(reverse("gallery", args=[post.pk])).status_code, 404)
+        stranger = get_user_model().objects.create(email="stranger@example.test", is_active=True)
+        token = Token.objects.create(user=stranger)
+        listing = self.client.get(
+            reverse("content-post-list-create"), headers={"authorization": f"Token {token.key}"}
+        ).json()
+        self.assertNotIn(post.pk, {record["id"] for record in listing["results"]})
+        results = self.client.get(reverse("post-autocomplete"), {"q": "New article"}).json()["results"]
+        self.assertNotIn(str(post.pk), {result["id"] for result in results})
+        with self.assertRaises(CommandError):
+            call_command("check_original_editorial_rollback")
         with self.assertRaises(IntegrityError), transaction.atomic():
             Post.objects.filter(pk=post.pk).update(status=True)
         revision_id = body["editorial_revision_id"]
@@ -114,3 +126,56 @@ class OriginalEditorialTests(TestCase):
         self.assertEqual(self.client.get(path).status_code, 404)
         self.assertEqual(self.act(revision_id, "publish").status_code, 200)
         self.assertContains(self.client.get(path), "Draft content")
+
+    def test_publishing_after_taxonomy_movement_reuses_the_original_publication(self):
+        post = Post.objects.create(title="Original", text="Before", publisher=self.author, rubric=self.rubric)
+        old_url = post.get_absolute_url()
+        endpoint = reverse("content-post-detail", args=[post.pk])
+
+        def publish_changed(data):
+            result = self.client.patch(endpoint, data, content_type="application/json", **self.headers(editor=False))
+            revision_id = result.json()["editorial_revision_id"]
+            self.assertEqual(self.act(revision_id, "submit").status_code, 200)
+            self.assertEqual(
+                self.act(revision_id, "approve", confirm_language=True, content_language="uk").status_code, 200
+            )
+            self.assertEqual(self.act(revision_id, "publish").status_code, 200)
+            return revision_id
+
+        publish_changed(
+            {
+                "text": '<h2 id="diagram">Diagram</h2><p><img src="/media/diagram.jpg" alt="Diagram"></p><a href="#diagram">View</a>'
+            }
+        )
+        self.assertContains(self.client.get(old_url), 'src="/media/diagram.jpg"')
+        self.assertContains(self.client.get(old_url), 'href="#diagram"')
+        old_publication = SitePostPublication.objects.get(post=post)
+        destination = Category.objects.create(value="Orchard", slug="editorial-orchard", parent=self.rubric.parent)
+        last_id = publish_changed({"rubric": destination.pk, "review_original": True})
+        post.refresh_from_db()
+        self.assertNotEqual(post.absolute_url, old_url)
+        self.assertRedirects(self.client.get(old_url), post.absolute_url, status_code=301)
+        current = SitePostPublication.objects.get(post=post)
+        self.assertEqual(
+            (current.pk, current.canonical_path, current.category_id),
+            (old_publication.pk, post.absolute_url, destination.pk),
+        )
+
+        foreign = Site.objects.create(domain="foreign-original.example.test", name="Foreign")
+        SitePostPublication.objects.create(
+            site=foreign,
+            post=post,
+            approval=current.approval,
+            category=destination,
+            canonical_path=post.absolute_url,
+            content_locale="uk",
+            publish_at=current.publish_at,
+            enabled=True,
+        )
+        self.assertEqual(self.act(last_id, "unpublish").status_code, 403)
+        withdrawal = self.client.patch(
+            endpoint, {"status": False}, content_type="application/json", **self.headers(editor=False)
+        )
+        self.assertEqual(withdrawal.status_code, 403)
+        post.refresh_from_db()
+        self.assertTrue(post.status)

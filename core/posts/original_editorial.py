@@ -2,7 +2,7 @@
 model."""
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -85,7 +85,7 @@ def stage_original(*, post, actor, fields, new=False, activate=False):
     source = _original_digest(post)
     base = state.current_revision_id
     text = _text(post)
-    draft = (
+    draft = edits and (
         text.revisions.filter(
             status=LocalizedRevision.Status.DRAFT, created_by=actor, base_revision_id=base, source_digest=source
         )
@@ -95,7 +95,7 @@ def stage_original(*, post, actor, fields, new=False, activate=False):
     desired = (_revision_values(draft) if draft else current) | edits
     for key in ("text", "sources"):
         if new or (key in edits and desired[key] != current[key]):
-            desired[key] = clean_rich_text(desired[key] or "") or (None if key == "sources" else "")
+            desired[key] = clean_rich_text(desired[key] or "", original=True) or (None if key == "sources" else "")
     if not draft and desired == current and not (new or activate):
         return None
     if not desired["title"].strip() or not desired["text"].strip():
@@ -121,9 +121,16 @@ def save_original_fields(post, actor, values):
     # Withdrawal remains immediate for an authorized legacy writer. Enabling a
     # previously inactive article requires publishing an approved revision.
     if not requested_status and post.status:
+        _require_local_publication(post)
         values["status"] = False
         OriginalArticle.objects.filter(post=post).update(legacy_detail=False)
     return revision
+
+
+def _require_local_publication(post):
+    site_id = getattr(settings, "SITE_ID", None)
+    if SitePostPublication.objects.filter(post=post, enabled=True).exclude(site_id=site_id).exists():
+        raise PermissionDenied(_("Reconcile this original’s publications on the other sites first."))
 
 
 def _publish_original(post, state, revision):
@@ -132,15 +139,23 @@ def _publish_original(post, state, revision):
         raise TranslationConflict(_("Configure the current publication site first."))
     if not post.rubric.parent_id or not public_categories().filter(pk=post.rubric_id).exists():
         raise TranslationConflict(_("Choose an article category that has a public route."))
+    _require_local_publication(post)
     originals = SitePostPublication.objects.filter(post=post, translation__isnull=True)
-    if originals.filter(enabled=True).exclude(site_id=site_id).exists():
-        raise TranslationConflict(_("Reconcile this original’s publications on the other sites first."))
-    current = originals.filter(site_id=site_id, canonical_path=post.get_absolute_url()).first()
+    canonical_path = post.get_absolute_url()
+    site_originals = list(originals.filter(site_id=site_id).order_by("pk"))
+    current = next((item for item in site_originals if item.canonical_path == canonical_path), None)
+    if current is None and site_originals:
+        if len(site_originals) != 1:
+            raise TranslationConflict(_("Reconcile the existing original publication addresses first."))
+        current = site_originals[0]
     conflict = SitePostPublication.objects.filter(site_id=site_id, post=post, content_locale=revision.reviewed_locale)
     if current:
         conflict = conflict.exclude(pk=current.pk)
     if conflict.exists():
         raise TranslationConflict(_("This language already has a separate publication for the article."))
+    occupied_path = SitePostPublication.objects.filter(site_id=site_id, canonical_path=canonical_path)
+    if occupied_path.exclude(pk=current.pk if current else None).exists():
+        raise TranslationConflict(_("The canonical address belongs to a different publication."))
 
     fields = _revision_values(revision)
     first_publication = state.awaiting_first_publication
@@ -166,18 +181,20 @@ def _publish_original(post, state, revision):
             "provenance": {"original_revision": revision.pk, "mixed_language": revision.mixed_language},
         },
     )
-    SitePostPublication.objects.update_or_create(
-        site_id=site_id,
-        canonical_path=post.get_absolute_url(),
-        defaults={
-            "post": post,
-            "approval": approval,
-            "category_id": post.rubric_id,
-            "content_locale": revision.reviewed_locale,
-            "enabled": True,
-            "publish_at": timezone.now(),
-        },
-    )
+    publication_fields = {
+        "canonical_path": canonical_path,
+        "approval": approval,
+        "category_id": post.rubric_id,
+        "content_locale": revision.reviewed_locale,
+        "enabled": True,
+        "publish_at": timezone.now(),
+    }
+    if current:
+        for field, value in publication_fields.items():
+            setattr(current, field, value)
+        current.save(update_fields=publication_fields)
+    else:
+        SitePostPublication.objects.create(site_id=site_id, post=post, **publication_fields)
 
 
 @transaction.atomic
@@ -187,11 +204,16 @@ def change_original(*, actor, revision_id, action, confirm_language=False, conte
     revision = LocalizedRevision.objects.select_for_update().get(pk=revision_id)
     if action != "submit" or not actor.is_active or revision.created_by_id != actor.pk:
         require_access(
-            actor, post, publishing=action in {"publish", "unpublish"}, review=action in {"approve", "reject"}
+            actor,
+            post,
+            publishing=action in {"publish", "unpublish"},
+            review=action in {"approve", "reject"},
+            reading=action == "submit",
         )
     state = OriginalArticle.objects.get(post=post)
     status = LocalizedRevision.Status
     if action == "unpublish" and state.current_revision_id == revision.pk and not state.awaiting_first_publication:
+        _require_local_publication(post)
         post.status = False
         post.save(update_fields=["status"])
         OriginalArticle.objects.filter(pk=state.pk).update(legacy_detail=False)

@@ -59,7 +59,10 @@ def backfill_originals(apps, schema_editor):
 
 def revert_originals(apps, schema_editor):
     database = schema_editor.connection.alias
-    apps.get_model("posts", "OriginalArticle").objects.using(database).all().delete()
+    originals = apps.get_model("posts", "OriginalArticle").objects.using(database)
+    if originals.filter(legacy_detail=False, post__status=False).exists():
+        raise RuntimeError("Older public views would expose private originals. See the localization rollback guide.")
+    originals.all().delete()
     apps.get_model("posts", "LocalizedText").objects.using(database).filter(locale="und", post__isnull=False).delete()
 
 

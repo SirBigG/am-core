@@ -126,8 +126,8 @@ class LocalizedRevisionAdmin(admin.ModelAdmin):
                 **self.admin_site.each_context(request),
                 "title": _("Preview translation"),
                 "revision": revision,
-                "preview_body": clean_rich_text(revision.body),
-                "preview_sources": clean_rich_text(revision.sources),
+                "preview_body": clean_rich_text(revision.body, original=revision.text.locale == "und"),
+                "preview_sources": clean_rich_text(revision.sources, original=revision.text.locale == "und"),
             },
         )
         response["X-Robots-Tag"] = "noindex, nofollow"

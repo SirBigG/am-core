@@ -526,10 +526,10 @@ class GalleryView(ListView):
 
 
 class PostAutocomplete(autocomplete.Select2QuerySetView):
-    """Return locations queryset."""
+    """Return articles eligible for anonymous discovery."""
 
     def get_queryset(self):
-        qs = Post.objects.prefetch_related("rubric").all()
+        qs = Post.objects.prefetch_related("rubric").filter(DETAIL_VISIBILITY)
         if self.q:
             qs = qs.filter(title__icontains=self.q)
         return qs

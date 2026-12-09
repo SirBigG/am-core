@@ -71,7 +71,7 @@ class AdminPostForm(forms.ModelForm):
 
     def clean_text(self):
         body = self.cleaned_data["text"]
-        if "text" in self.changed_data and not clean_rich_text(body).strip():
+        if "text" in self.changed_data and not clean_rich_text(body, original=True).strip():
             raise forms.ValidationError("A title and body are required.")
         return body
 

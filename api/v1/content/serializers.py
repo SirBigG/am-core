@@ -97,7 +97,7 @@ class ContentPostSerializer(serializers.ModelSerializer):
         }
 
     def validate_text(self, body):
-        if not clean_rich_text(body).strip():
+        if not clean_rich_text(body, original=True).strip():
             raise serializers.ValidationError("A title and body are required.")
         return body
 

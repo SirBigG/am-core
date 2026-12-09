@@ -92,7 +92,7 @@ class UserPostSerializer(AbsoluteUrlMixin, serializers.ModelSerializer):
     title = serializers.CharField(max_length=500)
     text = serializers.CharField()
     source = serializers.CharField(max_length=250, required=False)
-    status = serializers.BooleanField(default=0)
+    status = serializers.BooleanField(required=False)
     url = serializers.SerializerMethodField("get_abs_url")
     rubric = CategoryPKRelatedField(queryset=Category.objects.filter(level=1))
     photo = PhotoSerializer(source="photo.first", read_only=True)
@@ -101,6 +101,7 @@ class UserPostSerializer(AbsoluteUrlMixin, serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = (
+            "id",
             "title",
             "text",
             "source",
@@ -112,9 +113,15 @@ class UserPostSerializer(AbsoluteUrlMixin, serializers.ModelSerializer):
         )
 
     def validate_text(self, body):
-        if not clean_rich_text(body).strip():
+        if not clean_rich_text(body, original=True).strip():
             raise serializers.ValidationError("A title and body are required.")
         return body
+
+    def validate(self, attrs):
+        # DRF treats omitted multipart checkboxes as false by default.
+        if "status" not in self.initial_data:
+            attrs.pop("status", None)
+        return attrs
 
     def get_abs_url(self, instance):
         return instance.get_absolute_url() if instance.status else ""
