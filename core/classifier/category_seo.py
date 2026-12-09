@@ -238,7 +238,8 @@ def category_page_seo(request, category, *, canonical_page=None):
     locale = request.LANGUAGE_CODE
     seo = CategorySEO([category_id], site_id=get_current_site(request).pk, extra_locales=(locale,))
     variant = seo.variant(category_id, locale)
-    list_mode = request.resolver_match.url_name == "posts-list-child"
+    match = request.resolver_match
+    list_mode = match.url_name == "posts-list-child"
     canonical = variant.canonical_url
     landing = unquote(_category_paths(category, locale)[0]) == request.path
     if locale == seo.primary:
@@ -247,8 +248,10 @@ def category_page_seo(request, category, *, canonical_page=None):
             canonical = None
         indexable = variant.eligible and (landing or list_mode) and (not request.GET or bool(canonical_page))
     else:
-        if list_mode and canonical and canonical_page:
-            canonical += f"list/?page={canonical_page}"
+        if list_mode and canonical_page:
+            with override(locale):
+                list_path = reverse(match.url_name, kwargs=match.kwargs)
+            canonical = _absolute(f"{list_path}?page={canonical_page}")
         indexable = variant.eligible and ((landing and not request.GET) or (list_mode and bool(canonical_page)))
     alternates = seo.alternatives(category_id) if indexable and landing and not request.GET else ()
     return {

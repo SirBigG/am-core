@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
@@ -23,6 +24,7 @@ from core.classifier.publication_checks import SiteCategoryConfiguration, SiteCo
 from core.posts.localized_content import change_translation, eligible_translation_publications, import_translation
 from core.posts.models import GuideSection, GuideSectionArticle
 from core.posts.publication_checks import SitePostPublication
+from core.posts.views import PostList
 from core.utils.localization import content_language_choices
 from core.utils.tests.factories import CategoryFactory, PostFactory, StaffUserFactory
 
@@ -238,11 +240,37 @@ class CategorySEOTests(APITestCase):
         self.assertEqual(self.metadata("/en" + path + "?country=ukraine"), (self.url(path, "en"), "noindex,follow", {}))
         self.assertEqual(self.metadata("/en" + path + "list/"), (self.url(path, "en"), "noindex,follow", {}))
         self.assertNotIn(self.url(path + "list/", "en"), self.sitemap())
-        for _ in range(51):
-            self.publish(PostFactory(rubric=self.catalog), "en")
-        paginated = "/en" + path + "list/?page=2"
-        self.assertEqual(self.metadata(paginated), ("https://testserver" + paginated, "index,follow", {}))
-        self.assertNotIn("https://testserver" + paginated, self.sitemap())
+
+    @patch.object(PostList, "paginate_by", 2)
+    def test_paginated_category_list_canonicals_resolve_for_each_level_and_locale(self):
+        lists = (
+            (self.parent, "/plants/carrots/list/"),
+            (self.catalog, "/carrots/varieties/list/"),
+        )
+        canonicals = set()
+        for category, list_path in lists:
+            for locale in ("en", "es"):
+                self.translate(category, locale)
+                self.enable(category, locale)
+            for post in PostFactory.create_batch(3, rubric=category):
+                for locale in ("en", "es"):
+                    self.publish(post, locale)
+
+            for locale in self.locales:
+                with self.subTest(category=category.slug, locale=locale):
+                    url = self.url(list_path + "?page=2", locale)
+                    canonical, robots, alternates = self.metadata(url)
+                    self.assertEqual(robots, "index,follow")
+                    self.assertEqual(alternates, {})
+                    response = self.client.get(canonical)
+                    self.assertEqual(response.status_code, 200, canonical)
+                    self.assertEqual(response.context["page_obj"].number, 2)
+                    self.assertEqual(canonical, url)
+                    canonicals.add(canonical)
+        self.assertTrue(canonicals.isdisjoint(self.sitemap()))
+        self.parent.seo_configurations.filter(locale="en").update(index_enabled=False)
+        url = self.url("/plants/carrots/list/?page=2", "en")
+        self.assertEqual(self.metadata(url), (url, "noindex,follow", {}))
 
     def test_actual_parent_catalog_and_guide_publications_define_content(self):
         for category in (self.root, self.parent, self.catalog):
