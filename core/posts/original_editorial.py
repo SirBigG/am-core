@@ -118,12 +118,9 @@ def save_original_fields(post, actor, values):
     )
     for key in MATERIAL_FIELDS:
         values.pop(key, None)
-    # Withdrawal remains immediate for an authorized legacy writer. Enabling a
-    # previously inactive article requires publishing an approved revision.
     if not requested_status and post.status:
-        _require_local_publication(post)
-        values["status"] = False
-        OriginalArticle.objects.filter(post=post).update(legacy_detail=False)
+        require_access(actor, post, publishing=True)
+        _withdraw_original(post)
     return revision
 
 
@@ -131,6 +128,16 @@ def _require_local_publication(post):
     site_id = getattr(settings, "SITE_ID", None)
     if SitePostPublication.objects.filter(post=post, enabled=True).exclude(site_id=site_id).exists():
         raise PermissionDenied(_("Reconcile this original’s publications on the other sites first."))
+
+
+def _withdraw_original(post):
+    _require_local_publication(post)
+    post.status = False
+    post.save(update_fields=["status"])
+    OriginalArticle.objects.filter(post=post).update(legacy_detail=False)
+    SitePostPublication.objects.filter(site_id=settings.SITE_ID, post=post, translation__isnull=True).update(
+        enabled=False
+    )
 
 
 def _publish_original(post, state, revision):
@@ -213,13 +220,7 @@ def change_original(*, actor, revision_id, action, confirm_language=False, conte
     state = OriginalArticle.objects.get(post=post)
     status = LocalizedRevision.Status
     if action == "unpublish" and state.current_revision_id == revision.pk and not state.awaiting_first_publication:
-        _require_local_publication(post)
-        post.status = False
-        post.save(update_fields=["status"])
-        OriginalArticle.objects.filter(pk=state.pk).update(legacy_detail=False)
-        SitePostPublication.objects.filter(site_id=settings.SITE_ID, post=post, translation__isnull=True).update(
-            enabled=False
-        )
+        _withdraw_original(post)
         return revision
     if action == "publish" and state.current_revision_id == revision.pk and revision.status == status.APPROVED:
         if not post.status:
