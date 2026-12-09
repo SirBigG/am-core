@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 from django.views.generic import DetailView, ListView, TemplateView
 
+from core.classifier.localized_display import category_display_names, prefetch_category_display
 from core.classifier.models import Category, Region
 from core.posts.category_attributes import get_public_category_attribute_groups
 from core.posts.crop_hub import hub_market_categories
@@ -38,9 +39,9 @@ def selected_region(request):
 
 def category_navigation():
     labels = dict(MarketPage.objects.exclude(category=None).values_list("category_id", "label"))
-    categories = list(market_categories())
+    categories = list(category_display_names(market_categories()))
     for category in categories:
-        category.market_label = labels.get(category.pk) or category.value
+        category.market_label = labels.get(category.pk) or category.display_value
     return categories
 
 
@@ -145,7 +146,7 @@ class MarketListView(PaginatedCanonicalMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         page = MarketPage.objects.filter(category=self.category).first()
-        label = (page.label if page else "") or (self.category.value if self.category else "Агромаркет")
+        label = (page.label if page else "") or (self.category.display_name if self.category else "Агромаркет")
         heading = (page.heading if page else "") or (
             f"{label}: пропозиції продавців" if self.category else "Агромаркет"
         )
@@ -189,7 +190,10 @@ class MarketListView(PaginatedCanonicalMixin, ListView):
                 code = group["currency_code"]
                 group["currency"] = labels.get(code, code) or "Валюта не вказана"
             context["market_ranges"] = ranges
-        context["varieties"] = [summarize_offers(post) for post in context["varieties"]]
+        varieties = list(context["varieties"])
+        if not self.category:
+            prefetch_category_display([post.rubric for post in varieties])
+        context["varieties"] = [summarize_offers(post) for post in varieties]
         return context
 
 

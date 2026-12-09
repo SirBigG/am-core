@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import DetailView, FormView, ListView, TemplateView, UpdateView, View
 
+from core.classifier.localized_display import category_display_names
 from core.classifier.models import Category
 from core.utils.mixins import PaginatedCanonicalMixin
 
@@ -118,7 +119,7 @@ class AdvertListView(PaginatedCanonicalMixin, ListView):
         choices = categories.filter(level=1)
         if self.selected_category:
             choices = choices | categories.filter(pk=self.selected_category.pk)
-        context["advert_categories"] = choices.order_by("value", "pk")
+        context["advert_categories"] = category_display_names(choices).order_by("display_value", "pk")
         context["selected_category"] = self.selected_category
         return context
 

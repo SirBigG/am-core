@@ -80,6 +80,10 @@ before attachment, isolating other domain objects that may share legacy metadata
 old metadata rows are retained. Repeating unchanged SEO does not create another
 metadata row. Rich text is trusted editorial HTML, as in admin.
 
+### Category translations
+
+The management endpoints accept a `translations` object keyed by a configured non-default language. Each entry can contain `value`, `title`, `description`, `h1`, and `text`. For example, a PATCH with `{"translations":{"en":{"value":"Carrots"},"es":null}}` saves the English name and removes the Spanish translation. Other languages and omitted fields retain their existing values. A blank field falls back to the Ukrainian value when displayed. The original `value` and `seo` fields remain the source for Ukrainian.
+
 ### Moves and URL preservation
 
 PATCH `parent` to move a category or `slug` to rename its URL identity. The API

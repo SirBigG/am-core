@@ -6,10 +6,10 @@
             {% for item in menu_items %}
                 {% if slug and slug == item.slug %}
                     <a class="nav-item nav-link active"
-                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.value }}</a>
+                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.display_value }}</a>
                 {% else %}
                     <a class="nav-item nav-link"
-                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.value }}</a>
+                       href="{{ item.absolute_url|category_navigation_path }}">{{ item.display_value }}</a>
                 {% endif %}
             {% endfor %}
         </div>

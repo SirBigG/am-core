@@ -22,7 +22,7 @@
 {% endblock page_title_right %}
 {% block content %}
     <details class="mb-3">
-        <summary class="btn btn-outline-success">{% translate "Фільтр" %}{% if selected_category %} · {{ selected_category.value }}{% endif %}</summary>
+        <summary class="btn btn-outline-success">{% translate "Фільтр" %}{% if selected_category %} · {{ selected_category.display_name }}{% endif %}</summary>
         <form method="get"
               action="{% url 'adverts:list' %}"
               class="d-flex flex-wrap align-items-end gap-2 mt-3 p-3 border rounded bg-white">
@@ -32,7 +32,7 @@
                     <option value="">{% translate "Усі категорії" %}</option>
                     {% for category in advert_categories %}
                         <option value="{{ category.slug }}"
-                                {% if category == selected_category %} selected{% endif %}>{{ category.value }}</option>
+                                {% if category == selected_category %} selected{% endif %}>{{ category.display_value }}</option>
                     {% endfor %}
                 </select>
             </div>

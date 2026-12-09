@@ -1,8 +1,11 @@
+from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank, TrigramSimilarity
-from django.db.models import Case, Count, F, FloatField, IntegerField, Q, Value, When
+from django.db.models import Case, Count, F, FloatField, IntegerField, OuterRef, Q, Value, When
+
+from core.classifier.localized_display import translated_category_name
 
 from .inputs import MAX_QUERY_LENGTH
-from .models import SearchDocument, SearchIndexState
+from .models import ResourceType, SearchDocument, SearchIndexState
 from .sources import normalize, visible_documents
 
 
@@ -14,6 +17,13 @@ def search_documents(query, *, archive=False, locale=None):
         return documents.none()
     tsquery = SearchQuery(query, config="simple", search_type="plain")
     candidates = Q(search_vector=tsquery) | Q(normalized_title=query)
+    if locale and locale != settings.LANGUAGE_CODE:
+        documents = documents.annotate(
+            localized_category_name=Case(
+                When(resource_type=ResourceType.CATEGORY, then=translated_category_name(OuterRef("source_id"), locale))
+            )
+        )
+        candidates |= Q(localized_category_name__icontains=query)
     # Both operators have GIN paths. No unbounded icontains scan on bodies.
     if len(query) >= 3:
         candidates |= Q(normalized_title__trigram_similar=query) | Q(normalized_title__contains=query)

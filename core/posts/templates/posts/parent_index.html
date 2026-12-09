@@ -2,23 +2,23 @@
 {% load i18n %}
 {% load post_extras cache static %}
 {% block title %}
-    {% if category.meta %}
-        {{ category.meta.title }}
+    {% if category.display_meta %}
+        {{ category.display_meta.title }}
     {% else %}
-        {{ category.value }}
+        {{ category.display_name }}
     {% endif %}
 {% endblock title %}
 {% block meta_description %}
-    {% if category.meta %}
-        {{ category.meta.description }}
+    {% if category.display_meta %}
+        {{ category.display_meta.description }}
     {% else %}
-        {{ category.value }}
+        {{ category.display_name }}
     {% endif %}
 {% endblock meta_description %}
 {% block extra_meta %}
-    <meta content="{% if category.meta %}{{ category.meta.title }}{% else %}{{ category.value }}{% endif %}"
+    <meta content="{% if category.display_meta %}{{ category.display_meta.title }}{% else %}{{ category.display_name }}{% endif %}"
           property="og:title">
-    <meta content="{% if category.meta %}{{ category.meta.description }}{% else %}{{ category.value }}{% endif %}"
+    <meta content="{% if category.display_meta %}{{ category.display_meta.description }}{% else %}{{ category.display_name }}{% endif %}"
           property="og:description">
     {% if category.image %}
         <meta content="{% full_url category.image.url %}" property="og:image">
@@ -28,22 +28,26 @@
     <meta content="{{ page_canonical_url }}" property="og:url">
     <meta content="AgroMega.in.ua" property="og:site_name">
     <script type="application/ld+json">{% breadcrumb_structured_data category %}</script>
-    <script type="application/ld+json">{% collection_structured_data category.value object_list|localized_post_cards %}</script>
+    <script type="application/ld+json">{% collection_structured_data category.display_name object_list|localized_post_cards %}</script>
 {% endblock extra_meta %}
 {% block scripts %}
     <script async src="{% static "posts/j-index.js" %}"></script>
     <link rel="stylesheet" href="{% static "posts/list.css" %}">
 {% endblock scripts %}
 {% block second_menu %}
-    {% cache 3600 'posts_second_menu' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
+    {% if site_language == site_original_language %}
+        {% cache 3600 'posts_second_menu' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
+        {% second_menu view.kwargs.parent category.slug %}
+    {% endcache %}
+{% else %}
     {% second_menu view.kwargs.parent category.slug %}
-{% endcache %}
+{% endif %}
 {% endblock second_menu %}
 {% block page_title %}
-    {% if category.meta and category.meta.h1 %}
-        {{ category.meta.h1 }}
+    {% if category.display_meta and category.display_meta.h1 %}
+        {{ category.display_meta.h1 }}
     {% else %}
-        {{ category.value }}
+        {{ category.display_name }}
     {% endif %}
 {% endblock page_title %}
 {% block page_header %}
@@ -54,20 +58,24 @@
     <div class="site-catalog-shell">
         <header class="site-catalog-hero">
             <div class="site-catalog-hero__breadcrumbs">
-                {% cache 3600 'posts_breadcrumbs' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
+                {% if site_language == site_original_language %}
+                    {% cache 3600 'posts_breadcrumbs' request.LANGUAGE_CODE view.kwargs.parent category.slug %}
+                    {% breadcrumbs category %}
+                {% endcache %}
+            {% else %}
                 {% breadcrumbs category %}
-            {% endcache %}
+            {% endif %}
         </div>
         <p class="site-catalog-hero__eyebrow">{% translate "Каталог матеріалів" %}</p>
         <h1 class="site-catalog-hero__title">
-            {% if category.meta and category.meta.h1 %}
-                {{ category.meta.h1 }}
+            {% if category.display_meta and category.display_meta.h1 %}
+                {{ category.display_meta.h1 }}
             {% else %}
-                {{ category.value }}
+                {{ category.display_name }}
             {% endif %}
         </h1>
-        {% if category.meta and category.meta.text %}
-            <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
+        {% if category.display_meta and category.display_meta.text %}
+            <div class="site-catalog-hero__text site-article-body">{{ category.display_meta.text|safe }}</div>
         {% else %}
             <p class="site-catalog-hero__text">{% translate "Перегляньте корисні матеріали й пов'язані записи в цій категорії." %}</p>
         {% endif %}

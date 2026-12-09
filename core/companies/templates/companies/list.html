@@ -29,7 +29,7 @@
                 <select name="category" class="form-select">
                     <option value="">{% translate "Усі категорії" %}</option>
                     {% for item in company_categories %}<option value="{{ item.slug }}"
-        {% if request.GET.category == item.slug %} selected{% endif %}>{{ item.value }}</option>{% endfor %}
+        {% if request.GET.category == item.slug %} selected{% endif %}>{{ item.display_value }}</option>{% endfor %}
                 </select>
             </label>
             <label class="site-form-label">

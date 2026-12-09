@@ -4,6 +4,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files import File
 from django.db import models
+from django.utils.functional import cached_property
+from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from mptt.models import MPTTModel, TreeForeignKey
 from PIL import Image
@@ -156,6 +158,34 @@ class Category(MPTTModel):
     def __str__(self):
         return self.value
 
+    @cached_property
+    def _translations_by_locale(self):
+        return {item.locale: item for item in self.translations.all()} if self.pk else {}
+
+    def _display_translation(self):
+        locale = get_language()
+        if locale and locale != settings.LANGUAGE_CODE:
+            return self._translations_by_locale.get(locale)
+        return None
+
+    @property
+    def display_name(self):
+        translated = self._display_translation()
+        return (translated.value or self.value) if translated else self.value
+
+    @property
+    def display_meta(self):
+        translated = self._display_translation()
+        if not translated:
+            return self.meta
+        metadata = {
+            field: getattr(translated, field) or getattr(self.meta, field, None)
+            for field in ("title", "description", "h1", "text")
+        }
+        for field in ("title", "description"):
+            metadata[field] = metadata[field] or self.display_name
+        return metadata
+
     def get_absolute_url(self):
         return "/%s/" % "/".join(self.get_ancestors(include_self=True).values_list("slug", flat=True)[1:])
 
@@ -182,6 +212,29 @@ class Category(MPTTModel):
             self.image = File(output, name=self.image.name)
         super().save(*args, **kwargs)
         Category.objects.filter(pk=self.pk).update(absolute_url=self.get_absolute_url())
+
+
+def category_translation_languages():
+    return [(code, label) for code, label in settings.LANGUAGES if code != settings.LANGUAGE_CODE]
+
+
+class CategoryTranslation(models.Model):
+    category = models.ForeignKey(Category, related_name="translations", on_delete=models.CASCADE)
+    locale = models.CharField(max_length=35, choices=category_translation_languages, verbose_name=_("language"))
+    value = models.CharField(max_length=250, blank=True, verbose_name=_("category value"))
+    title = models.CharField(max_length=255, blank=True, verbose_name=_("meta title"))
+    description = models.CharField(max_length=255, blank=True, verbose_name=_("meta description"))
+    h1 = models.CharField(max_length=255, blank=True, verbose_name=_("h1 tag"))
+    text = models.TextField(max_length=200000, blank=True, verbose_name=_("meta text"))
+
+    class Meta:
+        verbose_name = _("category translation")
+        verbose_name_plural = _("category translations")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("category", "locale"), name="classifier_category_translation_locale_unique"
+            ),
+        ]
 
 
 class CategoryURLRedirect(models.Model):

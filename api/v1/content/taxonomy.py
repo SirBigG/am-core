@@ -12,7 +12,14 @@ from rest_framework import serializers
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateAPIView
 from rest_framework.validators import UniqueValidator
 
-from core.classifier.models import Category, CategoryHub, CategoryHubSection, CategoryURLRedirect
+from core.classifier.models import (
+    Category,
+    CategoryHub,
+    CategoryHubSection,
+    CategoryTranslation,
+    CategoryURLRedirect,
+    category_translation_languages,
+)
 from core.posts.models import Post
 from core.services.models import MetaData
 
@@ -64,10 +71,33 @@ class CategorySEOSerializer(StrictFieldsMixin, serializers.Serializer):
     text = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=200000)
 
 
+class CategoryTranslationSerializer(StrictFieldsMixin, serializers.ModelSerializer):
+    class Meta:
+        model = CategoryTranslation
+        fields = ("value", "title", "description", "h1", "text")
+
+
+class CategoryTranslationsField(serializers.DictField):
+    child = CategoryTranslationSerializer(allow_null=True)
+
+    def get_attribute(self, instance):
+        return {item.locale: item for item in instance.translations.all()}
+
+    def to_internal_value(self, data):
+        translations = super().to_internal_value(data)
+        unsupported = translations.keys() - dict(category_translation_languages()).keys()
+        if unsupported:
+            raise serializers.ValidationError(
+                {locale: "Select an enabled translation language." for locale in unsupported}
+            )
+        return translations
+
+
 class CategorySetupSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     slug = serializers.SlugField(max_length=250, validators=[UniqueValidator(queryset=Category.objects.all())])
     seo = CategorySEOSerializer(source="meta", required=False, allow_null=True)
     url = serializers.CharField(source="absolute_url", read_only=True)
+    translations = CategoryTranslationsField(required=False)
 
     def validate_slug(self, value):
         if value in reserved_slugs() and (not self.instance or self.instance.slug != value):
@@ -97,13 +127,25 @@ class CategorySetupSerializer(StrictFieldsMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ("id", "slug", "value", "parent", "is_active", "presentation_mode", "seo", "url", "level")
+        fields = (
+            "id",
+            "slug",
+            "value",
+            "parent",
+            "is_active",
+            "presentation_mode",
+            "seo",
+            "translations",
+            "url",
+            "level",
+        )
         read_only_fields = ("level",)
 
 
 def save_category(serializer, request):
     creating = serializer.instance is None
     data = dict(serializer.validated_data)
+    translations = data.pop("translations", {})
     seo_present = "meta" in data
     seo = data.pop("meta", None)
     category = serializer.instance or Category()
@@ -169,13 +211,20 @@ def save_category(serializer, request):
         if fields:
             Category.objects.filter(pk=category.pk).update(**fields)
     category.refresh_from_db()
+    for locale, fields in translations.items():
+        if fields is None:
+            category.translations.filter(locale=locale).delete()
+        elif fields:
+            category.translations.update_or_create(locale=locale, defaults=fields)
     CategoryHub.objects.update(updated=timezone.now())
     audit(request, category, ADDITION if creating else CHANGE, serializer.validated_data)
     serializer.instance = category
 
 
 class CategorySetupList(CropSetupAccess, ListCreateAPIView):
-    queryset = Category.objects.select_related("meta", "parent").order_by("tree_id", "lft")
+    queryset = (
+        Category.objects.select_related("meta", "parent").prefetch_related("translations").order_by("tree_id", "lft")
+    )
     serializer_class = CategorySetupSerializer
     pagination_class = ContentPagination
 
@@ -208,7 +257,7 @@ class CategorySetupList(CropSetupAccess, ListCreateAPIView):
 
 
 class CategorySetupDetail(CropSetupAccess, RetrieveUpdateAPIView):
-    queryset = Category.objects.select_related("meta", "parent")
+    queryset = Category.objects.select_related("meta", "parent").prefetch_related("translations")
     serializer_class = CategorySetupSerializer
     http_method_names = ("get", "patch", "head", "options")
 

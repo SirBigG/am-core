@@ -50,7 +50,7 @@
                                     <option value="">{% translate "Усі категорії" %}</option>
                                     {% for category in offer_categories %}
                                         <option value="{{ category.slug }}"
-                                                {% if category.slug == selected_category %}selected{% endif %}>{{ category.value }}</option>
+                                                {% if category.slug == selected_category %}selected{% endif %}>{{ category.display_value }}</option>
                                     {% endfor %}
                                 </select>
                             </div>

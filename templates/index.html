@@ -108,7 +108,7 @@
                                             <span class="home-card__media">
                                                 <img class="home-card__image"
                                                      src="{{ category.image.url }}"
-                                                     alt="{{ category.value }} фото"
+                                                     alt="{{ category.display_name }} фото"
                                                      loading="lazy"
                                                      decoding="async"
                                                      width="200"
@@ -116,7 +116,7 @@
                                             </span>
                                         {% endif %}
                                         <span class="home-card__body">
-                                            <span class="home-card__title">{{ category.value }}</span>
+                                            <span class="home-card__title">{{ category.display_name }}</span>
                                         </span>
                                     </a>
                                 </article>

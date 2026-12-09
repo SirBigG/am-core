@@ -17,6 +17,7 @@ from core.classifier.models import (
     CategoryAIProfile,
     CategoryHub,
     CategoryHubSection,
+    CategoryTranslation,
     Country,
     Location,
     Region,
@@ -25,6 +26,25 @@ from core.posts.guide_admin_permissions import guide_placements_in_category_tree
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_sections
 from core.posts.models import GuideSection, GuideSectionArticle, Post
 from core.posts.templatetags.post_extras import full_url
+
+
+class CategoryTranslationInline(admin.StackedInline):
+    model = CategoryTranslation
+    extra = 0
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.has_perm("classifier.view_category") or self.has_change_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.has_perm("classifier.change_category")
+
+    def has_add_permission(self, request, obj=None):
+        if obj is None:
+            return request.user.has_perm("classifier.add_category")
+        return self.has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return self.has_change_permission(request, obj)
 
 
 class CategoryAIProfileInline(admin.StackedInline):
@@ -107,8 +127,13 @@ class CategoryHubAdmin(admin.ModelAdmin):
     def get_urls(self):
         from core.catalog.block_admin import hub_blocks_view
 
-        return [path("<int:hub_id>/catalog-blocks/", self.admin_site.admin_view(
-            lambda request, hub_id: hub_blocks_view(self, request, hub_id)), name="classifier_categoryhub_catalog_blocks")] + super().get_urls()
+        return [
+            path(
+                "<int:hub_id>/catalog-blocks/",
+                self.admin_site.admin_view(lambda request, hub_id: hub_blocks_view(self, request, hub_id)),
+                name="classifier_categoryhub_catalog_blocks",
+            )
+        ] + super().get_urls()
 
     list_display = ("category", "is_active", "site", "locale", "updated")
     list_filter = ("is_active", "site", "locale")
@@ -128,7 +153,7 @@ class CategoryAdmin(DraggableMPTTAdmin, admin.ModelAdmin):
     list_display = ("tree_actions", "indented_title", "slug", "is_active", "is_diary_species_parent")
     list_filter = ("is_active", "is_diary_species_parent", "is_for_user")
     search_fields = ["value", "slug"]
-    inlines = (CategoryAIProfileInline, GuideSectionInline, CategoryHubInline)
+    inlines = (CategoryTranslationInline, CategoryAIProfileInline, GuideSectionInline, CategoryHubInline)
 
     def has_guide_preview_permission(self, request, obj=None):
         section_admin = self.admin_site.get_model_admin(GuideSection)

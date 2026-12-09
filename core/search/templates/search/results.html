@@ -59,7 +59,7 @@
                     <article class="search-result">
                         <span class="search-result__type">{{ result.get_resource_type_display }}</span>
                         <h2 class="search-result__title">
-                            <a href="{% if result.resource_type == 'category' %}{{ result.canonical_url|category_navigation_path }}{% else %}{{ result.canonical_url }}{% endif %}">{{ result.title }}</a>
+                            <a href="{% if result.resource_type == 'category' %}{{ result.canonical_url|category_navigation_path }}{% else %}{{ result.canonical_url }}{% endif %}">{{ result.localized_category_name|default:result.title }}</a>
                         </h2>
                         {% if result.summary %}<p class="search-result__summary">{{ result.summary }}</p>{% endif %}
                         {% if result.market %}

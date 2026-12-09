@@ -12,6 +12,7 @@ from django.utils.translation import get_language, get_language_from_path
 from lxml import etree, html
 
 from core.adverts.models import Advert
+from core.classifier.localized_display import category_display_names, prefetch_category_display
 from core.classifier.models import Category
 from core.posts.localized_views import card_publications, localized_guide_posts, localized_post_cards, posts_in_locale
 from core.posts.metadata import resolve_publication_metadata
@@ -97,6 +98,7 @@ def _category_ancestors(category):
     ancestors = getattr(category, "_public_ancestors", None)
     if ancestors is None:
         ancestors = list(category.get_ancestors(include_self=True))
+        prefetch_category_display(ancestors)
         category._public_ancestors = ancestors
     return ancestors
 
@@ -142,7 +144,7 @@ def breadcrumb_structured_data(category, current_title=None):
     entries = [{"name": "Головна", "item": public_url("/")}]
     for ancestor in _category_ancestors(category)[1:]:
         entries.append(
-            {"name": ancestor.value, "item": public_url(ancestor.absolute_url or ancestor.get_absolute_url())}
+            {"name": ancestor.display_name, "item": public_url(ancestor.absolute_url or ancestor.get_absolute_url())}
         )
     if current_title:
         entries.append({"name": current_title, "item": None})
@@ -163,7 +165,7 @@ def collection_structured_data(context, title, objects):
             name = obj.get("title") or obj.get("data", {}).get("title")
             url = obj.get("absolute_url") or obj.get("url") or obj.get("data", {}).get("link")
         else:
-            name = getattr(obj, "title", None) or getattr(obj, "value", None)
+            name = getattr(obj, "title", None) or getattr(obj, "display_name", None) or getattr(obj, "value", None)
             url = getattr(obj, "display_url", None) or getattr(obj, "absolute_url", None)
             if not url and hasattr(obj, "get_absolute_url"):
                 url = obj.get_absolute_url()
@@ -299,7 +301,9 @@ def main_menu():
 @register.inclusion_tag("posts/second_menu.html")
 def second_menu(parent_slug, current_slug=None):
     return {
-        "menu_items": Category.objects.filter(parent__slug=parent_slug).values("slug", "value", "absolute_url"),
+        "menu_items": category_display_names(Category.objects.filter(parent__slug=parent_slug)).values(
+            "slug", "display_value", "absolute_url"
+        ),
         "slug": current_slug,
     }
 
@@ -309,7 +313,7 @@ def breadcrumbs(category, post_title=None):
     """Breadcrumbs block."""
     return {
         "items": [
-            {"value": ancestor.value, "absolute_url": ancestor.absolute_url}
+            {"value": ancestor.display_name, "absolute_url": ancestor.absolute_url}
             for ancestor in _category_ancestors(category)[1:]
         ],
         "post_title": post_title,

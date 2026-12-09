@@ -8,6 +8,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
+from core.classifier.localized_display import category_display_names
 from core.classifier.models import Category, Region
 from core.posts.crop_hub import hub_market_categories
 from core.utils.mixins import PaginatedCanonicalMixin
@@ -52,13 +53,13 @@ class CompanyListView(PaginatedCanonicalMixin, ListView):
         context.update(
             market_tab="companies",
             crop_hub_category=self.crop_hub[0] if self.crop_hub else None,
-            company_categories=(
+            company_categories=category_display_names(
                 hub_market_categories(*self.crop_hub)
                 if self.crop_hub
                 else Category.objects.filter(product__company__in=shops, product__active=True, is_active=True)
             )
             .distinct()
-            .order_by("value"),
+            .order_by("display_value"),
             company_regions=Region.objects.filter(location__company__in=shops).distinct().order_by("value"),
         )
         return context
@@ -71,9 +72,9 @@ class CompanyDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         products = Product.objects.filter(company=self.object, active=True)
-        categories = Category.objects.filter(is_active=True, pk__in=products.order_by().values("category_id")).order_by(
-            "value", "pk"
-        )
+        categories = category_display_names(
+            Category.objects.filter(is_active=True, pk__in=products.order_by().values("category_id"))
+        ).order_by("display_value", "pk")
         category = self.request.GET.get("category", "")
         sort = self.request.GET.get("sort", "")
 

@@ -19,19 +19,19 @@
     </style>
 {% endblock scripts %}
 {% block extra_meta %}
-    <meta content="{% translate "Всі аграрні оголошення" %} {% if category %}{% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}" property="og:title">
-    <meta content="{% translate "Свіжі оголошення аграрної тематики" %}{% if category %} {% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}." property="og:description">
+    <meta content="{% translate "Всі аграрні оголошення" %} {% if category %}{% blocktranslate with category=category.display_name %}в категорії {{ category }}{% endblocktranslate %}{% endif %}" property="og:title">
+    <meta content="{% translate "Свіжі оголошення аграрної тематики" %}{% if category %} {% blocktranslate with category=category.display_name %}в категорії {{ category }}{% endblocktranslate %}{% endif %}." property="og:description">
     {% if request.GET.page %}
         <meta name="robots" content="noindex,follow">
     {% endif %}
 {% endblock extra_meta %}
 {% block title %}
     {% translate "Всі аграрні оголошення" %}
-    {% if category %}{% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}
+    {% if category %}{% blocktranslate with category=category.display_name %}в категорії {{ category }}{% endblocktranslate %}{% endif %}
 {% endblock title %}
 {% block page_title %}
     {% translate "Всі аграрні оголошення" %}
-    {% if category %}{% blocktranslate with category=category.value %}в категорії {{ category }}{% endblocktranslate %}{% endif %}
+    {% if category %}{% blocktranslate with category=category.display_name %}в категорії {{ category }}{% endblocktranslate %}{% endif %}
 {% endblock page_title %}
 {% block base_content_block %}
     <div class="col-12 p-0">

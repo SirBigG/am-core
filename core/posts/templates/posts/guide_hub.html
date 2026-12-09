@@ -4,7 +4,7 @@
 {% block robots %}{% if is_guide_preview %}<meta name="robots" content="noindex,nofollow">{% else %}{{ block.super }}{% endif %}{% endblock robots %}
 {% block canonical %}{% if is_guide_preview %}<link rel="canonical" href="{{ guide_canonical_url }}">{% else %}{{ block.super }}{% endif %}{% endblock canonical %}
 {% block extra_meta %}{% if not is_guide_preview %}{{ block.super }}{% endif %}{% endblock extra_meta %}
-{% block meta_description %}{% if category.meta %}{{ category.meta.description }}{% else %}{{ category.value }}{% endif %}{% endblock meta_description %}
+{% block meta_description %}{% if category.display_meta %}{{ category.display_meta.description }}{% else %}{{ category.display_name }}{% endif %}{% endblock meta_description %}
 {% block second_menu %}
     {% include "posts/second_menu.html" with menu_items=guide_menu_items slug=category.slug %}
 {% endblock second_menu %}
@@ -21,14 +21,14 @@
             <div class="site-catalog-hero__breadcrumbs">{% breadcrumbs category %}</div>
             <p class="site-catalog-hero__eyebrow">{% translate "Практичний посібник" %}</p>
             <h1 class="site-catalog-hero__title">
-                {% if category.meta and category.meta.h1 %}
-                    {{ category.meta.h1 }}
+                {% if category.display_meta and category.display_meta.h1 %}
+                    {{ category.display_meta.h1 }}
                 {% else %}
-                    {{ category.value }}
+                    {{ category.display_name }}
                 {% endif %}
             </h1>
-            {% if category.meta and category.meta.text %}
-                <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
+            {% if category.display_meta and category.display_meta.text %}
+                <div class="site-catalog-hero__text site-article-body">{{ category.display_meta.text|safe }}</div>
             {% endif %}
             <ul class="site-catalog-stats"
                 aria-label="{% translate "Огляд посібника" %}">

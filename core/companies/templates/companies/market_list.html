@@ -3,7 +3,7 @@
 {% block market_content %}
     <div class="am-market__selection">
         <div>
-            {% if category %}<p class="am-market__context">{{ category.value }}</p>{% endif %}
+            {% if category %}<p class="am-market__context">{{ category.display_name }}</p>{% endif %}
             <h2>{% translate "Усі сорти" %}</h2>
         </div>
         <a class="am-market__button"
@@ -42,7 +42,7 @@
                     <article class="am-market__row">
                         <div>
                             <h4><a href="{{ variety_url }}{{ market_selection_query }}">{{ variety.title }}</a></h4>
-                            {% if not category %}<small>{{ variety.rubric.value }}</small>{% endif %}
+                            {% if not category %}<small>{{ variety.rubric.display_name }}</small>{% endif %}
                         </div>
                         <div class="am-market__rate">
                             {% for price in variety.market_prices %}
@@ -65,7 +65,7 @@
                 {% include "companies/market_pagination.html" %}
             </section>
             <aside class="am-market__panel" aria-labelledby="am-range-title">
-                <h3 id="am-range-title">{% translate "Діапазон цін" %}{% if category %}: {{ category.value }}{% endif %}</h3>
+                <h3 id="am-range-title">{% translate "Діапазон цін" %}{% if category %}: {{ category.display_name }}{% endif %}</h3>
                 {% for group in market_ranges %}
                     <div class="am-market__range">
                         <p class="am-market__muted">{% blocktranslate with updated=group.updated_at|date:"d.m.Y" %}Останнє спостереження · {{ updated }}{% endblocktranslate %}</p>

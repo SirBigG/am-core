@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{% static "posts/gallery.css" %}">
 {% endblock scripts %}
 {% block extra_meta %}
-    <meta content="{% if object.meta %}{{ object.meta.title }} {% else %}{{ object.title }} | {{ category.value }}{% endif %}"
+    <meta content="{% if object.meta %}{{ object.meta.title }} {% else %}{{ object.title }} | {{ category.display_name }}{% endif %}"
           property="og:title">
     <meta content="{{ object.description|striptags|truncatechars:160 }}"
           property="og:description">
@@ -81,7 +81,7 @@
             {% endif %}
             <p class="site-catalog-hero__eyebrow">
                 {% translate "Оголошення" %}
-                {% if object.category %}· {{ object.category.value }}{% endif %}
+                {% if object.category %}· {{ object.category.display_name }}{% endif %}
             </p>
             <h1 class="site-detail-hero__title">{{ object.title }}</h1>
             {% if advert.price %}<p class="site-detail-price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>{% endif %}

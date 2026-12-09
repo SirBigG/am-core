@@ -21,6 +21,7 @@ Classification is the shared tree of categories used by other AgroMega core proj
 - Public catalog lists resolve a child category under its actual parent. A mismatched path returns 404 unless it has an explicit redirect to an active category.
 
 - Categories are hierarchical.
+- A category has one shared identity, slug and place in the tree. Editors can store translated names and SEO text on that category. Any missing translated field uses the Ukrainian text.
 - A main crop category can own an admin-managed Category Hub. It connects existing variety, disease, pest and growing categories and a curated guide collection through explicit references, including across legacy taxonomy branches. The landing page does not require source articles or catalogs to be moved or copied.
 - Hub knowledge counts and market destinations derive from those category references. Market cultivar scope uses only the configured variety subtree; unrelated records under a broad legacy parent are excluded.
 - Staff agents with explicit model permissions can manage hub and Guide Hub configuration through the [content API](../../../engineering/api/hub-management.md). The separate [crop-page setup API](../../../engineering/api/crop-page-setup.md) supports category creation, moves, activation, SEO and images, with atomic descendant URL updates and redirects from previous category paths. Category deletion is not exposed.
@@ -51,6 +52,5 @@ The confirmed lifecycle is still unknown. Likely states to clarify include activ
 ## Open Questions
 
 - Who is allowed to create, reorder, rename, or delete categories?
-- Are categories localized?
 - What happens to existing records when a category is moved or removed?
 - Which business apps depend on this taxonomy today?

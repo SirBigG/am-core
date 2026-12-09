@@ -1,5 +1,5 @@
 {% load i18n %}
-{% if crop_hub_category %}<p>{% translate "Культура:" %} <a href="{{ crop_hub_category.absolute_url }}">{{ crop_hub_category.value }}</a></p>{% endif %}
+{% if crop_hub_category %}<p>{% translate "Культура:" %} <a href="{{ crop_hub_category.absolute_url }}">{{ crop_hub_category.display_name }}</a></p>{% endif %}
 <nav class="site-segmented-control"
      aria-label="{% translate "Розділи Агромаркету" %}">
     <a class="site-segmented-control__item{% if market_tab == 'products' %} is-active{% endif %}"

@@ -42,6 +42,8 @@ class GuideAdminReviewRegressionTests(TestCase):
             "is_active": "on",
             "presentation_mode": self.hub.presentation_mode,
             "_save": "Save",
+            "translations-TOTAL_FORMS": 0,
+            "translations-INITIAL_FORMS": 0,
             "guide_sections-TOTAL_FORMS": 1,
             "guide_sections-INITIAL_FORMS": 1,
             "guide_sections-0-id": self.section.pk,

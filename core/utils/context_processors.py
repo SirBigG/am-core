@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils.translation import get_language
 
+from core.classifier.localized_display import category_display_names
 from core.classifier.models import Category
 
 ROOT_CATEGORY_LINKS_CACHE_KEY = "public_root_category_links_v2"
@@ -17,31 +18,33 @@ def feature_flags(request):
 
 
 def public_navigation(request):
-    links = cache.get(ROOT_CATEGORY_LINKS_CACHE_KEY)
+    language = get_language()
+    localized = language and language != settings.LANGUAGE_CODE
+    links = None if localized else cache.get(ROOT_CATEGORY_LINKS_CACHE_KEY)
     if links is None:
         categories = list(
-            Category.objects.filter(is_active=True, level__lte=1)
-            .order_by("value", "pk")
-            .values("pk", "parent_id", "level", "value", "slug", "absolute_url")
+            category_display_names(Category.objects.filter(is_active=True, level__lte=1))
+            .order_by("display_value", "pk")
+            .values("pk", "parent_id", "level", "display_value", "slug", "absolute_url")
         )
         children = {}
         for category in categories:
             if category["level"] == 1:
                 children.setdefault(category["parent_id"], []).append(
-                    {"title": category["value"], "url": category["absolute_url"] or f"/{category['slug']}/"}
+                    {"title": category["display_value"], "url": category["absolute_url"] or f"/{category['slug']}/"}
                 )
         links = [
             {
-                "title": category["value"],
+                "title": category["display_value"],
                 "url": f"/categories/{category['slug']}/",
                 "children": children.get(category["pk"], []),
             }
             for category in categories
             if category["level"] == 0
         ]
-        cache.set(ROOT_CATEGORY_LINKS_CACHE_KEY, links, ROOT_CATEGORY_LINKS_CACHE_TTL)
-    language = get_language()
-    if language and language != settings.LANGUAGE_CODE:
+        if not localized:
+            cache.set(ROOT_CATEGORY_LINKS_CACHE_KEY, links, ROOT_CATEGORY_LINKS_CACHE_TTL)
+    if localized:
         prefix = f"/{language}"
         links = [
             {

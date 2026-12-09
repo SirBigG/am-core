@@ -19,14 +19,14 @@
             </div>
             <p class="site-catalog-hero__eyebrow">{% translate "Алфавітний каталог" %}</p>
             <h1 class="site-catalog-hero__title">
-                {% if category.meta and category.meta.h1 %}
-                    {{ category.meta.h1 }}
+                {% if category.display_meta and category.display_meta.h1 %}
+                    {{ category.display_meta.h1 }}
                 {% else %}
-                    {{ category.value }}
+                    {{ category.display_name }}
                 {% endif %}
             </h1>
-            {% if category.meta and category.meta.text %}
-                <div class="site-catalog-hero__text site-article-body">{{ category.meta.text|safe }}</div>
+            {% if category.display_meta and category.display_meta.text %}
+                <div class="site-catalog-hero__text site-article-body">{{ category.display_meta.text|safe }}</div>
             {% else %}
                 <p class="site-catalog-hero__text">{% translate "Швидко знайдіть матеріал за першою літерою або відфільтруйте записи за країною." %}</p>
             {% endif %}

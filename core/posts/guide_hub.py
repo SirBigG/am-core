@@ -3,6 +3,7 @@ caller."""
 
 from django.db.models import Exists, OuterRef, Prefetch
 
+from core.classifier.localized_display import category_display_names
 from core.classifier.models import Category, CategoryPresentationMode
 from core.posts.models import GuideSection, GuideSectionArticle
 
@@ -64,9 +65,9 @@ def build_guide_hub_context(category, sections):
     return {
         "category": category,
         "guide_sections": sections,
-        "guide_menu_items": Category.objects.filter(parent_id=category.parent_id, is_active=True).values(
-            "slug", "value", "absolute_url"
-        ),
+        "guide_menu_items": category_display_names(
+            Category.objects.filter(parent_id=category.parent_id, is_active=True)
+        ).values("slug", "display_value", "absolute_url"),
         "post_count": len(posts),
         # Dictionaries prevent metadata helpers from generating/saving absent URLs.
         "object_list": [

@@ -61,6 +61,7 @@ def language_switcher(request):
     return {
         "site_languages": settings.LANGUAGES,
         "site_language": locale,
+        "site_original_language": settings.LANGUAGE_CODE,
         "site_flatpage_links": [
             {"label": label, "url": flatpage_path(f"/{slug}/", locale)}
             for slug, label in FOOTER_FLATPAGES
