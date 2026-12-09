@@ -24,6 +24,12 @@ from .hubs import (
 from .media import CategoryImagesView, ContentPhotoViewSet
 from .product_matching import ProductMatchView
 from .taxonomy import CategorySetupDetail, CategorySetupList
+from .translations import (
+    ContentTranslationAction,
+    ContentTranslationLanguages,
+    ContentTranslations,
+    FlatPageTranslations,
+)
 
 hub_router = SimpleRouter()
 hub_router.register("hubs", HubViewSet, basename="content-hub")
@@ -53,6 +59,10 @@ urlpatterns = [
     path("countries/", CountryListView.as_view(), name="content-country-list"),
     path("posts/", PostListCreateView.as_view(), name="content-post-list-create"),
     path("posts/<int:pk>/", PostUpdateView.as_view(), name="content-post-detail"),
+    path("posts/<int:pk>/translations/", ContentTranslations.as_view(), name="content-post-translations"),
+    path("flatpages/<int:pk>/translations/", FlatPageTranslations.as_view(), name="content-flatpage-translations"),
+    path("translations/languages/", ContentTranslationLanguages.as_view(), name="content-translation-languages"),
+    path("translations/<int:pk>/action/", ContentTranslationAction.as_view(), name="content-translation-action"),
 ]
 
 urlpatterns += hub_router.urls

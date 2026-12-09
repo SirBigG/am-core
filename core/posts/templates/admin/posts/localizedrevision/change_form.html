@@ -1,0 +1,22 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+{% block object-tools-items %}
+    {{ block.super }}
+    <li><a href="{% url 'admin:posts_localizedrevision_preview' original.pk %}">{% translate "Preview translation" %}</a></li>
+{% endblock object-tools-items %}
+{% block after_related_objects %}
+    {% for path in affected_publications %}<p>{% translate "Current public page" %} {{ path }}</p>{% endfor %}
+    {% if translation_actions %}
+        <div class="submit-row">
+            {% if can_confirm_language %}
+                <label>
+                    <input type="checkbox" name="confirm_language" value="1">
+                    {% translate "I reviewed the complete text and confirm its language." %}
+                </label>
+            {% endif %}
+            {% for action, label in translation_actions %}
+                <button type="submit" name="translation_action" value="{{ action }}">{{ label }}</button>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock after_related_objects %}

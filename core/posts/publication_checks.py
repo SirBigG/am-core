@@ -52,6 +52,9 @@ class SitePostPublication(models.Model):
     site = models.ForeignKey("sites.Site", on_delete=models.PROTECT)
     post = models.ForeignKey(Post, on_delete=models.PROTECT, related_name="site_publications")
     approval = models.ForeignKey(PostPublicationApproval, on_delete=models.PROTECT)
+    translation = models.ForeignKey(
+        "posts.LocalizedRevision", null=True, blank=True, on_delete=models.PROTECT, related_name="publications"
+    )
     content_locale = models.CharField(max_length=35)
     category = models.ForeignKey("classifier.Category", on_delete=models.PROTECT)
     canonical_path = models.CharField(max_length=1000)

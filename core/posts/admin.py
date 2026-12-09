@@ -468,3 +468,7 @@ class PhotoAdmin(admin.ModelAdmin):
 # setup admin site headers
 admin.site.site_header = "AgroMega"
 admin.site.site_title = "AgroMega"
+
+
+# Register the editorial workflow alongside the other Posts admin screens.
+from . import localized_admin  # noqa: E402, F401

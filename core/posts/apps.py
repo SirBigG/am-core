@@ -6,7 +6,7 @@ class PostsConfig(AppConfig):
 
     def import_models(self):
         super().import_models()
-        from . import publication_checks  # noqa: F401
+        from . import localized_models, publication_checks  # noqa: F401
 
     def ready(self):
         from core.posts.hub_invalidation import connect_signals
