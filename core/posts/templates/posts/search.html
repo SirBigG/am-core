@@ -47,7 +47,7 @@
         </form>
     </section>
     {% if object_list %}
-        {% include "posts/helpers/object_list.html" %}
+        {% include "posts/helpers/object_list.html" with card_posts=object_list|localized_post_cards %}
     {% elif search_query %}
         <div class="site-form-panel site-search-empty">
             <h2 class="site-form-panel__title">{% translate "Нічого не знайшли" %}</h2>

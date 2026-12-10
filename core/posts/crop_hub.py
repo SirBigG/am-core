@@ -88,12 +88,11 @@ def subtree(category):
 
 def configured_sections(category, config):
     """Resolve explicit public category references, in configured order."""
-    if not public_categories().filter(pk=category.pk).exists():
-        return []
     descendants = {
         item.pk: item
         for item in public_categories()
         .filter(
+            Exists(public_categories().filter(pk=category.pk)),
             pk__in=[section["category_id"] for section in config["sections"]],
         )
         .exclude(tree_id=category.tree_id, lft__lte=category.lft, rght__gte=category.rght)
@@ -119,12 +118,13 @@ def configured_sections(category, config):
     return result
 
 
-def hub_market_categories(category, config):
+def hub_market_categories(category, config, *, sections=None):
     # Only the explicit variety section is a crop identity, never all descendants
     # (which would include chemicals, pests and disease treatments).
     if config is None:
         return Category.objects.none()
-    sections = configured_sections(category, config)
+    if sections is None:
+        sections = configured_sections(category, config)
     varieties = next((item["category"] for item in sections if item["role"] == "varieties"), None)
     if varieties is None:
         return Category.objects.none()
@@ -167,19 +167,26 @@ def _article(post):
     return {"id": post.pk, "title": post.title, "url": post.absolute_url, "absolute_url": post.absolute_url}
 
 
-def _build_context(category, config):
+def _build_context(category, config, *, sections=None):
     from core.companies.market import crop_market_offers, market_offers, market_posts
     from core.companies.models import Product
     from core.posts.crop_prices import build_price_overview
 
     now = timezone.now()
     hub_query = urlencode({"hub": category.slug})
-    sections = configured_sections(category, config)
+    if sections is None:
+        sections = configured_sections(category, config)
     posts = public_posts()
-    knowledge = []
-    for section in sections:
-        section["value"] = posts.filter(subtree(section["category"])).values("pk").distinct().count()
-        knowledge.append(metric(section["value"], section["label"], section["url"]))
+    scopes = {f"section_{index}": subtree(section["category"]) for index, section in enumerate(sections)}
+    counts = {}
+    if scopes:
+        covered = Q()
+        for scope in scopes.values():
+            covered |= scope
+        counts = posts.filter(covered).aggregate(**{name: Count("pk", filter=scope) for name, scope in scopes.items()})
+    knowledge = [
+        metric(counts[f"section_{index}"], section["label"], section["url"]) for index, section in enumerate(sections)
+    ]
     guide_source = config.get("guide_category_id")
     guide_category = category
     if guide_source:
@@ -206,7 +213,7 @@ def _build_context(category, config):
         # dedupe products, or change matching/price policy for any market view.
         offers = market_offers().filter(category_id=market_category.pk) if market_category else Product.objects.none()
     else:
-        offers = crop_market_offers(category, config)
+        offers = crop_market_offers(category, config, sections=sections)
     totals = offers.aggregate(
         offers=Count("pk"),
         sellers=Count("company_id", distinct=True),
@@ -281,7 +288,10 @@ def _build_context(category, config):
         if widget_configured
         else f"{category.value}: сорти, практичні матеріали та перевірені пропозиції продавців AgroMega."
     )
-    navigation = [{key: value for key, value in item.items() if key != "category"} for item in sections]
+    navigation = [
+        {**{key: value for key, value in section.items() if key != "category"}, "value": counts[f"section_{index}"]}
+        for index, section in enumerate(sections)
+    ]
     return {
         "title": (category.meta.title if category.meta else "")
         or f"{category.value} — знання та пропозиції | AgroMega",
@@ -317,7 +327,7 @@ def _build_context(category, config):
     }
 
 
-def build_crop_hub_context(category, site=None, locale=None, config=None):
+def build_crop_hub_context(category, site=None, locale=None, config=None, *, sections=None):
     site = str(site if site is not None else getattr(settings, "SITE_ID", "default"))
     locale = locale or translation.get_language() or settings.LANGUAGE_CODE
     if config is None:
@@ -341,7 +351,7 @@ def build_crop_hub_context(category, site=None, locale=None, config=None):
     key = f"crop-hub:v6:{category.pk}:{digest}"
     context = cache.get(key)
     if context is None:
-        context = _build_context(category, config)
+        context = _build_context(category, config, sections=sections)
         # Short lifetime bounds eligibility/freshness drift, even with future
         # offers or publication dates. No new cache infrastructure required.
         cache.set(key, context, max(0, min(settings.CROP_HUB_CACHE_TTL, 300)))

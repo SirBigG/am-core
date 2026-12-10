@@ -22,11 +22,17 @@ from core.classifier.category_seo import CategorySEO
 from core.classifier.models import Category, CategoryHub, CategoryPresentationMode, CategorySEOConfiguration
 from core.classifier.publication_checks import SiteCategoryConfiguration, SiteContentPolicy
 from core.posts.localized_content import change_translation, eligible_translation_publications, import_translation
-from core.posts.models import GuideSection, GuideSectionArticle
+from core.posts.models import CategoryAttributeFieldType, GuideSection, GuideSectionArticle, PostAttributeValue
 from core.posts.publication_checks import SitePostPublication
 from core.posts.views import PostList
 from core.utils.localization import content_language_choices
-from core.utils.tests.factories import CategoryFactory, PostFactory, StaffUserFactory
+from core.utils.tests.factories import (
+    CategoryAttributeChoiceFactory,
+    CategoryAttributeFieldFactory,
+    CategoryFactory,
+    PostFactory,
+    StaffUserFactory,
+)
 
 
 @override_settings(SITE_ID=1, HOST="https://testserver", SECURE_SSL_REDIRECT=False, USE_IMGPROXY=False)
@@ -437,3 +443,140 @@ class CategorySEOTests(APITestCase):
         with CaptureQueriesContext(connection) as query_count:
             self.metadata(path)
         self.assertLessEqual(len(query_count), 30)
+
+    def assert_page_query_budget(self, path, *, cold, warm):
+        cache.clear()
+        Site.objects.clear_cache()
+        with CaptureQueriesContext(connection) as initial:
+            self.assertEqual(self.client.get(path).status_code, 200)
+        with CaptureQueriesContext(connection) as repeat:
+            self.assertEqual(self.client.get(path).status_code, 200)
+        self.assertLessEqual(len(initial), cold, path)
+        self.assertLessEqual(len(repeat), warm, path)
+
+    def test_public_page_query_budgets_with_approved_translations_and_facets(self):
+        guide = CategoryFactory(parent=self.parent, slug="guide", presentation_mode=CategoryPresentationMode.GUIDE_HUB)
+        crop = CategoryFactory(parent=self.root, slug="crop")
+        CategoryHub.objects.create(category=crop, is_active=True)
+        for category in (self.root, self.parent, self.catalog, guide):
+            for locale in ("en", "es"):
+                self.translate(category, locale)
+                self.enable(category, locale)
+        post = PostFactory(rubric=self.catalog)
+        for locale in ("en", "es"):
+            self.publish(post, locale)
+        for index in range(8):
+            section = GuideSection.objects.create(category=guide, title=f"Section {index}")
+            GuideSectionArticle.objects.create(section=section, post=post)
+            field = CategoryAttributeFieldFactory(
+                category=self.catalog,
+                key=f"facet_{index}",
+                is_filterable=True,
+                field_type=CategoryAttributeFieldType.SELECT,
+            )
+            choice = CategoryAttributeChoiceFactory(field=field)
+            PostAttributeValue.objects.create(post=post, category=self.catalog, field=field, choice=choice)
+        self.addCleanup(cache.clear)
+        self.addCleanup(Site.objects.clear_cache)
+        for locale in self.locales:
+            prefix = "" if locale == "uk" else f"/{locale}"
+            for path, cold, warm in (
+                (self.root_path, 10, 9),
+                (self.parent_path, 18, 16),
+                (self.catalog_path, 21, 19),
+                ("/carrots/guide/", 20, 18),
+            ):
+                with self.subTest(path=path, locale=locale):
+                    self.assert_page_query_budget(prefix + path, cold=cold, warm=warm)
+        self.assert_page_query_budget("/crop/", cold=29, warm=25)
+        self.assert_page_query_budget("/sitemap-main.xml", cold=15, warm=13)
+
+    def test_category_queries_stay_bounded_when_publications_and_children_grow(self):
+        self.translate(self.catalog, "en", text="")
+        self.enable(self.catalog)
+        first = PostFactory(rubric=self.catalog)
+        self.publish(first, "en")
+        paths = ("/en" + self.catalog_path, "/en" + self.parent_path, "/en" + self.root_path, "/sitemap-main.xml")
+        self.addCleanup(cache.clear)
+
+        def query_counts():
+            result = []
+            for path in paths:
+                self.assertEqual(self.client.get(path).status_code, 200)
+                with CaptureQueriesContext(connection) as requests:
+                    self.assertEqual(self.client.get(path).status_code, 200)
+                result.append(len(requests))
+            return result
+
+        initial = query_counts()
+        for index in range(12):
+            post = PostFactory(rubric=self.catalog, title=f"Additional post {index}")
+            self.publish(post, "en")
+            child = CategoryFactory(parent=self.parent)
+            self.translate(child, "en")
+            self.enable(child)
+        self.assertEqual(query_counts(), initial)
+
+    def test_warm_localized_catalog_uses_fresh_titles_visibility_and_publication_state(self):
+        self.translate(self.catalog, "en", text="")
+        self.translate(self.catalog, "es", text="")
+        self.enable(self.catalog, "en")
+        self.enable(self.catalog, "es")
+        post = PostFactory(rubric=self.catalog)
+        english = self.publish(post, "en")
+        self.publish(post, "es")
+        self.addCleanup(cache.clear)
+        en_path = "/en" + self.catalog_path
+        es_path = "/es" + self.catalog_path
+
+        for path in (en_path, es_path):
+            response = self.client.get(path)
+            self.assertContains(response, "Translated article")
+            self.assertContains(response, "Translated category")
+        self.catalog.translations.filter(locale="en").update(value="Edited catalog title")
+        self.assertContains(self.client.get(en_path), "Edited catalog title")
+        self.assertNotContains(self.client.get(es_path), "Edited catalog title")
+        hidden = SiteCategoryConfiguration.objects.create(
+            site_id=1, category=self.parent, content_locale="en", visible=False, canonical_path="/en/carrots/"
+        )
+        self.assertNotContains(self.client.get(en_path), "Translated article")
+        self.assertContains(self.client.get(es_path), "Translated article")
+        hidden.delete()
+        self.assertContains(self.client.get(en_path), "Translated article")
+
+        other = Site.objects.create(domain="catalog-other.test", name="Catalog other")
+        with override_settings(SITE_ID=other.pk):
+            self.assertNotContains(self.client.get(en_path), "Translated article")
+            self.assertNotIn(self.url(self.catalog_path, "en"), self.sitemap())
+        change_translation(actor=self.editor, revision_id=english.pk, action="unpublish")
+        self.assertNotContains(self.client.get(en_path), "Translated article")
+        self.assertNotIn(self.url(self.catalog_path, "en"), self.sitemap())
+        self.catalog.translations.filter(locale="en").delete()
+        self.assertNotContains(self.client.get(en_path), "Edited catalog title")
+        self.assertContains(self.client.get(es_path), "Translated article")
+
+    def test_catalog_facets_keep_boolean_counts_and_one_sided_range_extrema(self):
+        posts = [PostFactory(rubric=self.catalog) for _ in range(3)]
+        specs = {
+            "upper_only": (CategoryAttributeFieldType.RANGE, "value_number_max", (100, 150, 125)),
+            "lower_only": (CategoryAttributeFieldType.RANGE, "value_number_min", (60, 90, 75)),
+            "available": (CategoryAttributeFieldType.BOOLEAN, "value_boolean", (True, False, True)),
+        }
+        for key, (kind, storage, values) in specs.items():
+            field = CategoryAttributeFieldFactory(
+                category=self.catalog, key=key, field_type=kind, is_filterable=True, decimal_places=0
+            )
+            PostAttributeValue.objects.bulk_create(
+                [
+                    PostAttributeValue(post=post, category=self.catalog, field=field, **{storage: value})
+                    for post, value in zip(posts, values, strict=True)
+                ]
+            )
+        response = self.client.get(self.catalog_path)
+        self.assertEqual(response.status_code, 200)
+        facets = {facet["key"]: facet for facet in response.context["attribute_filters"]}
+        self.assertEqual((facets["upper_only"]["available_min"], facets["upper_only"]["available_max"]), ("100", "150"))
+        self.assertEqual((facets["lower_only"]["available_min"], facets["lower_only"]["available_max"]), ("60", "90"))
+        self.assertEqual(
+            [(option["value"], option["count"]) for option in facets["available"]["options"]], [("0", 1), ("1", 2)]
+        )

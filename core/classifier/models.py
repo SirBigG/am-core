@@ -165,6 +165,9 @@ class Category(MPTTModel):
     def _display_translation(self):
         locale = get_language()
         if locale and locale != settings.LANGUAGE_CODE:
+            prepared = getattr(self, "_display_translations", {})
+            if locale in prepared:
+                return prepared[locale]
             return self._translations_by_locale.get(locale)
         return None
 

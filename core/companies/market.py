@@ -102,7 +102,7 @@ def summarize_offers(post):
     return post
 
 
-def crop_market_offers(category, config):
+def crop_market_offers(category, config, *, sections=None):
     """Conservative, reconciliable seller/cultivar observations for hubs.
 
     A broad title mention and an unchecked legacy FK do not prove
@@ -120,7 +120,7 @@ def crop_market_offers(category, config):
     return (
         market_offers()
         .filter(
-            category__in=hub_market_categories(category, config),
+            category__in=hub_market_categories(category, config, sections=sections),
             post__in=public_posts(),
             match_status__in=[Product.MatchStatus.AUTO, Product.MatchStatus.CONFIRMED],
             price_updated_at__gte=fresh_after,

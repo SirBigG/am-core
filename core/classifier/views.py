@@ -1,4 +1,5 @@
 from dal import autocomplete
+from django.db.models import Subquery
 from django.utils.translation import gettext as _
 from django.views.generic import TemplateView
 from mptt.utils import get_cached_trees
@@ -59,12 +60,14 @@ class CategoriesIndex(TemplateView):
             "description": _("Список доступних категорій."),
             "page_title": _("Публікації за категоріями"),
         }
-        categories = list(Category.objects.select_related("meta").order_by("tree_id", "lft"))
-        prefetch_category_display(categories)
-        roots = get_cached_trees(categories)
-        roots = [root for root in roots if root.is_active]
-        if "slug" in self.kwargs and self.kwargs["slug"]:
-            roots = [root for root in roots if root.slug == self.kwargs["slug"]]
+        slug = self.kwargs.get("slug")
+        tree = Category.objects.filter(level__lte=2).order_by("tree_id", "lft")
+        if slug:
+            root_tree = Category.objects.filter(level=0, slug=slug, is_active=True).values("tree_id")[:1]
+            tree = tree.filter(tree_id=Subquery(root_tree)).select_related("meta")
+        categories = list(tree)
+        roots = [root for root in get_cached_trees(categories) if root.is_active]
+        if slug:
             category = roots[0] if roots else None
             context["category_seo"] = category_page_seo(self.request, category)
             if category:
@@ -75,6 +78,7 @@ class CategoriesIndex(TemplateView):
                     "description": page_title,
                     "page_title": page_title,
                 }
+        prefetch_category_display(categories)
         context["roots"] = sorted(roots, key=lambda category: category.display_name)
         context["metadata"] = metadata
         return context

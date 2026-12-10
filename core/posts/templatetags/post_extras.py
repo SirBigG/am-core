@@ -14,7 +14,7 @@ from lxml import etree, html
 from core.adverts.models import Advert
 from core.classifier.localized_display import category_display_names, prefetch_category_display
 from core.classifier.models import Category
-from core.posts.localized_views import card_publications, localized_guide_posts, localized_post_cards, posts_in_locale
+from core.posts.localized_views import card_publications, localized_post_cards, posts_in_locale
 from core.posts.metadata import resolve_publication_metadata
 from core.posts.models import Post
 from core.utils.images import imgproxy_url as build_image_url
@@ -22,7 +22,6 @@ from core.utils.rotating import get_rotating_ids, order_by_id_list, rotation_buc
 
 register = template.Library()
 register.filter("localized_post_cards", localized_post_cards)
-register.filter("localized_guide_posts", localized_guide_posts)
 
 
 def _json_ld(data):
