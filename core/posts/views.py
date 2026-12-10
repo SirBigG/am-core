@@ -27,12 +27,7 @@ from core.classifier.models import Category, CategoryPresentationMode
 from core.companies.market import publication_market_context
 from core.posts.category_attribute_filters import apply_category_attribute_filters, build_category_attribute_filters
 from core.posts.category_attributes import get_public_category_attribute_groups
-from core.posts.crop_hub import (
-    build_crop_hub_context,
-    crop_scope_for_post,
-    hub_config,
-    public_posts,
-)
+from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_sections
 from core.posts.localized_content import eligible_translation_publications
 from core.posts.localized_views import (
@@ -54,6 +49,8 @@ from core.search.inputs import clean_query
 from core.utils.localization import localized_home_redirect, original_post_path
 from core.utils.mixins import PaginatedCanonicalMixin
 from core.utils.rotating import get_rotating_ids, order_by_id_list
+
+CATEGORY_PAGE_RELATIONS = ("meta", "parent__parent", "crop_hub")
 
 
 def _bounded_positive_ids(value, limit=20):
@@ -171,7 +168,7 @@ class CropHubCanonicalMixin:
         slug = kwargs.get("child") or kwargs.get("parent")
         config = hub_config(slug) if request.LANGUAGE_CODE == settings.LANGUAGE_CODE else None
         if config is not None:
-            category = get_object_or_404(Category.objects.select_related("meta", "parent"), slug=slug)
+            category = get_object_or_404(Category.objects.select_related(*CATEGORY_PAGE_RELATIONS), slug=slug)
             if category.get_ancestors(include_self=True).filter(is_active=False).exists():
                 raise Http404
             if kwargs.get("child") and (category.parent is None or category.parent.slug != kwargs["parent"]):
@@ -195,7 +192,7 @@ class ParentRubricView(CropHubCanonicalMixin, TemplateView):
         """Get extra context for classifier to view."""
         context = super().get_context_data(**kwargs)
         context["category"] = getattr(self, "crop_hub_category", None) or get_object_or_404(
-            Category.objects.select_related("meta"), slug=self.kwargs["parent"]
+            Category.objects.select_related(*CATEGORY_PAGE_RELATIONS), slug=self.kwargs["parent"]
         )
         category = context["category"]
         if category.level != 1 and not hasattr(self, "crop_hub_config"):
@@ -241,7 +238,7 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         category = getattr(self, "crop_hub_category", None) or get_object_or_404(
-            Category.objects.select_related("meta", "parent"),
+            Category.objects.select_related(*CATEGORY_PAGE_RELATIONS),
             slug=self.kwargs["child"],
             parent__slug=self.kwargs["parent"],
         )
@@ -319,7 +316,7 @@ class PostList(PaginatedCanonicalMixin, ListView):
 
     def get(self, request, *args, **kwargs):
         self.category = get_object_or_404(
-            Category.objects.select_related("meta", "parent"),
+            Category.objects.select_related(*CATEGORY_PAGE_RELATIONS),
             slug=self.kwargs["child"],
             parent__slug=self.kwargs["parent"],
         )
