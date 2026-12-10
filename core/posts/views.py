@@ -22,12 +22,13 @@ from django.views.generic import DetailView, ListView, RedirectView, TemplateVie
 
 from core.adverts.models import Advert
 from core.catalog.public_blocks import public_blocks
+from core.classifier.category_seo import CategorySEO, category_page_seo
 from core.classifier.models import Category, CategoryPresentationMode
 from core.companies.market import publication_market_context
 from core.posts.category_attribute_filters import apply_category_attribute_filters, build_category_attribute_filters
 from core.posts.category_attributes import get_public_category_attribute_groups
 from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
-from core.posts.guide_hub import build_guide_hub_context, get_public_guide_categories, get_public_guide_sections
+from core.posts.guide_hub import build_guide_hub_context, get_public_guide_sections
 from core.posts.localized_content import eligible_translation_publications
 from core.posts.localized_views import (
     flatpage_sitemap_paths,
@@ -192,6 +193,9 @@ class ParentRubricView(CropHubCanonicalMixin, TemplateView):
             Category.objects.select_related("meta"), slug=self.kwargs["parent"]
         )
         category = context["category"]
+        if category.level != 1 and not hasattr(self, "crop_hub_config"):
+            raise Http404
+        context["category_seo"] = category_page_seo(self.request, category)
         if hasattr(self, "crop_hub_config"):
             self.template_name = "posts/crop_hub.html"
             context.update(self.get_crop_hub_context(category))
@@ -236,11 +240,13 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
             slug=self.kwargs["child"],
             parent__slug=self.kwargs["parent"],
         )
+        category_seo = category_page_seo(self.request, category)
         if hasattr(self, "crop_hub_config"):
             self.template_name = "posts/crop_hub.html"
             return {
                 "view": self,
                 "request": self.request,
+                "category_seo": category_seo,
                 **self.get_crop_hub_context(category),
             }
         original_locale = self.request.LANGUAGE_CODE == settings.LANGUAGE_CODE
@@ -256,6 +262,7 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
             return {
                 "view": self,
                 "request": self.request,
+                "category_seo": category_seo,
                 **context,
             }
         category_posts = posts_in_locale(Post.objects.filter(rubric_id=category.id).active())
@@ -287,6 +294,7 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
         return {
             "posts": posts,
             "category": category,
+            "category_seo": category_seo,
             "view": self,
             "request": self.request,
             "countries": countries,
@@ -326,6 +334,9 @@ class PostList(PaginatedCanonicalMixin, ListView):
         """Get extra context for classifier to view."""
         context = super().get_context_data(**kwargs)
         context["category"] = self.category
+        context["category_seo"] = category_page_seo(
+            self.request, self.category, canonical_page=context.get("canonical_page")
+        )
         return context
 
     def get_ordering(self):
@@ -486,40 +497,28 @@ class SiteMap(TemplateView):
 
         context = super().get_context_data(**kwargs)
         base_url = settings.HOST.rstrip("/")
-        categories = Category.objects.filter(is_active=True).filter(
-            ~Q(presentation_mode=CategoryPresentationMode.GUIDE_HUB)
-            | Q(pk__in=get_public_guide_categories().values("pk"))
-        )
+        site = get_current_site(self.request)
+        seo = CategorySEO(Category.objects.filter(is_active=True, level__lte=2).values("pk"), site_id=site.pk)
         urls = [
             {"loc": f"{base_url}/"},
             {"loc": f"{base_url}/events/"},
             {"loc": f"{base_url}/news/"},
             {"loc": f"{base_url}/adverts/"},
         ]
-        urls.extend(
-            [{"loc": f"{base_url}/{slug}/"} for slug in categories.filter(level=1).values_list("slug", flat=True)]
-        )
-        urls.extend(
-            [
-                {"loc": f"{base_url}{absolute_url}"}
-                for absolute_url in categories.filter(level=2).values_list("absolute_url", flat=True)
-            ]
-        )
+        urls.extend({"loc": url} for category_id in seo.categories for _, url in seo.alternatives(category_id))
         urls.extend(
             [
                 {"loc": f'{base_url}{original_post_path(p["absolute_url"])}', "lastmod": p["update_date"]}
                 for p in Post.objects.filter(status=True).values("update_date", "absolute_url")
             ]
         )
-        from core.posts.localized_content import eligible_translation_publications
-
         urls.extend(
             {"loc": f"{base_url}{path}", "lastmod": published}
             for path, published in eligible_translation_publications()
             .filter(content_locale__in=dict(settings.LANGUAGES))
             .values_list("canonical_path", "publish_at")
         )
-        urls.extend({"loc": f"{base_url}{path}"} for path in flatpage_sitemap_paths(get_current_site(self.request).pk))
+        urls.extend({"loc": f"{base_url}{path}"} for path in flatpage_sitemap_paths(site.pk))
         urls.extend(
             [
                 {"loc": f"{base_url}/events/{slug}.html"}

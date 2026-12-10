@@ -164,9 +164,9 @@ def require_access(actor, source, *, publishing=False, review=False, reading=Fal
         raise PermissionDenied
 
 
-def eligible_translation_publications(*, include_hidden_categories=False):
+def eligible_translation_publications(*, include_hidden_categories=False, site_id=None):
     publications = SitePostPublication.objects.filter(
-        site_id=_site_id(),
+        site_id=_site_id() if site_id is None else site_id,
         enabled=True,
         publish_at__lte=timezone.now(),
         post_id__in=public_posts().values("pk"),

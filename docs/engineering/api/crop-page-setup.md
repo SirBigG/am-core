@@ -84,6 +84,14 @@ metadata row. Rich text is trusted editorial HTML, as in admin.
 
 The management endpoints accept a `translations` object keyed by a configured non-default language. Each entry can contain `value`, `title`, `description`, `h1`, and `text`. For example, a PATCH with `{"translations":{"en":{"value":"Carrots"},"es":null}}` saves the English name and removes the Spanish translation. Other languages and omitted fields retain their existing values. A blank field falls back to the Ukrainian value when displayed. The original `value` and `seo` fields remain the source for Ukrainian.
 
+### Category SEO
+
+`GET /api/content/categories/<id>/seo/<locale>/` returns the current site's `index_enabled` setting, computed `eligible`, machine-readable `rejection_reasons`, absolute `canonical` and eligible `alternates`. The current site comes from Django Sites. The endpoint accepts `PATCH {"index_enabled": true}` for configured secondary languages and records the editor in the configuration and the Django admin audit log.
+
+Reads require an active staff account, a category view or change permission, and a grant for the current site with at least one editorial capability. Writes require category change permission and the current site's edit grant. A superuser can operate within the current site without an explicit grant. The API takes the site, category and locale from the server and route. Other payload fields are rejected.
+
+SEO eligibility is independent of the `translations` payload. See the [category SEO publication decision](../decisions/2026-12-09-category-seo-publication.md) for site-policy defaults and route behavior.
+
 ### Moves and URL preservation
 
 PATCH `parent` to move a category or `slug` to rename its URL identity. The API

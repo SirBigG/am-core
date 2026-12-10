@@ -27,12 +27,15 @@
             {% translate "Агропортал України" %}
         {% endblock title %}
     </title>
-    {% canonical_url request canonical_page as page_canonical_url %}
+    {% canonical_url request canonical_page category_seo as page_canonical_url %}
     {% block canonical %}
         <link rel="canonical" href="{{ page_canonical_url }}">
+        {% for locale, url in category_seo.alternates %}
+            <link rel="alternate" hreflang="{{ locale }}" href="{{ url }}">
+        {% endfor %}
     {% endblock canonical %}
     {% block robots %}
-        {% robots_content request canonical_page as page_robots_content %}
+        {% robots_content request canonical_page category_seo as page_robots_content %}
         <meta name="robots" content="{{ page_robots_content }}">
     {% endblock robots %}
     <meta name="description"

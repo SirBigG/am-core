@@ -4,6 +4,7 @@ from django.views.generic import TemplateView
 from mptt.utils import get_cached_trees
 from taggit.models import Tag
 
+from core.classifier.category_seo import category_page_seo
 from core.classifier.localized_display import prefetch_category_display
 from core.classifier.models import Category, Location
 
@@ -65,6 +66,7 @@ class CategoriesIndex(TemplateView):
         if "slug" in self.kwargs and self.kwargs["slug"]:
             roots = [root for root in roots if root.slug == self.kwargs["slug"]]
             category = roots[0] if roots else None
+            context["category_seo"] = category_page_seo(self.request, category)
             if category:
                 context["category_meta"] = category.display_meta
                 page_title = _("Публікації в категорії %(category)s") % {"category": category.display_name}

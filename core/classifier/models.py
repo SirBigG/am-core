@@ -237,6 +237,27 @@ class CategoryTranslation(models.Model):
         ]
 
 
+class CategorySEOConfiguration(models.Model):
+    site = models.ForeignKey("sites.Site", on_delete=models.PROTECT)
+    category = models.ForeignKey(Category, related_name="seo_configurations", on_delete=models.CASCADE)
+    locale = models.CharField(max_length=35, choices=category_translation_languages)
+    index_enabled = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, editable=False)
+
+    class Meta:
+        verbose_name = _("category SEO configuration")
+        verbose_name_plural = _("category SEO configurations")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("site", "category", "locale"), name="classifier_category_seo_locale_unique"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.category} ({self.locale})"
+
+
 class CategoryURLRedirect(models.Model):
     """Previous public paths retained by token API taxonomy edits."""
 

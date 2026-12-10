@@ -287,16 +287,17 @@ class GuideSEOReviewRegressionTests(TestCase):
                 self.assertEqual(self.client.get(self.url).status_code, 200)
                 self.assertContains(self.client.get("/sitemap-main.xml"), "https://agromega.in.ua" + self.url)
 
-    def test_sitemap_catalog_behavior_and_unrelated_inactive_trees_are_unchanged(self):
+    def test_sitemap_hides_guides_and_catalogs_with_inactive_ancestors(self):
         catalog = CategoryFactory(parent=self.crop)
         catalog.refresh_from_db()
         CategoryFactory(is_active=False)
         sitemap = self.client.get("/sitemap-main.xml")
         self.assertContains(sitemap, "https://agromega.in.ua" + self.url)
+        self.assertContains(sitemap, "https://agromega.in.ua" + catalog.absolute_url)
         Category.objects.filter(pk=self.crop.pk).update(is_active=False)
         sitemap = self.client.get("/sitemap-main.xml")
         self.assertNotContains(sitemap, "https://agromega.in.ua" + self.url)
-        self.assertContains(sitemap, "https://agromega.in.ua" + catalog.absolute_url)
+        self.assertNotContains(sitemap, "https://agromega.in.ua" + catalog.absolute_url)
 
     def test_catalog_guide_catalog_cycle_restores_list_without_permanent_redirect(self):
         post = PostFactory(rubric=self.hub)
