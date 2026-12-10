@@ -245,8 +245,10 @@ def event_structured_data(event):
 
 
 @register.simple_tag
-def canonical_url(request, page=None):
+def canonical_url(request, page=None, category_seo=None):
     """Consolidate UI-only locale URLs and keep resolved pagination."""
+    if category_seo and category_seo.get("canonical"):
+        return category_seo["canonical"]
     path = getattr(request, "path", "") or "/"
     match = getattr(request, "resolver_match", None)
     has_localized_content = match and match.url_name == "plant-diary"
@@ -265,8 +267,10 @@ def public_url(path):
 
 
 @register.simple_tag
-def robots_content(request, page=None):
+def robots_content(request, page=None, category_seo=None):
     """Keep private workflows, search, and query variants out of the index."""
+    if category_seo:
+        return category_seo["robots"]
     path = getattr(request, "path", "")
     if not path:
         return "noindex,nofollow"

@@ -14,6 +14,7 @@ from .attribute_schema import (
     GroupListView,
 )
 from .block_configurations import HubBlocksView
+from .category_seo import CategorySEOView
 from .hubs import (
     CategoryPresentationView,
     GuidePlacementViewSet,
@@ -47,6 +48,7 @@ urlpatterns = [
     path("categories/", CategorySetupList.as_view(), name="content-category-list"),
     path("categories/<int:pk>/", CategorySetupDetail.as_view(), name="content-category-detail"),
     path("categories/<int:pk>/images/", CategoryImagesView.as_view(), name="content-category-images"),
+    path("categories/<int:pk>/seo/<slug:locale>/", CategorySEOView.as_view(), name="content-category-seo"),
     path("categories/<int:pk>/presentation/", CategoryPresentationView.as_view(), name="content-category-presentation"),
     path("categories/<int:pk>/schema/", CategorySchemaView.as_view(), name="content-category-schema"),
     path("attribute-groups/", GroupListView.as_view(), name="content-attribute-groups"),

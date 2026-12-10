@@ -28,6 +28,17 @@ def get_public_guide_categories():
     )
 
 
+def public_guide_placements():
+    return (
+        GuideSectionArticle.objects.filter(section__is_active=True, post__status=True)
+        .alias(
+            hidden_section=Exists(_inactive_category_ancestors("section__category")),
+            hidden_post=Exists(_inactive_category_ancestors("post__rubric")),
+        )
+        .filter(hidden_section=False, hidden_post=False)
+    )
+
+
 def get_public_guide_sections(category_id, *, eligible_posts=None):
     """Return sections with ordered eligible placements in ``public_articles``.
 
@@ -38,13 +49,7 @@ def get_public_guide_sections(category_id, *, eligible_posts=None):
     allowing future site defaults to be resolved separately. No URL
     generation, writes or caching occur here.
     """
-    articles = (
-        GuideSectionArticle.objects.filter(post__status=True)
-        .alias(has_inactive_category=Exists(_inactive_category_ancestors("post__rubric")))
-        .filter(has_inactive_category=False)
-        .select_related("post", "post__rubric")
-        .order_by("sort_order", "pk")
-    )
+    articles = public_guide_placements().select_related("post", "post__rubric").order_by("sort_order", "pk")
     if eligible_posts is not None:
         articles = articles.filter(post_id__in=eligible_posts.values("pk"))
     sections = (
