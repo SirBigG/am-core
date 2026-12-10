@@ -58,7 +58,7 @@
                         <p class="site-content-section__text">{{ section.description|linebreaksbr }}</p>
                     {% endif %}
                     <ol class="site-variety-list">
-                        {% for post in section.public_articles|localized_guide_posts %}
+                        {% for post in section.rendered_posts %}
                             <li>
                                 {% if post.absolute_url %}
                                     <a class="site-variety-row"

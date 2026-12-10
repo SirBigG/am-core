@@ -25,9 +25,19 @@ from core.catalog.public_blocks import public_blocks
 from core.classifier.category_seo import CategorySEO, category_page_seo
 from core.classifier.models import Category, CategoryPresentationMode
 from core.companies.market import publication_market_context
-from core.posts.category_attribute_filters import apply_category_attribute_filters, build_category_attribute_filters
+from core.posts.category_attribute_filters import (
+    apply_category_attribute_filters,
+    build_category_attribute_filters,
+    public_category_filter_fields,
+)
 from core.posts.category_attributes import get_public_category_attribute_groups
-from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
+from core.posts.crop_hub import (
+    build_crop_hub_context,
+    configured_sections,
+    crop_scope_for_post,
+    hub_config,
+    public_posts,
+)
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_sections
 from core.posts.localized_content import eligible_translation_publications
 from core.posts.localized_views import (
@@ -142,7 +152,9 @@ class PlantDiaryLandingView(TemplateView):
 
 class CropHubCanonicalMixin:
     def get_crop_hub_context(self, category):
-        context = build_crop_hub_context(category, config=self.crop_hub_config)
+        sectioned = self.crop_hub_config["layout"] == "sectioned"
+        sections = configured_sections(category, self.crop_hub_config) if sectioned else None
+        context = build_crop_hub_context(category, config=self.crop_hub_config, sections=sections)
         related = public_blocks(category, self.request.path, self.request.GET, category=True, include_offers=True)
         context["related_catalog"] = related
         if related["manual_ids"]:
@@ -158,9 +170,9 @@ class CropHubCanonicalMixin:
                 for section in context["growing_guides"]
             ]
             context["growing_guides"] = [section for section in guides if section["articles"]]
-        if self.crop_hub_config["layout"] == "sectioned":
+        if sectioned:
             context["hub_sections"] = build_sectioned_hub_context(
-                category, self.crop_hub_config, self.request.GET, context
+                category, self.crop_hub_config, self.request.GET, context, sections
             )
         return context
 
@@ -205,6 +217,7 @@ class ParentRubricView(CropHubCanonicalMixin, TemplateView):
         context["object_list"] = posts_in_locale(
             Post.objects.select_objects().filter(rubric__parent_id=context["category"].pk).active()
         )[:4]
+        context["card_posts"] = localized_post_cards(context["object_list"])
         return context
 
 
@@ -257,34 +270,36 @@ class PostListView(CropHubCanonicalMixin, TemplateView):
             self.template_name = "posts/guide_hub.html"
             eligible_posts = None if original_locale else posts_in_locale(Post.objects.all())
             sections = get_public_guide_sections(category.pk, eligible_posts=eligible_posts)
-            context = build_guide_hub_context(category, sections)
-            if not original_locale:
-                posts = {article.post_id: article.post for section in sections for article in section.public_articles}
-                context["object_list"] = localized_post_cards(posts.values())
             return {
                 "view": self,
                 "request": self.request,
                 "category_seo": category_seo,
-                **context,
+                **build_guide_hub_context(category, sections, localized=not original_locale),
             }
-        category_posts = posts_in_locale(Post.objects.filter(rubric_id=category.id).active())
+        category_posts = Post.objects.filter(rubric_id=category.id).active()
         posts_queryset = self._filter_posts(category_posts)
-        attribute_filters = build_category_attribute_filters(category, posts_queryset, self.request.GET)
-        posts_queryset = apply_category_attribute_filters(posts_queryset, category, self.request.GET)
+        fields = list(public_category_filter_fields(category))
+        attribute_filters = build_category_attribute_filters(
+            category, posts_in_locale(posts_queryset), self.request.GET, fields=fields
+        )
+        posts_queryset = apply_category_attribute_filters(posts_queryset, category, self.request.GET, fields=fields)
         if original_locale:
             posts = list(posts_queryset.values("title", "absolute_url", "country__short_slug"))
             countries = self._get_post_countries(category.id)
         else:
-            posts = [
-                {
-                    "title": post.title,
-                    "absolute_url": post.display_url,
-                    "country__short_slug": post.country.short_slug if post.country else "",
-                }
-                for post in localized_post_cards(posts_queryset.select_related("country"))
-            ]
+            posts = list(
+                eligible_translation_publications()
+                .filter(content_locale=self.request.LANGUAGE_CODE, post_id__in=posts_queryset.values("pk"))
+                .order_by("-post__publish_date")
+                .values(
+                    title=F("translation__title"),
+                    absolute_url=F("canonical_path"),
+                    country__short_slug=F("post__country__short_slug"),
+                )
+            )
             countries = dict(
-                category_posts.filter(country__isnull=False)
+                posts_in_locale(category_posts)
+                .filter(country__isnull=False)
                 .order_by()
                 .values_list("country__slug", "country__value")
                 .distinct()
@@ -336,6 +351,7 @@ class PostList(PaginatedCanonicalMixin, ListView):
         """Get extra context for classifier to view."""
         context = super().get_context_data(**kwargs)
         context["category"] = self.category
+        context["card_posts"] = localized_post_cards(context["object_list"])
         context["category_seo"] = category_page_seo(
             self.request, self.category, canonical_page=context.get("canonical_page")
         )

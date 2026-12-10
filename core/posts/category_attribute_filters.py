@@ -1,15 +1,25 @@
+from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Min, Q
+from django.db.models.functions import Greatest, Least
 
 from core.posts.models import CategoryAttributeFieldType, PostAttributeValue
 
 DECIMAL_PARSE_ERRORS = (InvalidOperation, ValueError)
+CHOICE_TYPES = (CategoryAttributeFieldType.SELECT, CategoryAttributeFieldType.MULTISELECT)
+NUMBER_TYPES = (
+    CategoryAttributeFieldType.INTEGER,
+    CategoryAttributeFieldType.DECIMAL,
+    CategoryAttributeFieldType.RANGE,
+)
 
 
-def apply_category_attribute_filters(queryset, category, params):
-    for field in _public_filter_fields(category):
-        if field.field_type in (CategoryAttributeFieldType.SELECT, CategoryAttributeFieldType.MULTISELECT):
+def apply_category_attribute_filters(queryset, category, params, *, fields=None):
+    if fields is None:
+        fields = public_category_filter_fields(category)
+    for field in fields:
+        if field.field_type in CHOICE_TYPES:
             values = [value for value in params.getlist(_param_name(field)) if value]
             if values:
                 queryset = queryset.filter(
@@ -29,21 +39,25 @@ def apply_category_attribute_filters(queryset, category, params):
                         value_boolean=value == "1",
                     ).values("post_id")
                 )
-        elif field.field_type in (
-            CategoryAttributeFieldType.INTEGER,
-            CategoryAttributeFieldType.DECIMAL,
-            CategoryAttributeFieldType.RANGE,
-        ):
+        elif field.field_type in NUMBER_TYPES:
             queryset = _apply_number_filter(queryset, category, field, params)
     return queryset
 
 
-def build_category_attribute_filters(category, queryset, params):
-    filters = []
+def build_category_attribute_filters(category, queryset, params, *, fields=None):
+    fields = list(public_category_filter_fields(category) if fields is None else fields)
     post_ids = queryset.values("pk")
-    for field in _public_filter_fields(category):
-        if field.field_type in (CategoryAttributeFieldType.SELECT, CategoryAttributeFieldType.MULTISELECT):
-            options = _choice_options(field, post_ids)
+    indexed_values = PostAttributeValue.objects.filter(post_id__in=post_ids)
+    category_values = indexed_values.filter(category=category)
+    choices = _choice_options(indexed_values, [field.pk for field in fields if field.field_type in CHOICE_TYPES])
+    booleans = _boolean_options(
+        category_values, [field.pk for field in fields if field.field_type == CategoryAttributeFieldType.BOOLEAN]
+    )
+    numbers = _number_bounds(category_values, [field.pk for field in fields if field.field_type in NUMBER_TYPES])
+    filters = []
+    for field in fields:
+        if field.field_type in CHOICE_TYPES:
+            options = choices[field.pk]
             if options:
                 selected = params.getlist(_param_name(field))
                 filters.append(
@@ -58,7 +72,7 @@ def build_category_attribute_filters(category, queryset, params):
                     }
                 )
         elif field.field_type == CategoryAttributeFieldType.BOOLEAN:
-            options = _boolean_options(category, field, post_ids)
+            options = booleans[field.pk]
             if options:
                 filters.append(
                     {
@@ -71,12 +85,8 @@ def build_category_attribute_filters(category, queryset, params):
                         "selected": params.get(_param_name(field), ""),
                     }
                 )
-        elif field.field_type in (
-            CategoryAttributeFieldType.INTEGER,
-            CategoryAttributeFieldType.DECIMAL,
-            CategoryAttributeFieldType.RANGE,
-        ):
-            bounds = _number_bounds(category, field, post_ids)
+        elif field.field_type in NUMBER_TYPES:
+            bounds = numbers.get(field.pk)
             if bounds:
                 filters.append(
                     {
@@ -96,77 +106,63 @@ def build_category_attribute_filters(category, queryset, params):
     return filters
 
 
-def _public_filter_fields(category):
+def public_category_filter_fields(category):
     return (
         category.attribute_fields.filter(is_active=True, is_filterable=True, is_public=True)
-        .select_related("group")
-        .prefetch_related("choices")
+        .only("category_id", "field_type", "key", "label", "unit", "decimal_places")
         .order_by("group__sort_order", "sort_order", "label")
     )
 
 
-def _choice_options(field, post_ids):
+def _choice_options(indexed_values, field_ids):
     rows = (
-        PostAttributeValue.objects.filter(
-            post_id__in=post_ids,
-            field=field,
-            choice__is_active=True,
-            choice__is_public=True,
-        )
-        .values("choice__value", "choice__label")
+        indexed_values.filter(field_id__in=field_ids, choice__is_active=True, choice__is_public=True)
+        .values("field_id", "choice__value", "choice__label")
         .annotate(count=Count("pk"))
         .order_by("choice__sort_order", "choice__label")
     )
-    return [
-        {
-            "value": row["choice__value"],
-            "label": row["choice__label"],
-            "count": row["count"],
-        }
-        for row in rows
-    ]
+    by_field = defaultdict(list)
+    for row in rows:
+        by_field[row["field_id"]].append(
+            {"value": row["choice__value"], "label": row["choice__label"], "count": row["count"]}
+        )
+    return by_field
 
 
-def _boolean_options(category, field, post_ids):
+def _boolean_options(indexed_values, field_ids):
     rows = (
-        PostAttributeValue.objects.filter(post_id__in=post_ids, category=category, field=field)
-        .values("value_boolean")
+        indexed_values.filter(field_id__in=field_ids, value_boolean__isnull=False)
+        .values("field_id", "value_boolean")
         .annotate(count=Count("pk"))
         .order_by("value_boolean")
     )
     labels = {True: "Так", False: "Ні"}
-    return [
-        {
-            "value": "1" if row["value_boolean"] else "0",
-            "label": labels[row["value_boolean"]],
-            "count": row["count"],
+    by_field = defaultdict(list)
+    for row in rows:
+        value = row["value_boolean"]
+        by_field[row["field_id"]].append(
+            {"value": "1" if value else "0", "label": labels[value], "count": row["count"]}
+        )
+    return by_field
+
+
+def _number_bounds(indexed_values, field_ids):
+    rows = (
+        indexed_values.filter(field_id__in=field_ids)
+        .values("field_id")
+        .annotate(
+            lower=Min(Least("value_number", "value_number_min")),
+            upper=Max(Greatest("value_number", "value_number_max")),
+        )
+        .order_by()
+    )
+    return {
+        row["field_id"]: {
+            "min": row["lower"] if row["lower"] is not None else row["upper"],
+            "max": row["upper"] if row["upper"] is not None else row["lower"],
         }
         for row in rows
-        if row["value_boolean"] is not None
-    ]
-
-
-def _number_bounds(category, field, post_ids):
-    values = PostAttributeValue.objects.filter(post_id__in=post_ids, category=category, field=field).values_list(
-        "value_number",
-        "value_number_min",
-        "value_number_max",
-    )
-    mins = []
-    maxes = []
-    for value, min_value, max_value in values:
-        if value is not None:
-            mins.append(value)
-            maxes.append(value)
-        if min_value is not None:
-            mins.append(min_value)
-        if max_value is not None:
-            maxes.append(max_value)
-    if not mins and not maxes:
-        return None
-    return {
-        "min": min(mins or maxes),
-        "max": max(maxes or mins),
+        if row["lower"] is not None or row["upper"] is not None
     }
 
 

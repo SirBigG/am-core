@@ -63,10 +63,20 @@ def get_public_guide_sections(category_id, *, eligible_posts=None):
     return [section for section in sections if section.public_articles]
 
 
-def build_guide_hub_context(category, sections):
+def build_guide_hub_context(category, sections, *, localized=False):
     """Shared rendering data for public pages and authorized saved-content
     previews."""
+    from core.posts.localized_views import localized_post_cards
+
     posts = {article.post_id: article.post for section in sections for article in section.public_articles}
+    cards = {post.pk: post for post in localized_post_cards(posts.values())}
+    for section in sections:
+        section.rendered_posts = [cards[item.post_id] for item in section.public_articles if item.post_id in cards]
+    object_list = (
+        list(cards.values())
+        if localized
+        else [{"title": post.title, "absolute_url": post.absolute_url} for post in posts.values() if post.absolute_url]
+    )
     return {
         "category": category,
         "guide_sections": sections,
@@ -75,7 +85,6 @@ def build_guide_hub_context(category, sections):
         ).values("slug", "display_value", "absolute_url"),
         "post_count": len(posts),
         # Dictionaries prevent metadata helpers from generating/saving absent URLs.
-        "object_list": [
-            {"title": post.title, "absolute_url": post.absolute_url} for post in posts.values() if post.absolute_url
-        ],
+        "object_list": object_list,
+        "card_posts": object_list,
     }

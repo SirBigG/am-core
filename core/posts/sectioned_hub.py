@@ -8,7 +8,11 @@ from django.db.models import Count, Exists, OuterRef
 from core.adverts.models import Advert
 from core.companies.market import crop_market_offers, market_offers, market_posts, summarize_offers
 from core.companies.models import Company, CompanyType, Product
-from core.posts.category_attribute_filters import apply_category_attribute_filters, build_category_attribute_filters
+from core.posts.category_attribute_filters import (
+    apply_category_attribute_filters,
+    build_category_attribute_filters,
+    public_category_filter_fields,
+)
 from core.posts.crop_hub import public_categories, public_posts, subtree
 from core.utils.rotating import order_by_id_list
 
@@ -34,8 +38,9 @@ def build_sectioned_hub_context(category, config, params, context, sections):
         )
         if params.get("country"):
             catalog = catalog.filter(country__slug=params["country"])
-        filters = build_category_attribute_filters(varieties, catalog, params)
-        catalog = apply_category_attribute_filters(catalog, varieties, params)
+        fields = list(public_category_filter_fields(varieties))
+        filters = build_category_attribute_filters(varieties, catalog, params, fields=fields)
+        catalog = apply_category_attribute_filters(catalog, varieties, params, fields=fields)
         if search:
             catalog = catalog.filter(title__icontains=search)
         latest = list(
