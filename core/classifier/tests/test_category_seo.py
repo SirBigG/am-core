@@ -554,3 +554,29 @@ class CategorySEOTests(APITestCase):
         self.catalog.translations.filter(locale="en").delete()
         self.assertNotContains(self.client.get(en_path), "Edited catalog title")
         self.assertContains(self.client.get(es_path), "Translated article")
+
+    def test_catalog_facets_keep_boolean_counts_and_one_sided_range_extrema(self):
+        posts = [PostFactory(rubric=self.catalog) for _ in range(3)]
+        specs = {
+            "upper_only": (CategoryAttributeFieldType.RANGE, "value_number_max", (100, 150, 125)),
+            "lower_only": (CategoryAttributeFieldType.RANGE, "value_number_min", (60, 90, 75)),
+            "available": (CategoryAttributeFieldType.BOOLEAN, "value_boolean", (True, False, True)),
+        }
+        for key, (kind, storage, values) in specs.items():
+            field = CategoryAttributeFieldFactory(
+                category=self.catalog, key=key, field_type=kind, is_filterable=True, decimal_places=0
+            )
+            PostAttributeValue.objects.bulk_create(
+                [
+                    PostAttributeValue(post=post, category=self.catalog, field=field, **{storage: value})
+                    for post, value in zip(posts, values, strict=True)
+                ]
+            )
+        response = self.client.get(self.catalog_path)
+        self.assertEqual(response.status_code, 200)
+        facets = {facet["key"]: facet for facet in response.context["attribute_filters"]}
+        self.assertEqual((facets["upper_only"]["available_min"], facets["upper_only"]["available_max"]), ("100", "150"))
+        self.assertEqual((facets["lower_only"]["available_min"], facets["lower_only"]["available_max"]), ("60", "90"))
+        self.assertEqual(
+            [(option["value"], option["count"]) for option in facets["available"]["options"]], [("0", 1), ("1", 2)]
+        )

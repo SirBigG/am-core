@@ -2,7 +2,7 @@ from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Count, Max, Min, Q
-from django.db.models.functions import Greatest, Least
+from django.db.models.functions import Coalesce, Greatest, Least
 
 from core.posts.models import CategoryAttributeFieldType, PostAttributeValue
 
@@ -151,19 +151,12 @@ def _number_bounds(indexed_values, field_ids):
         indexed_values.filter(field_id__in=field_ids)
         .values("field_id")
         .annotate(
-            lower=Min(Least("value_number", "value_number_min")),
-            upper=Max(Greatest("value_number", "value_number_max")),
+            lower=Coalesce(Min(Least("value_number", "value_number_min")), Min("value_number_max")),
+            upper=Coalesce(Max(Greatest("value_number", "value_number_max")), Max("value_number_min")),
         )
         .order_by()
     )
-    return {
-        row["field_id"]: {
-            "min": row["lower"] if row["lower"] is not None else row["upper"],
-            "max": row["upper"] if row["upper"] is not None else row["lower"],
-        }
-        for row in rows
-        if row["lower"] is not None or row["upper"] is not None
-    }
+    return {row["field_id"]: {"min": row["lower"], "max": row["upper"]} for row in rows if row["lower"] is not None}
 
 
 def _apply_number_filter(queryset, category, field, params):
