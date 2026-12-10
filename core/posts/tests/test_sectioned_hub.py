@@ -78,7 +78,6 @@ class SectionedHubTests(TestCase):
         self.assertContains(response, "Introduction managed in admin")
         self.assertEqual([p.pk for p in response.context["hub_sections"]["latest_varieties"]], [self.cultivar.pk])
 
-    @override_settings(ENABLE_INTERNAL_ADVERTS=True)
     def test_popular_varieties_rank_distinct_eligible_seller_offers(self):
         alphabetically_first = self.post(self.catalog, "A cultivar")
         self.offer(alphabetically_first)
@@ -102,6 +101,7 @@ class SectionedHubTests(TestCase):
             [(self.cultivar.pk, 2), (alphabetically_first.pk, 1)],
         )
 
+    @override_settings(ENABLE_INTERNAL_ADVERTS=True)
     def test_crop_adverts_link_to_matching_active_offers(self):
         child = CategoryFactory(parent=self.crop)
         for title, category, is_active in [

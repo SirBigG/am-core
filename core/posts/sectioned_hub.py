@@ -58,7 +58,8 @@ def build_sectioned_hub_context(category, config, params, context, sections):
         .order_by("-offer_count", "post__title", "post_id")
         .values_list("post_id", flat=True)[:3]
     )
-    popular = [summarize_offers(post) for post in order_by_id_list(market_posts(offers=offers), popular_ids)]
+    public_market_posts = market_posts(offers=offers).filter(pk__in=public_posts())
+    popular = [summarize_offers(post) for post in order_by_id_list(public_market_posts, popular_ids)]
     companies = (
         Company.objects.filter(active=True, type=CompanyType.SHOP)
         .filter(pk__in=offers.values("company_id"))
