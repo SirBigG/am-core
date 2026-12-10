@@ -67,7 +67,11 @@ class SectionedHubTests(TestCase):
         self.assertContains(response, f'href="{self.cultivar.absolute_url}"')
         self.assertContains(response, f'href="{reverse("market:variety", args=[self.cultivar.pk])}?hub=custom-crop"')
         self.assertContains(response, 'href="/agromarket/?hub=custom-crop"')
-        self.assertContains(response, 'Побачити всі пропозиції <span class="catalog-arrow-up-right" aria-hidden="true">→</span>', count=2)
+        self.assertContains(
+            response,
+            'Побачити всі пропозиції <span class="catalog-arrow-up-right" aria-hidden="true">→</span>',
+            count=2,
+        )
         self.assertNotContains(response, "kartoplya")
         self.assertNotContains(response, "kartoplia-sorty")
         self.assertNotContains(response, "potato-hero.jpg")
@@ -75,6 +79,29 @@ class SectionedHubTests(TestCase):
         self.assertEqual([p.pk for p in response.context["hub_sections"]["latest_varieties"]], [self.cultivar.pk])
 
     @override_settings(ENABLE_INTERNAL_ADVERTS=True)
+    def test_popular_varieties_rank_distinct_eligible_seller_offers(self):
+        alphabetically_first = self.post(self.catalog, "A cultivar")
+        self.offer(alphabetically_first)
+        self.offer(alphabetically_first, price_updated_at=timezone.now() - timedelta(days=1))
+        other = Company.objects.create(
+            name="Second seller", website="https://other.example", location=self.company.location
+        )
+        Product.objects.create(
+            company=other,
+            category=self.catalog,
+            post=self.cultivar,
+            name=self.cultivar.title,
+            price=20,
+            match_status=Product.MatchStatus.CONFIRMED,
+        )
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        popular = response.context["hub_sections"]["popular"]
+        self.assertEqual(
+            [(post.pk, post.market_offer_count) for post in popular],
+            [(self.cultivar.pk, 2), (alphabetically_first.pk, 1)],
+        )
+
     def test_crop_adverts_link_to_matching_active_offers(self):
         child = CategoryFactory(parent=self.crop)
         for title, category, is_active in [

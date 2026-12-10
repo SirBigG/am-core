@@ -3,17 +3,17 @@
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.db.models import Count, Exists, OuterRef, Subquery
+from django.db.models import Count, Exists, OuterRef
 
 from core.adverts.models import Advert
 from core.companies.market import crop_market_offers, market_offers, market_posts, summarize_offers
 from core.companies.models import Company, CompanyType, Product
 from core.posts.category_attribute_filters import apply_category_attribute_filters, build_category_attribute_filters
-from core.posts.crop_hub import configured_sections, public_categories, public_posts, subtree
+from core.posts.crop_hub import public_categories, public_posts, subtree
+from core.utils.rotating import order_by_id_list
 
 
-def build_sectioned_hub_context(category, config, params, context):
-    sections = configured_sections(category, config)
+def build_sectioned_hub_context(category, config, params, context, sections):
     varieties = next((item["category"] for item in sections if item["role"] == "varieties"), None)
     # An explicitly configured but hidden/deleted source must not fall back to
     # another catalog. Match the ordinary hub's market policy exactly.
@@ -21,7 +21,7 @@ def build_sectioned_hub_context(category, config, params, context):
         source = public_categories().filter(pk=config["market_category_id"]).first()
         offers = market_offers().filter(category=source) if source else Product.objects.none()
     else:
-        offers = crop_market_offers(category, config)
+        offers = crop_market_offers(category, config, sections=sections)
     latest, countries, filters = [], {}, []
     search = params.get("q", "").strip()[:160]
     if varieties:
@@ -44,21 +44,16 @@ def build_sectioned_hub_context(category, config, params, context):
             ]
         )
 
-    popular = [
-        summarize_offers(post)
-        for post in market_posts(offers=offers)
-        .filter(pk__in=public_posts())
-        .annotate(
-            offer_count=Subquery(
-                offers.filter(post_id=OuterRef("pk"))
-                .order_by()
-                .values("post_id")
-                .annotate(total=Count("pk"))
-                .values("total")
-            )
-        )
-        .order_by("-offer_count", "title", "pk")[:3]
-    ]
+    # Aggregate after the market queryset selects the latest eligible seller offer.
+    # Grouping inside the window query counts raw rows and repeats the work per post.
+    popular_ids = list(
+        Product.objects.filter(pk__in=offers.order_by().values("pk"), post__in=public_posts())
+        .values("post_id")
+        .annotate(offer_count=Count("pk"))
+        .order_by("-offer_count", "post__title", "post_id")
+        .values_list("post_id", flat=True)[:3]
+    )
+    popular = [summarize_offers(post) for post in order_by_id_list(market_posts(offers=offers), popular_ids)]
     companies = (
         Company.objects.filter(active=True, type=CompanyType.SHOP)
         .filter(pk__in=offers.values("company_id"))

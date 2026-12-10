@@ -27,7 +27,12 @@ from core.classifier.models import Category, CategoryPresentationMode
 from core.companies.market import publication_market_context
 from core.posts.category_attribute_filters import apply_category_attribute_filters, build_category_attribute_filters
 from core.posts.category_attributes import get_public_category_attribute_groups
-from core.posts.crop_hub import build_crop_hub_context, crop_scope_for_post, hub_config, public_posts
+from core.posts.crop_hub import (
+    build_crop_hub_context,
+    crop_scope_for_post,
+    hub_config,
+    public_posts,
+)
 from core.posts.guide_hub import build_guide_hub_context, get_public_guide_sections
 from core.posts.localized_content import eligible_translation_publications
 from core.posts.localized_views import (
