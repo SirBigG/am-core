@@ -76,7 +76,13 @@ def localized_home_redirect(request):
     """Only the unprefixed home is a neutral point for language negotiation."""
     if translation.get_language_from_path(request.path_info):
         return None
-    locale = translation.get_language_from_request(request)
+    if settings.ENABLE_HOME_LANGUAGE_NEGOTIATION:
+        locale = translation.get_language_from_request(request)
+    else:
+        # The switcher writes a supported language code to this cookie.
+        locale = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
+        if locale not in dict(settings.LANGUAGES):
+            return None
     if locale == settings.LANGUAGE_CODE:
         return None
     response = HttpResponseRedirect(translate_url(request.get_full_path(), locale))
