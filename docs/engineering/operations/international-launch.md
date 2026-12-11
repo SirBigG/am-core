@@ -35,7 +35,7 @@ For the initial rollout, set `ENABLE_HOME_LANGUAGE_NEGOTIATION=0` and restart th
 
 ## Retained-schema recovery
 
-Exercise `python manage.py check_original_editorial_rollback` on a protected isolated database with private and withdrawn originals and revision-bound approval evidence. A successful command result covers its original-visibility checks. Independently validate the web and worker against the actual retained schema. Migration 0041 protects tracked private originals, 0043 retains revision-bound approvals, and 0045 protects drafts or withdrawals that older routes may expose.
+Exercise `python manage.py check_original_editorial_rollback` on a protected isolated database with private and withdrawn originals and revision-bound approval evidence. A successful command result covers its original-visibility checks. Independently validate the web and worker against the actual retained schema. Migration 0041 protects tracked private originals, 0043 retains revision-bound approvals, and 0045 protects drafts or withdrawals that older routes may expose. The isolated 0043 refusal came after 0045 and 0044 had already reversed and committed. If an attempted reversal stops, re-read the full ledger and verify the corresponding database objects before recovery.
 
 | Failure timing | Recovery |
 | --- | --- |
