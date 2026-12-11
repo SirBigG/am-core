@@ -1,0 +1,34 @@
+--- a/deploy/jenkins/production/release-server.sh
++++ b/deploy/jenkins/production/release-server.sh
+@@ -279,2 +279,25 @@
+ verify_route "$current" || die "Public route does not match saved state"
++
++# This legacy path only switches web. The cutover owner sets this marker
++# under the release lock before stopping writers or changing the schema.
++[[ ! -e $STATE_DIR/retained-schema-cutover ]] ||
++    die "Use the coordinated retained-schema release procedure"
++
++protected_migrations='^(classifier\.002[34]_|posts\.004[0-5]_|search\.0005_)'
++applied=$(docker exec "$target_container" python -c '
++import django
++django.setup()
++from django.db import connection
++from django.db.migrations.recorder import MigrationRecorder
++recorder = MigrationRecorder(connection)
++if not recorder.has_table():
++    raise SystemExit("Migration ledger is unavailable")
++for app, name in sorted(recorder.applied_migrations()):
++    print(f"{app}.{name}")
++') || die "Cannot verify the active database migration ledger"
++[[ -n $applied ]] || die "Active database migration ledger is empty"
++if grep -Eq "$protected_migrations" <<< "$applied"; then
++    die "Protected schema is active. Use the coordinated retained-schema release procedure."
++fi
++
+ if [[ $action == rollback ]]; then
+@@ -352,2 +375,5 @@
+ pending=$(run_release plan python release-preflight.py migrations)
++if grep -Eq "$protected_migrations" <<< "$pending"; then
++    die "Protected migrations require the coordinated retained-schema release procedure"
++fi
+ fingerprint=$(run_release fingerprint python release-preflight.py static)

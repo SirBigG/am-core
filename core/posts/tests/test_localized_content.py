@@ -60,6 +60,7 @@ class LocalizedContentTests(TestCase):
         for action in ("submit", "approve", "publish"):
             change_translation(actor=self.editor, revision_id=revision.pk, action=action, confirm_language=True)
 
+    @override_settings(ENABLE_HOME_LANGUAGE_NEGOTIATION=True)
     def test_interface_switcher_uses_django_language_selection(self):
         self.assertRedirects(
             self.client.get("/", headers={"accept-language": "es-ES"}), "/es/", fetch_redirect_response=False
@@ -79,6 +80,44 @@ class LocalizedContentTests(TestCase):
         )
         response = self.client.post(reverse("switch-language"), {"language": "es", "next": "//example.test/"})
         self.assertRedirects(response, "/es/", fetch_redirect_response=False)
+
+    @override_settings(ENABLE_HOME_LANGUAGE_NEGOTIATION=False)
+    def test_initial_homepage_ignores_browser_language_without_a_valid_preference(self):
+        for preference in (None, "invalid"):
+            if preference is not None:
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = preference
+            for language in ("uk", "en-US", "es-ES"):
+                with self.subTest(preference=preference, language=language):
+                    response = self.client.get("/", headers={"accept-language": language, "user-agent": "Googlebot"})
+                    self.assertContains(response, 'lang="uk"')
+                    self.assertEqual(response.headers["Content-Language"], "uk")
+                    self.assertIn("Cookie", response.headers["Vary"])
+                    self.assertIn("Accept-Language", response.headers["Vary"])
+
+    @override_settings(ENABLE_HOME_LANGUAGE_NEGOTIATION=False)
+    def test_initial_homepage_honors_manual_selection_and_explicit_locale_urls(self):
+        endpoint = reverse("switch-language")
+        for language, path in (("en", "/en/"), ("es", "/es/"), ("uk", "/")):
+            with self.subTest(language=language):
+                response = self.client.post(endpoint, {"language": language, "next": "/?ref=test"})
+                self.assertRedirects(response, path + "?ref=test", fetch_redirect_response=False)
+                self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value, language)
+                response = self.client.get("/?ref=test", headers={"accept-language": "en;q=0.8,es"})
+                if language == "uk":
+                    self.assertContains(response, 'lang="uk"')
+                else:
+                    self.assertRedirects(response, path + "?ref=test", fetch_redirect_response=False)
+                    self.assertIn("private", response.headers["Cache-Control"])
+                    self.assertIn("no-store", response.headers["Cache-Control"])
+                for explicit in ("en", "es"):
+                    response = self.client.get(f"/{explicit}/")
+                    self.assertEqual(response.headers["Content-Language"], explicit)
+                    self.assertContains(response, '<link rel="canonical" href="https://testserver/">')
+
+        self.client.post(endpoint, {"language": "es", "next": "/"})
+        self.assertContains(self.client.get(self.original_url), "Український текст")
+        self.proposal("es")
+        self.assertEqual(self.client.get("/es" + self.original_url).status_code, 404)
 
     def test_switcher_targets_published_translations_or_the_selected_home(self):
         english, _ = self.proposal("en")

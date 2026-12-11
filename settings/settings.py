@@ -320,6 +320,7 @@ OAUTH2_PROVIDER = {
 # ========================================================================================
 
 LANGUAGE_CODE = "uk"
+ENABLE_HOME_LANGUAGE_NEGOTIATION = os.getenv("ENABLE_HOME_LANGUAGE_NEGOTIATION", "0") == "1"
 
 LANGUAGES = [
     ("uk", "Українська"),
