@@ -1,0 +1,49 @@
+.planner-map {
+    max-width: 90rem;
+
+    &__canvas {
+        display: block;
+        width: 100%;
+        height: clamp(17rem, 55dvh, 38rem);
+        border: 1px solid var(--bs-border-color, #d5ded6);
+        border-radius: .75rem;
+        background: #f4f7f3;
+        touch-action: pan-y;
+    }
+
+    [data-map-change] {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+}
+
+#planner-content {
+    overflow-wrap: anywhere;
+
+    input, select, textarea {
+        max-width: 100%;
+    }
+}
+
+.planner-map + .form-text {
+    min-height: 1.5rem;
+}
+
+.errorlist {
+    color: var(--bs-danger-text-emphasis, #8b1824);
+}
+
+.planner-app {
+    .nav-link[aria-current="page"] {
+        color: #184e29;
+        font-weight: 700;
+        background-color: #e1efdf;
+    }
+
+    .form-control:focus-visible,
+    a:focus-visible,
+    button:focus-visible {
+        outline: 2px solid #185a33;
+        outline-offset: 3px;
+    }
+}

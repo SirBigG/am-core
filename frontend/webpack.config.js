@@ -17,6 +17,8 @@ module.exports = {
     list: "./src/scss/list.scss",
     form: "./src/scss/form.scss",
     gallery: "./src/scss/gallery.scss",
+    planner: "./src/scss/planner.scss",
+    "j-planner": "./src/js/planner.js",
     "nginx-analytics": "./src/scss/nginx-analytics.scss",
     "j-reading-navigation": "./src/js/reading-navigation.js",
     "j-market": "./src/js/market.js",

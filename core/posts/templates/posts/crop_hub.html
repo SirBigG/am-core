@@ -45,6 +45,9 @@
                 {% endif %}
                 <p class="site-catalog-hero__text">{{ description }}</p>
                 <nav class="crop-hub__actions" aria-label="{% translate "Основні дії" %}">
+                    <a class="btn btn-outline-success"
+                       href="{% url 'planner:catalog-crop' category.pk %}"
+                       rel="nofollow">{% translate "До планера" %}</a>
                     {% for action in primary_actions %}<a class="btn btn-success" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}
                     {% if growing_guides %}
                         <a class="btn btn-outline-success" href="#growing-guides">{% translate "Як вирощувати" %}</a>

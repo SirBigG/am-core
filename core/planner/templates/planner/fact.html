@@ -1,0 +1,35 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if subject %}<p>{{ subject }}</p>{% endif %}
+    {% if task %}
+        {% if form.task_revision.errors %}
+            <p><a href="{% url 'planner:task-fact' farm.pk task.pk %}">{% translate "Відкрити актуальну форму" %}</a></p>
+        {% endif %}
+        <p>{{ task.title }}{% if task.remaining_quantity is not None %} · {% translate "Залишок справи" %} {{ task.remaining_quantity }} {{ task.get_quantity_unit_display }}{% endif %}</p>
+    {% endif %}
+    <form class="row"
+          method="post"
+          enctype="multipart/form-data"
+          data-planner-edit>
+        {% csrf_token %}
+        <div class="col-xl-7">{% include "planner/fields.html" %}</div>
+        {% if usages is not None %}
+            <div class="col-xl-5">
+                <details {% if usages.errors and not usages.is_valid %}open{% endif %}>
+                    <summary class="h5">{% translate "Витрати з пачок" %}</summary>
+                    <p class="form-text">{% translate "Порожні рядки означають запис факту без списання з запасу." %}</p>
+                    {{ usages.management_form }}
+                    {{ usages.non_form_errors }}
+                    {% for row in usages %}
+                        <div class="card card-body mb-2">{% include "planner/fields.html" with form=row %}</div>
+                    {% endfor %}
+                </details>
+            </div>
+        {% endif %}
+        <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-success">{% translate "Зберегти факт" %}</button>
+            <a class="btn btn-outline-secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
+        </div>
+    </form>
+{% endblock content %}

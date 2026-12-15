@@ -1,0 +1,29 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex,nofollow">
+        <meta name="description"
+              content="{% translate 'Керуйте підпискою на дайджест справ AgroMega.' %}">
+        <meta name="keywords"
+              content="{% translate 'AgroMega, дайджест, відписка' %}">
+        <meta name="referrer" content="no-referrer">
+        <title>{% translate "Дайджест AgroMega" %}</title>
+    </head>
+    <body>
+        <main>
+            {% if complete %}
+                <p>{% translate "Ви відписалися від дайджесту AgroMega." %}</p>
+            {% else %}
+                <h1>{% translate "Відписатися від дайджесту AgroMega" %}</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit">{% translate "Підтвердити відписку" %}</button>
+                </form>
+            {% endif %}
+        </main>
+    </body>
+</html>

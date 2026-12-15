@@ -1,0 +1,9 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if can_work %}
+        <a class="btn btn-success mb-3" href="{% url 'planner:fact' farm.pk %}">{% translate "Записати догляд" %}</a>
+    {% endif %}
+    {% include "planner/events.html" %}
+    {% include "planner/pagination.html" with entries=events %}
+{% endblock content %}

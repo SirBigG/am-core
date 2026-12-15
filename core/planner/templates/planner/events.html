@@ -1,0 +1,45 @@
+{% load i18n %}
+<ul class="list-group">
+    {% for event in events %}
+        <li class="list-group-item" id="event-{{ event.pk }}">
+            <h3 class="h6 mb-1">{{ event.get_kind_display }} · <a href="{% url 'planner:event' farm.pk event.pk %}">{{ event.happened_on }}</a></h3>
+            <div>
+                {% if event.planting %}<a href="{% url 'planner:planting' farm.pk event.planting_id %}">{{ event.planting }}</a> · {% endif %}
+                {% if event.part %}{{ event.part.name }} ·{% endif %}
+                {% if event.actor %}{{ event.actor }}{% else %}{% translate "Автор невідомий" %}{% endif %}
+            </div>
+            {% if event.zones.all %}
+                <div>
+                    {% for zone in event.zones.all %}
+                        <a href="{% url 'planner:map' farm.pk zone.plot_id %}?on={{ event.happened_on|date:'Y-m-d' }}&amp;event={{ event.pk }}">{{ zone.name }}</a>{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if event.quantity is not None %}
+                <div>{% if event.approximate %}≈ {% endif %}{{ event.quantity }} {{ event.get_unit_display }}</div>
+            {% endif %}
+            {% if event.kind == "sow" or event.kind == "plant" %}
+                {% if event.has_stock_usage %}
+                    <div>{% translate "Витрату запасу записано" %}</div>
+                {% else %}
+                    <div>{% translate "Без списання запасу" %}</div>
+                {% endif %}
+            {% endif %}
+            {% if event.voids_original %}
+                <strong>{% translate "Початковий запис анульовано" %}</strong>
+            {% endif %}
+            {% if event.correction_of %}<div>{% translate "Уточнення до події" %} {{ event.correction_of.get_kind_display }} · {{ event.correction_of.happened_on }}</div>{% endif %}
+            {% if event.note %}<p class="my-1">{{ event.note|linebreaksbr }}</p>{% endif %}
+            {% if event.photo %}
+                <a href="{% url 'planner:event-photo' farm.pk event.pk %}">{% translate "Переглянути фото" %}</a>
+            {% endif %}
+            {% if can_work and event.kind != "correct" %}
+                {% if can_map or event.actor_id == request.user.pk %}
+                    <a class="ms-2" href="{% url 'planner:fact-correct' farm.pk event.pk %}">{% translate "Уточнити" %}</a>
+                {% endif %}
+            {% endif %}
+        </li>
+    {% empty %}
+        <li class="list-group-item">{% translate "Подій ще немає." %}</li>
+    {% endfor %}
+</ul>

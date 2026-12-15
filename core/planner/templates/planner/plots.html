@@ -1,0 +1,21 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if can_map %}
+        <a class="btn btn-success mb-3"
+           href="{% url 'planner:plot-create' farm.pk %}">{% translate "Нова ділянка" %}</a>
+    {% endif %}
+    <ul class="list-group">
+        {% for plot in plots %}
+            <li class="list-group-item">
+                <a href="{% url 'planner:map' farm.pk plot.pk %}">{{ plot.name }}</a>
+                <span class="text-muted">{{ plot.width }} × {{ plot.height }} {% translate "м" %}</span>
+                {% if plot.archived %}
+                    <span class="badge text-bg-secondary">{% translate "Архів" %}</span>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item">{% translate "Ділянок ще немає." %}</li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

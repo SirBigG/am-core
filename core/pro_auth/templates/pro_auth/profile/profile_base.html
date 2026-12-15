@@ -36,6 +36,10 @@
                                 <span>{% translate "Створити оголошення" %}</span>
                             </a>
                             <hr class="profile-sidebar-nav__divider">
+                            <a class="profile-sidebar-nav__item" href="{% url 'planner:index' %}">
+                                <span class="profile-sidebar-nav__icon" aria-hidden="true">▦</span>
+                                <span>{% translate "Планер" %}</span>
+                            </a>
                             <a class="profile-sidebar-nav__item{% if request.resolver_match.url_name == 'profile-diary-list' %} is-active{% endif %}"
                                href="{% url 'pro_auth:profile-diary-list' %}">
                                 <span class="profile-sidebar-nav__icon" aria-hidden="true">✍</span>

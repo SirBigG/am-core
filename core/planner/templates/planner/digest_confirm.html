@@ -1,0 +1,8 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">{% translate "Підтвердити підписку" %}</button>
+    </form>
+{% endblock content %}

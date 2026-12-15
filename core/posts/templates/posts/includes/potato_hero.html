@@ -4,6 +4,9 @@
     <div class="potato-hero__copy">
         <p class="potato-hero__eyebrow">{% translate "Довідник культури" %}</p>
         <h1 id="potato-hero-title">{{ category.meta.h1|default:category.value }}</h1>
+        <a class="btn btn-outline-success"
+           href="{% url 'planner:catalog-crop' category.pk %}"
+           rel="nofollow">{% translate "До планера" %}</a>
         <p class="potato-hero__description">{{ description }}</p>
         <nav class="potato-hero__actions"
              aria-label="{% translate "Основні дії" %}">

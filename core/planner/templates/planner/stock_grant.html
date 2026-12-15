@@ -1,0 +1,22 @@
+{% extends "planner/form.html" %}
+{% load i18n %}
+{% block content %}
+    <p>{{ store }}</p>
+    {{ block.super }}
+    {% if grants %}
+        <ul class="list-group mt-3">
+            {% for grant in grants %}
+                <li class="list-group-item">
+                    <form method="post"
+                          action="{% url 'planner:stock-revoke' farm.pk store.pk grant.pk %}">
+                        {% csrf_token %}
+                        {{ grant.user.email }} · {{ grant.get_role_display }}
+                        {% if grant.role != "admin" or store.owner_id == request.user.pk %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Відкликати" %}</button>
+                        {% endif %}
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock content %}

@@ -1,0 +1,9 @@
+{% extends "planner/form.html" %}
+{% load i18n %}
+{% block content %}
+    <div class="mb-3">
+        <p>{% translate "На карті можна додавати точки. Координати також можна ввести у форму." %}</p>
+        {% include "planner/map_canvas.html" %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

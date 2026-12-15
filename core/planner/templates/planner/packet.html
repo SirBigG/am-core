@@ -1,0 +1,41 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <p>{{ store.name }} · {{ packet.get_material_display }} · {% include "planner/stock_balance.html" %}</p>
+    {% if packet.source %}<p>{{ packet.source }}</p>{% endif %}
+    {% if packet.expires_on %}<p>{% translate "Придатна до" %} {{ packet.expires_on }}</p>{% endif %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-outline-secondary"
+           href="{% url 'planner:store' farm.pk store.pk %}">{% translate "До сховища" %}</a>
+        {% if stock_manage %}
+            {% if not packet.archived %}
+                <a class="btn btn-success"
+                   href="{% url 'planner:packet-movement' farm.pk store.pk packet.pk %}">{% translate "Записати рух" %}</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary"
+               href="{% url 'planner:packet-archive' farm.pk store.pk packet.pk %}">
+                {% if packet.archived %}
+                    {% translate "Відновити пачку" %}
+                {% else %}
+                    {% translate "Архівувати пачку" %}
+                {% endif %}
+            </a>
+        {% endif %}
+    </div>
+    <h2 class="h5">{% translate "Рухи цього господарства" %}</h2>
+    <ul class="list-group">
+        {% for movement in movements %}
+            <li class="list-group-item">
+                <strong>{{ movement.get_kind_display }}</strong> · {{ movement.created_at|date:"j E Y" }} ·
+                {% if movement.amount is None %}
+                    {% translate "Невідомо" %}
+                {% else %}
+                    {% if movement.approximate %}≈{% endif %}{{ movement.amount }} {{ packet.get_unit_display }}
+                {% endif %}
+                <p class="mb-0">{{ movement.reason }}</p>
+            </li>
+        {% empty %}
+            <li class="list-group-item">{% translate "У цьому господарстві рухів немає." %}</li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

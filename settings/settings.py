@@ -114,6 +114,7 @@ INSTALLED_APPS = [
     "core.news",
     "core.adverts",
     "core.diary",
+    "core.planner",
     "core.companies",
     "core.registry",
     "core.analytics",
@@ -337,6 +338,8 @@ LOCALE_PATHS = [
 ]
 
 TIME_ZONE = "UTC"
+PLANNER_TIME_ZONE = "Europe/Kyiv"
+PLANNER_DIGEST_ENABLED = os.getenv("PLANNER_DIGEST_ENABLED", "0") == "1"
 
 USE_I18N = True
 

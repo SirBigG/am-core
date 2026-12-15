@@ -1,0 +1,8 @@
+{% extends "planner/form.html" %}
+{% load i18n %}
+{% block content %}
+    {% if creates_farm %}
+        <p>{% translate "При збереженні буде створено особисте господарство «Мій город»." %}</p>
+    {% endif %}
+    {{ block.super }}
+{% endblock content %}

@@ -1,0 +1,22 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if can_work %}
+        <a class="btn btn-success mb-3"
+           href="{% url 'planner:series-create' farm.pk %}">{% translate "Нова серія" %}</a>
+    {% endif %}
+    <ul class="list-group">
+        {% for series in series_list %}
+            <li class="list-group-item">
+                <strong>{{ series.title }}</strong> · {{ series.get_mode_display }} · {{ series.timezone }}
+                {% if series.paused %} · {% translate "На паузі" %}{% endif %}
+                <div>{{ series.starts_on }} – {{ series.ends_on }}</div>
+                {% if can_work %}
+                    <a href="{% url 'planner:series-edit' farm.pk series.pk %}">{% translate "Редагувати серію" %}</a>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item">{% translate "Повторюваних справ ще немає." %}</li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

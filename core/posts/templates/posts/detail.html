@@ -76,6 +76,11 @@
                          width="35" />
                 {% endif %}
             </h1>
+            {% if planner_crop_id %}
+                <a class="btn btn-outline-success"
+                   href="{% url 'planner:catalog-variety' planner_crop_id object.pk %}"
+                   rel="nofollow">{% translate "До планера" %}</a>
+            {% endif %}
             <ul class="site-article-meta"
                 aria-label="{% translate "Інформація про публікацію" %}">
                 {% if object.author %}<li class="site-article-meta__item">{% translate "Автор:" %} {{ object.author }}</li>{% endif %}

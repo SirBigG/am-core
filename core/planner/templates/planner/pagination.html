@@ -1,0 +1,13 @@
+{% load i18n %}
+{% if entries.has_other_pages %}
+    <nav class="mt-3 d-flex gap-3 align-items-center"
+         aria-label="{% translate 'Сторінки' %}">
+        {% if entries.has_previous %}
+            <a href="{% querystring page=entries.previous_page_number %}">{% translate "Попередня" %}</a>
+        {% endif %}
+        <span>{{ entries.number }} / {{ entries.paginator.num_pages }}</span>
+        {% if entries.has_next %}
+            <a href="{% querystring page=entries.next_page_number %}">{% translate "Наступна" %}</a>
+        {% endif %}
+    </nav>
+{% endif %}

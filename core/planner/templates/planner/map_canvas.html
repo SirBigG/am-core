@@ -1,0 +1,37 @@
+{% load i18n %}
+{{ scene|json_script:"planner-map-data" }}
+<div class="planner-map" data-planner-map hidden>
+    <div class="d-flex flex-wrap gap-2 mb-2"
+         role="group"
+         aria-label="{% translate 'Керування картою' %}">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="in"
+                aria-label="{% translate 'Збільшити масштаб' %}">+</button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="out"
+                aria-label="{% translate 'Зменшити масштаб' %}">−</button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="left"
+                aria-label="{% translate 'Посунути карту ліворуч' %}">←</button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="up"
+                aria-label="{% translate 'Посунути карту вгору' %}">↑</button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="down"
+                aria-label="{% translate 'Посунути карту вниз' %}">↓</button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="right"
+                aria-label="{% translate 'Посунути карту праворуч' %}">→</button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-map-change="reset">{% translate "Уся ділянка" %}</button>
+    </div>
+    <canvas class="planner-map__canvas" aria-hidden="true"></canvas>
+    <p class="form-text" data-map-scale></p>
+</div>
