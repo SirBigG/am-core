@@ -1,36 +1,49 @@
-{% load i18n %}
-{% load post_extras static_push %}
+{% load i18n post_extras %}
 <div class="site-card-list">
     {% for advert in object_list %}
-        <article class="site-list-card{% if not advert.primary_image_url %} site-list-card--text-only{% endif %}">
-            {% if advert.primary_image_url %}
-                <a class="site-list-card__media"
-                   href="{{ advert.get_absolute_url }}"
-                   aria-label="{{ advert.title }}">
-                    <img src="{% imgproxy_url advert.primary_image_url 350 260 %}"
-                         alt="{{ advert.title }}"
-                         width="350"
-                         height="260"
-                         class="site-list-card__image">
-                </a>
-            {% endif %}
-            <div class="site-list-card__body">
-                <h2 class="site-list-card__title">
-                    <a class="site-list-card__title-link"
-                       href="{{ advert.get_absolute_url }}">{{ advert.title }}</a>
-                </h2>
-                <p class="site-list-card__text">{{ advert.description|striptags|truncatechars:160 }}</p>
-                <ul class="site-list-card__meta"
-                    aria-label="{% translate "Дані оголошення" %}">
-                    {% if advert.author %}<li class="site-list-card__meta-item">{% translate "Автор:" %} {{ advert.author }}</li>{% endif %}
-                    <li class="site-list-card__meta-item">{% translate "Контакти:" %} {{ advert.contact }}</li>
-                    {% if advert.location %}<li class="site-list-card__meta-item">{% translate "Локація:" %} {{ advert.location }}</li>{% endif %}
-                    {% if advert.price %}<li class="site-list-card__meta-item">{% translate "Ціна:" %} {% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</li>{% endif %}
-                </ul>
-                <div class="site-list-card__actions">
-                    <a class="site-list-card__link" href="{{ advert.get_absolute_url }}">{% translate "Докладніше" %}</a>
+        {% with image_url=advert.primary_image_url advert_url=advert.get_absolute_url %}
+            <article class="site-list-card{% if not image_url %} site-list-card--text-only{% endif %}">
+                {% if image_url %}
+                    <a class="site-list-card__media"
+                       href="{{ advert_url }}"
+                       aria-label="{{ advert.title }}">
+                        <img src="{% imgproxy_url image_url 350 260 %}"
+                             alt="{{ advert.title }}"
+                             width="350"
+                             height="260"
+                             class="site-list-card__image">
+                    </a>
+                {% endif %}
+                <div class="site-list-card__body">
+                    <h2 class="site-list-card__title text-break">
+                        <a class="site-list-card__title-link" href="{{ advert_url }}">{{ advert.title }}</a>
+                    </h2>
+                    {% if advert.price %}
+                        <p class="site-product-card__price">
+                            <span class="visually-hidden">{% translate "Ціна:" %}</span>
+                            {% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}
+                        </p>
+                    {% endif %}
+                    {% with excerpt=advert.description|striptags|truncatechars:160 %}
+                        {% if excerpt %}<p class="site-list-card__text text-break">{{ excerpt }}</p>{% endif %}
+                    {% endwith %}
+                    <ul class="site-list-card__meta"
+                        aria-label="{% translate 'Дані оголошення' %}">
+                        {% if advert.author %}
+                            <li class="site-list-card__meta-item d-block text-break mw-100">{% translate "Автор:" %} {{ advert.author }}</li>
+                        {% endif %}
+                        <li class="site-list-card__meta-item d-block text-break mw-100">{% translate "Контакти:" %} {{ advert.contact }}</li>
+                        {% if advert.location %}
+                            <li class="site-list-card__meta-item d-block text-break mw-100">{% translate "Локація:" %} {{ advert.location }}</li>
+                        {% endif %}
+                    </ul>
+                    <div class="site-list-card__actions">
+                        <a class="site-list-card__link"
+                           href="{{ advert_url }}"
+                           aria-label="{% translate 'Докладніше' %} · {{ advert.title }}">{% translate "Докладніше" %}</a>
+                    </div>
                 </div>
-            </div>
-        </article>
+            </article>
+        {% endwith %}
     {% endfor %}
 </div>

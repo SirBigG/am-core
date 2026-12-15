@@ -154,9 +154,11 @@ remain global. No production deployment is part of this change.
 `/agromarket/` is the commercial catalog entry point. Its default Products tab
 lists catalog varieties, not seller titles. Category pages use
 `/agromarket/category/<catalog-slug>/`; offer comparisons use
-`/agromarket/variety/<post-id>/`. The Companies tab preserves `/companies/` and
-existing company detail URLs, with category and region filters. Main navigation
-now points to Agromarket.
+`/agromarket/variety/<post-id>/`. The Products and Companies tabs share the
+Agromarket header. The Companies tab opens `/companies/`, where users can filter
+by category and region and open the existing company profile URLs. A tab switch
+keeps the Crop Hub selection when present. From a product category without a
+Crop Hub selection, the Companies tab opens the catalog filtered to that category.
 
 Catalog posts own variety identity, categories and published characteristics.
 Seller descriptions do not supply public variety filters. Category navigation is

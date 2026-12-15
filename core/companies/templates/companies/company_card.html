@@ -1,0 +1,25 @@
+{% load i18n %}
+<article class="site-list-card site-list-card--text-only site-company-card">
+    <div class="site-list-card__body">
+        <header class="site-company-card__header">
+            {% if company.logo %}
+                <img src="{{ company.logo.url }}"
+                     alt=""
+                     width="56"
+                     height="56"
+                     loading="lazy"
+                     class="site-company-card__logo">
+            {% endif %}
+            <h3 class="site-list-card__title">
+                <a class="site-list-card__title-link"
+                   href="{{ company.get_absolute_url }}">{{ company.name }}</a>
+            </h3>
+        </header>
+        {% if company.description %}
+            <p class="site-list-card__text">{{ company.description|striptags|truncatechars:160 }}</p>
+        {% endif %}
+        <div class="site-list-card__actions">
+            <a class="site-list-card__link" href="{{ company.get_absolute_url }}">{% translate "Докладніше" %}</a>
+        </div>
+    </div>
+</article>

@@ -1324,6 +1324,9 @@ msgstr "Máximo"
 msgid "Маркет"
 msgstr "Mercado"
 
+msgid "Матеріал"
+msgstr "Artículo"
+
 msgid "Матеріали"
 msgstr "Artículos"
 
@@ -2922,6 +2925,9 @@ msgstr "Características"
 msgid "Характеристики сорту"
 msgstr "Características de la variedad"
 
+msgid "Хвороби"
+msgstr "Enfermedades"
+
 msgid "Хвороби й захист"
 msgstr "Enfermedades y protección del cultivo"
 
@@ -3043,6 +3049,9 @@ msgstr "¿Qué ha pasado?"
 
 msgid "Що хочете додати?"
 msgstr "¿Qué quieres añadir?"
+
+msgid "Шкідники"
+msgstr "Plagas"
 
 msgid "Що шукаємо?"
 msgstr "¿Qué estás buscando?"

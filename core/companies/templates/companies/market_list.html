@@ -1,13 +1,12 @@
 {% extends "companies/market_base.html" %}
 {% load i18n %}
 {% block market_content %}
+    {% include "companies/market_tabs.html" %}
     <div class="am-market__selection">
         <div>
             {% if category %}<p class="am-market__context">{{ category.display_name }}</p>{% endif %}
             <h2>{% translate "Усі сорти" %}</h2>
         </div>
-        <a class="am-market__button"
-           href="{% url 'companies:list' %}{% if selected_hub %}?hub={{ selected_hub|urlencode }}{% elif category %}?category={{ category.slug|urlencode }}{% endif %}">{% translate "Каталог компаній" %} <span aria-hidden="true">→</span></a>
     </div>
     <div class="am-market__layout">
         <section class="am-market__panel" aria-labelledby="am-overview-title">

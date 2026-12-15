@@ -28,16 +28,19 @@ SECTION_LABELS = {
 }
 
 
-def hub_config(slug, site=None, locale=None):
+def active_hubs(*, site=None, locale=None):
     site = str(site if site is not None else getattr(settings, "SITE_ID", "default"))
     locale = locale or translation.get_language() or settings.LANGUAGE_CODE
     site_filter = Q(site__isnull=True)
     if site.isdecimal():
         site_filter |= Q(site_id=int(site))
+    return CategoryHub.objects.filter(site_filter, Q(locale="") | Q(locale=locale), is_active=True)
+
+
+def hub_config(slug, site=None, locale=None):
     hub = (
-        CategoryHub.objects.filter(category__slug=slug, is_active=True)
-        .filter(site_filter)
-        .filter(Q(locale="") | Q(locale=locale))
+        active_hubs(site=site, locale=locale)
+        .filter(category__slug=slug)
         .prefetch_related(Prefetch("sections", queryset=CategoryHubSection.objects.filter(is_active=True)))
         .first()
     )

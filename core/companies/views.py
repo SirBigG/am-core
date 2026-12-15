@@ -15,7 +15,7 @@ from core.utils.mixins import PaginatedCanonicalMixin
 
 from .forms import AdminParseForm
 from .market import crop_market_offers, requested_crop_hub
-from .models import Company, CompanyType, Product
+from .models import Company, CompanyType, MarketPage, Product
 from .parser import get_content_from_url, parse_data_from_content
 
 
@@ -52,6 +52,7 @@ class CompanyListView(PaginatedCanonicalMixin, ListView):
             shops = Company.objects.filter(pk__in=crop_market_offers(*self.crop_hub).values("company_id"))
         context.update(
             market_tab="companies",
+            market_heading=MarketPage.objects.filter(category=None).values_list("heading", flat=True).first(),
             crop_hub_category=self.crop_hub[0] if self.crop_hub else None,
             company_categories=category_display_names(
                 hub_market_categories(*self.crop_hub)

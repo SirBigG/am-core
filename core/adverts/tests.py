@@ -201,8 +201,10 @@ class TestAdvertFormView(TestCase):
         response = self.client.get(advert.get_absolute_url())
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertContains(response, 'class="advert-detail__main-photo js-smartPhoto"')
-        self.assertContains(response, f'data-advert-gallery-main="{advert.id}"')
+        document = html.fromstring(response.content)
+        (gallery_trigger,) = document.xpath(f'//a[@data-advert-gallery-main="{advert.id}"]')
+        self.assertIn("js-smartPhoto", gallery_trigger.classes)
+        self.assertNotEqual(gallery_trigger.get("tabindex"), "-1")
         self.assertContains(response, 'class="advert-detail__lightbox-items" aria-hidden="true" hidden')
         self.assertContains(response, f'data-group="advert-{advert.id}"', count=2)
         self.assertNotContains(response, "2 фото")
