@@ -1,0 +1,103 @@
+{% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex,nofollow">
+        <meta name="description"
+              content="{% translate 'Плануйте посадки, догляд і справи господарства AgroMega.' %}">
+        <meta name="keywords" content="{% translate 'AgroMega, планер, посадки' %}">
+        <meta name="referrer" content="same-origin">
+        <link rel="stylesheet" href="{% static 'posts/site.css' %}">
+        <link rel="stylesheet" href="{% static 'posts/form.css' %}">
+        <link rel="stylesheet" href="{% static 'posts/planner.css' %}">
+        <script defer src="{% static 'posts/j-planner.js' %}"></script>
+        <title>{{ page_title }} · {% translate "Планер AgroMega" %}</title>
+        {% block assets %}
+        {% endblock assets %}
+    </head>
+    <body class="planner-app">
+        <a class="visually-hidden-focusable" href="#planner-content">{% translate "До вмісту" %}</a>
+        <header class="border-bottom">
+            <div class="container-fluid py-2 d-flex flex-wrap gap-3 justify-content-between align-items-center">
+                <a class="fw-bold" href="{% url 'planner:index' %}">{% translate "Планер AgroMega" %}</a>
+                {% if farm %}
+                    <a href="{% url 'planner:index' %}?switch=1">{{ farm.name }} · {% translate "Змінити господарство" %}</a>
+                {% endif %}
+                <a href="{% url 'planner:work-center' %}">{% translate "Мої справи" %}</a>
+                <a href="{% url 'pro_auth:dashboard' %}">{% translate "Профіль AgroMega" %}</a>
+            </div>
+        </header>
+        <div class="container-fluid">
+            <div class="row">
+                {% if farm %}
+                    <nav class="col-md-3 col-lg-2 p-3 border-end"
+                         aria-label="{% translate 'Навігація планера' %}">
+                        <ul class="nav nav-pills flex-md-column flex-wrap gap-1">
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   {% if request.resolver_match.url_name == "overview" %}aria-current="page"{% endif %}
+                                   href="{% url 'planner:overview' farm.pk %}">{% translate "Огляд" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   {% if request.resolver_match.url_name == "plots" or plot %}aria-current="page"{% endif %}
+                                   href="{% url 'planner:plots' farm.pk %}">{% translate "Ділянка" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="{% url 'planner:stocks' farm.pk %}"
+                                   {% if request.resolver_match.url_name == "stocks" or store %}aria-current="page"{% endif %}>{% translate "Запаси" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="{% url 'planner:plantings' farm.pk %}"
+                                   {% if request.resolver_match.url_name == "plantings" or planting %}aria-current="page"{% endif %}>{% translate "Посадки" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="{% url 'planner:history' farm.pk %}"
+                                   {% if request.resolver_match.url_name == "history" %}aria-current="page"{% endif %}>{% translate "Історія" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="{% url 'planner:tasks' farm.pk %}"
+                                   {% if request.resolver_match.url_name == "tasks" or task %}aria-current="page"{% endif %}>{% translate "Справи" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="{% url 'planner:calendar' farm.pk %}"
+                                   {% if request.resolver_match.url_name == "calendar" %}aria-current="page"{% endif %}>{% translate "Календар" %}</a>
+                            </li>
+                            {% block sections %}
+                            {% endblock sections %}
+                            {% if can_manage_team %}
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       {% if request.resolver_match.url_name == "settings" %}aria-current="page"{% endif %}
+                                       href="{% url 'planner:settings' farm.pk %}">{% translate "Налаштування" %}</a>
+                                </li>
+                            {% else %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'planner:leave' farm.pk %}">{% translate "Вийти з господарства" %}</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+                <main id="planner-content"
+                      class="{% if farm %}col-md-9 col-lg-10{% else %}col{% endif %} px-3 py-4 px-lg-4"
+                      tabindex="-1">
+                    {% for message in messages %}
+                        <p role="status" class="alert alert-success">{{ message }}</p>
+                    {% endfor %}
+                    <h1 class="h2 mb-4">{{ page_title }}</h1>
+                    {% block content %}
+                    {% endblock content %}
+                </main>
+            </div>
+        </div>
+    </body>
+</html>

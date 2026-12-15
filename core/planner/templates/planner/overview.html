@@ -1,0 +1,40 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="h4 mb-1">{{ farm.name }}</h2>
+            <p class="text-muted mb-0">{{ today }} · {{ farm.timezone }}</p>
+        </div>
+        {% if can_work %}
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-success"
+                   href="{% url 'planner:planting-create' farm.pk %}">{% translate "Запланувати посадку" %}</a>
+                <a class="btn btn-outline-success"
+                   href="{% url 'planner:planting-create' farm.pk %}?existing=1">{% translate "Вже росте" %}</a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4"><a class="card card-body h-100" href="{% url 'planner:tasks' farm.pk %}">{% translate "Прострочені справи" %} <strong>{{ overdue_count }}</strong></a></div>
+        <div class="col-sm-4"><a class="card card-body h-100"
+   href="{% url 'planner:plantings' farm.pk %}?state=active">{% translate "Активні посадки" %} <strong>{{ active_plantings }}</strong></a></div>
+        <div class="col-sm-4"><a class="card card-body h-100" href="{% url 'planner:plots' farm.pk %}">{% translate "Активні ділянки" %} <strong>{{ plot_count }}</strong></a></div>
+    </div>
+    <div class="row g-4">
+        <section class="col-lg-6">
+            <h2 class="h5">{% translate "Найближчі та прострочені справи" %}</h2>
+            <ul class="list-group">
+                {% for task in due_tasks %}
+                    <li class="list-group-item">{% include "planner/task_summary.html" %}</li>
+                {% empty %}
+                    <li class="list-group-item">{% translate "Запланованих справ немає." %}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="col-lg-6">
+            <h2 class="h5">{% translate "Останні події" %}</h2>
+            {% include "planner/events.html" %}
+        </section>
+    </div>
+{% endblock content %}

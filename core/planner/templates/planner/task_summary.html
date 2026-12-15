@@ -1,0 +1,10 @@
+{% load i18n %}
+<a href="{% url 'planner:task' farm.pk task.pk %}">{{ task.title }}</a>
+<div>
+    {{ task.get_status_display }}{% if task.due_on %} · {{ task.due_on }}{% endif %}
+    {% if task.due_on and today and task.due_on < today and task.status == "open" or task.due_on and today and task.due_on < today and task.status == "partial" %}
+        · <strong>{% translate "Прострочено" %}</strong>
+    {% endif %}
+</div>
+{% if task.remaining_quantity is not None %}<div>{% translate "Залишок" %} {{ task.remaining_quantity }} {{ task.get_quantity_unit_display }}</div>{% endif %}
+{% if task.assignee %}<div>{{ task.assignee }}</div>{% elif task.needs_assignment %}<div>{% translate "Потрібно призначити" %}</div>{% endif %}

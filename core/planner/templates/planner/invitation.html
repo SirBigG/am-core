@@ -1,0 +1,9 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <p>{{ invitation.farm.name }} · {{ invitation.get_role_display }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-success" type="submit">{% translate "Прийняти запрошення" %}</button>
+    </form>
+{% endblock content %}

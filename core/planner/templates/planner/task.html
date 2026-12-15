@@ -1,0 +1,24 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <p>
+        {{ task.get_status_display }}{% if task.due_on %} · {{ task.due_on }}{% endif %}
+        {% if task.assignee %} · {{ task.assignee }}{% elif task.needs_assignment %} · {% translate "Потрібно призначити" %}{% endif %}
+    </p>
+    {% if task.planting %}<p><a href="{% url 'planner:planting' farm.pk task.planting_id %}">{{ task.planting }}</a></p>{% endif %}
+    {% if task.zone %}<p><a href="{% url 'planner:map' farm.pk task.zone.plot_id %}?zone={{ task.zone_id }}">{{ task.zone }}</a></p>{% endif %}
+    {% if task.remaining_quantity is not None %}<p>{% translate "Залишок" %} {{ task.remaining_quantity }} {{ task.get_quantity_unit_display }}</p>{% endif %}
+    {% if task.note %}<p>{{ task.note|linebreaksbr }}</p>{% endif %}
+    {% if task_open and can_work %}
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a class="btn btn-success"
+               href="{% url 'planner:task-fact' farm.pk task.pk %}">{% translate "Записати виконання" %}</a>
+            <a class="btn btn-outline-secondary"
+               href="{% url 'planner:task-edit' farm.pk task.pk %}">{% translate "Редагувати або перенести" %}</a>
+            <a class="btn btn-outline-danger"
+               href="{% url 'planner:task-cancel' farm.pk task.pk %}">{% translate "Скасувати справу" %}</a>
+        </div>
+    {% endif %}
+    <h2 class="h5">{% translate "Фактичні події" %}</h2>
+    {% include "planner/events.html" %}
+{% endblock content %}

@@ -1,0 +1,6 @@
+{% load i18n %}
+{% if packet.remaining is None %}
+    {% translate "Залишок невідомий" %}
+{% else %}
+    {% if packet.approximate %}≈{% endif %}{{ packet.remaining }} {{ packet.get_unit_display }}
+{% endif %}

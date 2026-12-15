@@ -1,0 +1,105 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <p>{{ planting.crop_name }}{% if planting.variety_name %} / {{ planting.variety_name }}{% endif %} · {{ planting.get_status_display }}</p>
+    {% if planting.planned_on or planting.planned_quantity is not None %}
+        <p>{% translate "План" %}{% if planting.planned_on %} · {{ planting.planned_on }}{% endif %}{% if planting.planned_quantity is not None %} · {{ planting.planned_quantity }} {% translate "рослин" %}{% endif %}</p>
+    {% endif %}
+    {% if legacy_source_id %}
+        <p><a href="{% url 'planner:legacy-plant' legacy_source_id %}">{% translate "Історія старого щоденника" %}</a></p>
+    {% endif %}
+    {% if can_work %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {% if planting.status == "planned" or planting.status == "active" %}
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'planner:growing-plan' farm.pk planting.pk %}">{% translate "План за шаблоном" %}</a>
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'planner:task-create' farm.pk %}?planting={{ planting.pk }}">{% translate "Додати наступну справу" %}</a>
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'planner:planting-edit' farm.pk planting.pk %}">{% translate "Редагувати посадку" %}</a>
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'planner:placement-new' farm.pk planting.pk %}">{% translate "Запланувати місце" %}</a>
+            {% endif %}
+            {% if planting.status == "planned" %}
+                <a class="btn btn-outline-danger"
+                   href="{% url 'planner:planting-cancel' farm.pk planting.pk %}">{% translate "Скасувати план" %}</a>
+            {% endif %}
+        </div>
+        {% if available %}
+            <h2 class="h5">{% translate "Записати факт" %}</h2>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% for value, label in available %}
+                    <a class="btn btn-outline-success"
+                       href="{% url 'planner:planting-fact' farm.pk planting.pk %}?kind={{ value }}">{{ label }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+    <div class="row g-4">
+        <section class="col-lg-5">
+            <h2 class="h5">{% translate "Частини посадки" %}</h2>
+            <ul class="list-group mb-4">
+                {% for part in parts %}
+                    <li class="list-group-item">
+                        <strong>{{ part.name }}</strong> · {{ part.get_stage_display }}
+                        {% if part.ended_on %} · {% translate "Завершено" %} {{ part.ended_on }}{% endif %}
+                        <div>
+                            {% if part.quantity is None %}
+                                {% translate "Кількість невідома" %}
+                            {% else %}
+                                {% if part.approximate %}≈{% endif %}{{ part.quantity }} {% translate "рослин" %}
+                            {% endif %}
+                        </div>
+                        {% for location in part.placements.all %}
+                            <div>
+                                <a href="{% url 'planner:map' farm.pk location.plot_id %}?on={{ location.starts_on|date:'Y-m-d' }}{% if location.zone_id %}&amp;zone={{ location.zone_id }}{% endif %}">
+                                    {{ location.plot }}{% if location.zone %} / {{ location.zone }}{% endif %}
+                                </a>
+                                · {{ location.starts_on }}{% if location.ends_on %} – {{ location.ends_on }}{% endif %}
+                                {% if can_work and not location.ends_on %}
+                                    <a class="ms-2"
+                                       href="{% url 'planner:actual-place-remove' farm.pk planting.pk part.pk location.pk %}">{% translate "Прибрати місце" %}</a>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        {% if can_work and not part.ended_on and planting.status == "active" %}
+                            <a class="d-inline-block mt-2"
+                               href="{% url 'planner:actual-place' farm.pk planting.pk part.pk %}">{% translate "Підтвердити місце" %}</a>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="list-group-item">{% translate "Фактичних частин ще немає." %}</li>
+                {% endfor %}
+            </ul>
+            <h2 class="h5">{% translate "Заплановані місця" %}</h2>
+            <ul class="list-group">
+                {% for location in locations %}
+                    <li class="list-group-item">
+                        <a href="{% url 'planner:map' farm.pk location.plot_id %}?on={{ location.starts_on|date:'Y-m-d' }}{% if location.zone_id %}&amp;zone={{ location.zone_id }}{% endif %}">
+                            {{ location.plot }}{% if location.zone %} / {{ location.zone }}{% endif %}
+                        </a>
+                        · {{ location.starts_on }}{% if location.ends_on %} – {{ location.ends_on }}{% endif %}
+                        {% if location.capacity is not None %}<div>{% translate "Місткість" %} {{ location.capacity }}</div>{% endif %}
+                        {% if can_work and planting.status != "cancelled" and planting.status != "completed" %}
+                            <a href="{% url 'planner:placement-edit' farm.pk planting.pk location.pk %}">{% translate "Редагувати" %}</a> ·
+                            <a href="{% url 'planner:placement-remove' farm.pk planting.pk location.pk %}">{% translate "Прибрати" %}</a>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="list-group-item">{% translate "Місце ще не вказано." %}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="col-lg-7">
+            {% if harvest.totals or harvest.unknown %}
+                <h2 class="h5">{% translate "Зібраний урожай" %}</h2>
+                <ul>
+                    {% for row in harvest.totals %}<li>{% if row.approximate %}≈ {% endif %}{{ row.quantity }} {{ row.unit }}</li>{% endfor %}
+                    {% if harvest.unknown %}<li>{% translate "Збори з невідомою кількістю" %} · {{ harvest.unknown }}</li>{% endif %}
+                </ul>
+            {% endif %}
+            <h2 class="h5">{% translate "Останні події" %}</h2>
+            {% include "planner/events.html" %}
+        </section>
+    </div>
+{% endblock content %}

@@ -1,0 +1,47 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-outline-secondary"
+           href="?mode={{ mode|default:'calendar' }}&amp;on={{ previous|date:'Y-m-d' }}">{% translate "Попередній тиждень" %}</a>
+        <a class="btn btn-outline-secondary"
+           href="?mode={{ mode|default:'calendar' }}&amp;on={{ following|date:'Y-m-d' }}">{% translate "Наступний тиждень" %}</a>
+        {% if mode == "board" %}
+            <a class="btn btn-outline-secondary"
+               href="{% url 'planner:calendar' farm.pk %}">{% translate "Календар" %}</a>
+        {% else %}
+            <a class="btn btn-outline-secondary" href="?mode=board">{% translate "Тижнева дошка" %}</a>
+        {% endif %}
+    </div>
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        {% if mode == "board" %}<input type="hidden" name="mode" value="board">{% endif %}
+        <div>{{ date_form.on.label_tag }}{{ date_form.on }}{{ date_form.on.errors }}</div>
+        <button class="btn btn-outline-secondary" type="submit">{% translate "Перейти до дати" %}</button>
+    </form>
+    <div class="row g-2">
+        {% for day, entries in days %}
+            <section class="col-12 col-md-6 col-xl">
+                <div class="card card-body h-100">
+                    <h2 class="h6">{{ day|date:"D, j E" }}</h2>
+                    <ul class="list-unstyled mb-0">
+                        {% for task in entries.tasks %}
+                            <li class="mb-2"><strong>{% translate "Справа" %}</strong> · {% include "planner/task_summary.html" %}</li>
+                        {% endfor %}
+                        {% for planting in entries.plantings %}
+                            <li class="mb-2"><strong>{% translate "План посадки" %}</strong> · <a href="{% url 'planner:planting' farm.pk planting.pk %}">{{ planting }}</a></li>
+                        {% endfor %}
+                        {% for event in entries.facts %}
+                            <li class="mb-2"><strong>{% translate "Факт" %}</strong> · <a href="{% url 'planner:event' farm.pk event.pk %}">{{ event }}</a></li>
+                        {% endfor %}
+                        {% for id, title in entries.forecasts %}
+                            <li class="mb-2"><strong>{% translate "Прогноз звільнення" %}</strong> · <a href="{% url 'planner:planting' farm.pk id %}">{{ title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                    {% if not entries.tasks and not entries.facts and not entries.plantings and not entries.forecasts %}
+                        <p class="form-text mb-0">{% translate "Немає записів" %}</p>
+                    {% endif %}
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+{% endblock content %}

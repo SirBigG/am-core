@@ -1,0 +1,18 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <a class="btn btn-outline-success mb-3"
+       href="{% url 'pro_auth:profile-plant-list' %}">{% translate "Відкрити старі рослини" %}</a>
+    <ul class="list-group">
+        {% for diary in diaries %}
+            <li class="list-group-item">
+                <a href="{{ diary.get_profile_absolute_url }}">{{ diary.title }}</a>
+                {% if diary.is_archived %} · {% translate "Архів" %}{% endif %}
+                {% if diary.public %} · {% translate "Публічний" %}{% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item">{% translate "Старих щоденників немає." %}</li>
+        {% endfor %}
+    </ul>
+    {% include "planner/pagination.html" with entries=diaries %}
+{% endblock content %}

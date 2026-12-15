@@ -1,0 +1,10 @@
+{% extends "planner/form.html" %}
+{% load i18n %}
+{% block content %}
+    {% if not channel_available %}
+        <p>{% translate "Надсилання зараз недоступне. Мої справи доступні в планері." %}</p>
+    {% elif preference.enabled and not preference.confirmed_at %}
+        <p>{% translate "Підтвердьте адресу за посиланням у листі. Для повторного запиту збережіть налаштування." %}</p>
+    {% endif %}
+    {{ block.super }}
+{% endblock content %}

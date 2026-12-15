@@ -1,0 +1,23 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if subject %}<p>{{ subject }}</p>{% endif %}
+    <div class="row">
+        <form class="col-xl-7"
+              method="post"
+              data-planner-edit
+              {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+            {% csrf_token %}
+            {% include "planner/fields.html" %}
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-success" type="submit">{% translate "Зберегти" %}</button>
+                {% if back_url %}
+                    <a class="btn btn-outline-secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
+                {% elif farm %}
+                    <a class="btn btn-outline-secondary"
+                       href="{% url 'planner:overview' farm.pk %}">{% translate "Скасувати" %}</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+{% endblock content %}

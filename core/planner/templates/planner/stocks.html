@@ -1,0 +1,23 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if can_manage_team %}
+        <a class="btn btn-success mb-3"
+           href="{% url 'planner:store-create' farm.pk %}">{% translate "Нове сховище" %}</a>
+    {% endif %}
+    <ul class="list-group">
+        {% for store in stores %}
+            <li class="list-group-item"><a href="{% url 'planner:store' farm.pk store.pk %}">{{ store.name }}</a></li>
+        {% empty %}
+            <li class="list-group-item">{% translate "Немає доступних сховищ." %}</li>
+        {% endfor %}
+    </ul>
+    {% if connectable %}
+        <h2 class="h5 mt-4">{% translate "Доступні для підключення" %}</h2>
+        <ul class="list-group">
+            {% for store in connectable %}
+                <li class="list-group-item"><a href="{% url 'planner:stock-connection' farm.pk store.pk %}">{{ store.name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock content %}

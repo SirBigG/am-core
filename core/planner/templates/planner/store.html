@@ -1,0 +1,31 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {% if stock_manage %}
+            <a class="btn btn-success"
+               href="{% url 'planner:packet-create' farm.pk store.pk %}">{% translate "Додати пачку" %}</a>
+        {% endif %}
+        {% if stock_admin and can_work %}
+            <a class="btn btn-outline-secondary"
+               href="{% url 'planner:stock-grant' farm.pk store.pk %}">{% translate "Доступ до сховища" %}</a>
+        {% endif %}
+        {% if stock_admin and can_manage_team %}
+            <a class="btn btn-outline-secondary"
+               href="{% url 'planner:stock-connection' farm.pk store.pk %}">{% translate "Підключення сховища" %}</a>
+        {% endif %}
+    </div>
+    <ul class="list-group">
+        {% for packet in packets %}
+            <li class="list-group-item">
+                <a href="{% url 'planner:packet' farm.pk store.pk packet.pk %}">{{ packet.name }}</a> ·
+                {% include "planner/stock_balance.html" %}
+                {% if packet.archived %}
+                    <span class="badge text-bg-secondary">{% translate "Архів" %}</span>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item">{% translate "Пачок і партій ще немає." %}</li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

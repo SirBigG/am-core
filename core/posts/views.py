@@ -486,8 +486,12 @@ class PostDetail(DetailView):
         context["publication_image_url"] = context.get("main_photo_full_url") or default_og_image()
         context["publication_canonical_url"] = full_url(context["object"].get_absolute_url())
         context["registry_variety_exists"] = Variety.objects.filter(publication_id=context["object"].id).exists()
+        crop_scope = crop_scope_for_post(context["object"])
+        context["planner_crop_id"] = crop_scope[0].pk if crop_scope and context["object"].status else None
         context["publication_market"] = publication_market_context(
-            context["object"], context["registry_variety_exists"], crop_scope=crop_scope_for_post(context["object"])
+            context["object"],
+            context["registry_variety_exists"],
+            crop_scope=crop_scope,
         )
         context["category_attribute_groups"] = get_public_category_attribute_groups(context["object"])
         context["related_catalog"] = public_blocks(

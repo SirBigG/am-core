@@ -1,0 +1,38 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    {% if link %}
+        <a class="btn btn-success mb-3"
+           href="{% url 'planner:planting' link.planting.farm_id link.planting_id %}">{% translate "Відкрити посадку в планері" %}</a>
+    {% elif can_attach %}
+        <section class="card card-body mb-4">
+            <h2 class="h5">{% translate "Продовжити догляд у планері" %}</h2>
+            <p>{% translate "Учасники вибраного господарства побачать назву рослини й нові записи. Стару історію тут бачить власник." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                {% include "planner/fields.html" %}
+                <button class="btn btn-success" type="submit">{% translate "Додати до планера" %}</button>
+            </form>
+        </section>
+    {% endif %}
+    <h2 class="h5">{% translate "Записи щоденників" %}</h2>
+    <ul class="list-group mb-3">
+        {% for item in entries %}
+            <li class="list-group-item">
+                <strong>{{ item.get_action_type_display|default:item.action_type }} · {{ item.date }}</strong> · {{ item.diary.user }}
+                <div><a href="{{ item.diary.get_profile_absolute_url }}">{{ item.diary.title }}</a></div>
+                {% if item.description %}<p>{{ item.description|striptags }}</p>{% endif %}
+                {% if item.harvest_summary %}<div>{{ item.harvest_summary }}</div>{% endif %}
+                {% if item.image %}
+                    <a href="{% url 'planner:legacy-photo' plant.pk item.pk %}">{% translate "Фото зі щоденника" %}</a>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item">{% translate "Пов’язаних записів ще немає." %}</li>
+        {% endfor %}
+    </ul>
+    {% include "planner/pagination.html" %}
+    {% for diary in all_diaries %}
+        <a href="{{ diary.get_profile_absolute_url }}">{{ diary.title }}</a>{% if not forloop.last %} · {% endif %}
+    {% endfor %}
+{% endblock content %}

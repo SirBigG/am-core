@@ -133,6 +133,7 @@
                         </div>
                         <footer class="profile-plant-library-card__footer">
                             <span>{% blocktranslate with date=plant.created|date:"d.m.Y" %}Додано {{ date }}{% endblocktranslate %}</span>
+                            <a href="{% url 'planner:legacy-plant' plant.pk %}">{% translate "Відкрити в планері" %}</a>
                             {% if plant.profile_diaries %}
                                 <a href="{% url 'pro_auth:profile-diary-detail' pk=plant.profile_diaries.0.id %}">
                                     {% translate "Відкрити щоденник" %} <span aria-hidden="true">→</span>

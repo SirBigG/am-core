@@ -1,0 +1,51 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <div class="row g-4">
+        <section class="col-xl-5">
+            <h2 class="h5">{% translate "Господарство" %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                {% include "planner/fields.html" %}
+                <button class="btn btn-success" type="submit">{% translate "Зберегти" %}</button>
+            </form>
+            <a class="btn btn-outline-secondary mt-3"
+               href="{% url 'planner:export' farm.pk %}">{% translate "Експорт господарства" %}</a>
+        </section>
+        <section class="col-xl-7">
+            <h2 class="h5">{% translate "Учасники" %}</h2>
+            <ul class="list-group mb-3">
+                <li class="list-group-item">{{ farm.owner.email }} · {% translate "Власник" %}</li>
+                {% for member in members %}
+                    <li class="list-group-item">
+                        <div>{{ member.user.email }} · {{ member.get_role_display }}</div>
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{% url 'planner:member-role' farm.pk member.pk %}">{% translate "Змінити роль" %}</a>
+                        <a class="btn btn-sm btn-outline-danger"
+                           href="{% url 'planner:revoke-member' farm.pk member.pk %}">{% translate "Відкликати доступ" %}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a class="btn btn-outline-success"
+               href="{% url 'planner:invite' farm.pk %}">{% translate "Запросити учасника" %}</a>
+            {% if invitations %}
+                <h2 class="h5 mt-4">{% translate "Очікують прийняття" %}</h2>
+                {% for invitation in invitations %}
+                    <div class="card card-body mb-2">
+                        {% url 'planner:accept' invitation.token as invitation_path %}
+                        <label for="invitation-{{ invitation.pk }}">{{ invitation.email }} · {{ invitation.get_role_display }}</label>
+                        <input id="invitation-{{ invitation.pk }}"
+                               class="form-control mb-2"
+                               readonly
+                               value="{{ request.scheme }}://{{ request.get_host }}{{ invitation_path }}">
+                        <form method="post"
+                              action="{% url 'planner:revoke-invite' farm.pk invitation.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Відкликати запрошення" %}</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </section>
+    </div>
+{% endblock content %}
