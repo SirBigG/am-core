@@ -147,9 +147,7 @@ class MarketListView(PaginatedCanonicalMixin, ListView):
         context = super().get_context_data(**kwargs)
         page = MarketPage.objects.filter(category=self.category).first()
         label = (page.label if page else "") or (self.category.display_name if self.category else "Агромаркет")
-        heading = (page.heading if page else "") or (
-            f"{label}: пропозиції продавців" if self.category else "Агромаркет"
-        )
+        heading = (page.heading if page else "") or (f"{label}: пропозиції продавців" if self.category else "")
         categories = category_navigation()
         if self.crop_hub:
             allowed = set(hub_market_categories(*self.crop_hub).values_list("pk", flat=True))
@@ -173,7 +171,7 @@ class MarketListView(PaginatedCanonicalMixin, ListView):
             categories=categories,
             market_tab="products",
             market_heading=heading,
-            market_title=(page.title if page else "") or f"{heading} — ціни та порівняння | AgroMega",
+            market_title=(page.title if page else "") or f"{heading or 'Агромаркет'} — ціни та порівняння | AgroMega",
             market_description=(page.description if page else "")
             or f"{label}: порівнюйте ціни та пропозиції компаній за сортами каталогу AgroMega.",
             market_text=(page.text if page else ""),

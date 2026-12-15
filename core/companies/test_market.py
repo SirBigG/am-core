@@ -37,6 +37,41 @@ class MarketTests(TestCase):
             link="https://example.com/gala",
         )
 
+    @override_settings(SITE_ID=1)
+    def test_market_and_companies_share_a_header_and_link_tabs(self):
+        MarketPage.objects.create(heading="Спільна шапка")
+        for prefix, labels in (
+            ("", ["Товари", "Компанії"]),
+            ("/en", ["Products", "Companies"]),
+            ("/es", ["Productos", "Empresas"]),
+        ):
+            products_url = f"{prefix}/agromarket/"
+            companies_url = f"{prefix}/companies/"
+            tab_urls = [products_url, companies_url]
+            for url in tab_urls:
+                with self.subTest(url=url):
+                    response = self.client.get(url)
+                    self.assertEqual(response.status_code, 200)
+                    page = html.fromstring(response.content)
+                    self.assertEqual(
+                        page.xpath('normalize-space(//header[@class="am-market__hero"]//h1)'), "Спільна шапка"
+                    )
+                    tabs = page.xpath('//nav[@class="site-segmented-control"]/a')
+                    self.assertEqual([link.get("href") for link in tabs], tab_urls)
+                    self.assertEqual([link.text_content().strip() for link in tabs], labels)
+                    self.assertEqual([link.get("href") for link in tabs if link.get("aria-current") == "page"], [url])
+                    self.assertEqual([link.get("href") for link in tabs if "is-active" in link.classes], [url])
+                    if url == companies_url:
+                        self.assertEqual(page.xpath('normalize-space(//h2[@id="market-companies-title"])'), labels[1])
+
+    def test_market_category_companies_tab_preserves_category_filter(self):
+        response = self.client.get(f"/agromarket/category/{self.category.slug}/")
+        page = html.fromstring(response.content)
+        companies_url = page.xpath('//nav[@class="site-segmented-control"]/a[2]/@href')[0]
+        self.assertEqual(companies_url, f"/companies/?category={self.category.slug}")
+        directory = self.client.get(companies_url)
+        self.assertEqual(list(directory.context["companies"]), [self.company])
+
     def test_list_category_detail_and_separate_currency_aggregation(self):
         Product.objects.create(
             name="Гала контейнер",
@@ -177,6 +212,20 @@ class MarketTests(TestCase):
                 ["https://agromega.in.ua/agromarket/?page=2"],
             )
             self.assertEqual(second.context["varieties"][0].pk, other.pk)
+
+    def test_market_root_seo_title_prefers_title_then_heading_then_default(self):
+        page = MarketPage.objects.create(label="Окрема назва навігації")
+        for heading, title, expected in (
+            ("", "", "Агромаркет — ціни та порівняння | AgroMega"),
+            ("Каталог пропозицій", "", "Каталог пропозицій — ціни та порівняння | AgroMega"),
+            ("Каталог пропозицій", "Агромаркет AgroMega", "Агромаркет AgroMega"),
+        ):
+            with self.subTest(heading=heading, title=title):
+                page.heading = heading
+                page.title = title
+                page.save(update_fields=["heading", "title"])
+                response = self.client.get("/agromarket/")
+                self.assertContains(response, f"<title>{expected}</title>", html=True)
 
     def test_region_filters_prices_counts_and_detail_offers(self):
         other_company = Company.objects.create(
