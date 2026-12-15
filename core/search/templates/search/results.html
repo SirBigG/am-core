@@ -57,7 +57,13 @@
             <div class="search-results">
                 {% for result in object_list %}
                     <article class="search-result">
-                        <span class="search-result__type">{{ result.get_resource_type_display }}</span>
+                        <span class="search-result__type">
+                            {% if result.resource_type == 'post' %}
+                                {{ result.post_badge|default:_("Матеріал") }}
+                            {% else %}
+                                {{ result.get_resource_type_display }}
+                            {% endif %}
+                        </span>
                         <h2 class="search-result__title">
                             <a href="{% if result.resource_type == 'category' %}{{ result.canonical_url|category_navigation_path }}{% else %}{{ result.canonical_url }}{% endif %}">{{ result.localized_category_name|default:result.title }}</a>
                         </h2>
