@@ -45,111 +45,109 @@
 {% block content %}
     <article class="site-article-shell">
         <header class="site-detail-hero">
-            {% if object.photo_urls %}
-                <div class="site-detail-hero__media">
-                    <a href="{% imgproxy_url object.primary_image_url 1200 800 %}"
-                       class="advert-detail__main-photo js-smartPhoto"
-                       data-id="advert-photo-main"
-                       data-group="advert-{{ object.id }}"
-                       data-advert-gallery-main="{{ object.id }}"
-                       aria-label="{{ object.title }}">
-                        <img src="{{ object.primary_image_url }}"
-                             class="site-detail-hero__image"
-                             alt="{{ object.title }}"
-                             width="1200"
-                             height="800">
-                    </a>
-                </div>
-                {% if object.photo_urls|length > 1 %}
-                    <div class="advert-detail__lightbox-items" aria-hidden="true" hidden>
-                        {% for photo_url in object.photo_urls %}
-                            {% if not forloop.first %}
-                                <a href="{% imgproxy_url photo_url 1200 800 %}"
-                                   class="js-smartPhoto"
-                                   data-id="advert-photo-{{ forloop.counter }}"
-                                   data-group="advert-{{ object.id }}"
-                                   tabindex="-1">
-                                    <img src="{% imgproxy_url photo_url 350 260 %}"
-                                         alt="{{ object.title }} фото {{ forloop.counter }}"
-                                         width="350"
-                                         height="260">
-                                </a>
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            {% endif %}
-            <p class="site-catalog-hero__eyebrow">
+            <p class="site-catalog-hero__eyebrow text-break">
                 {% translate "Оголошення" %}
                 {% if object.category %}· {{ object.category.display_name }}{% endif %}
             </p>
-            <h1 class="site-detail-hero__title">{{ object.title }}</h1>
-            {% if advert.price %}<p class="site-detail-price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>{% endif %}
+            <h1 class="site-detail-hero__title text-break">{{ object.title }}</h1>
+            {% if advert.price %}
+                <p class="site-detail-price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>
+            {% endif %}
             <ul class="site-article-meta">
                 <li class="site-article-meta__item">
-                    <i class="icon-calendar" aria-hidden="true"></i>
-                    <span>{% translate "Оновлено:" %} {{ object.updated|date:"d b Y" }}</span>
+                    <span>{% translate "Статус оголошення:" %} {{ object.public_status }}</span>
                 </li>
                 <li class="site-article-meta__item">
-                    <span>{% translate "Статус оголошення:" %} {{ object.public_status }}</span>
+                    <i class="icon-calendar" aria-hidden="true"></i>
+                    <time datetime="{{ object.updated|date:'c' }}">{% translate "Оновлено:" %} {{ object.updated|date:"d b Y" }}</time>
                 </li>
                 {% if advert.location %}
                     <li class="site-article-meta__item">
                         <i class="icon-home" aria-hidden="true"></i>
-                        <span>{{ advert.location }}</span>
+                        <span class="text-break">{{ advert.location }}</span>
                     </li>
                 {% endif %}
             </ul>
         </header>
-        <section class="site-content-section">
-            <h2 class="site-content-section__title">{% translate "Контакти" %}</h2>
-            <dl class="site-detail-meta">
-                {% if advert.author %}
-                    <div class="site-detail-meta__item">
-                        <dt class="site-detail-meta__label">{% translate "Автор" %}</dt>
-                        <dd class="site-detail-meta__value">
-                            {{ advert.author }}
-                        </dd>
+        {% with photos=object.photo_urls %}
+            <section class="site-detail-panel mb-0{% if photos %} site-detail-panel--media{% endif %}"
+                     aria-labelledby="advert-contacts">
+                {% if photos %}
+                    <div class="site-detail-gallery">
+                        <a href="{% imgproxy_url photos.0 1200 800 %}"
+                           class="advert-detail__main-photo js-smartPhoto site-detail-gallery__main focus-ring focus-ring-success"
+                           data-id="advert-photo-main"
+                           data-group="advert-{{ object.id }}"
+                           data-advert-gallery-main="{{ object.id }}"
+                           aria-label="{% translate 'Фото' %} · {{ object.title }}">
+                            <img src="{{ photos.0 }}"
+                                 class="h-auto"
+                                 alt="{{ object.title }}"
+                                 width="1200"
+                                 height="800">
+                        </a>
+                        {% if photos|length > 1 %}
+                            <div class="advert-detail__lightbox-items" aria-hidden="true" hidden>
+                                {% for photo_url in photos|slice:"1:" %}
+                                    <a href="{% imgproxy_url photo_url 1200 800 %}"
+                                       class="js-smartPhoto"
+                                       data-id="advert-photo-{{ forloop.counter|add:1 }}"
+                                       data-group="advert-{{ object.id }}"
+                                       tabindex="-1">
+                                        <img src="{% imgproxy_url photo_url 350 260 %}"
+                                             alt="{{ object.title }} · {% translate 'Фото' %} {{ forloop.counter|add:1 }}"
+                                             width="350"
+                                             height="260">
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </div>
                 {% endif %}
-                <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">{% translate "Контакти" %}</dt>
-                    <dd class="site-detail-meta__value">
-                        {{ advert.contact }}
-                    </dd>
+                <div class="site-detail-panel__body">
+                    <h2 class="site-content-section__title" id="advert-contacts">{% translate "Контакти" %}</h2>
+                    <dl class="site-detail-meta">
+                        {% if advert.author %}
+                            <div class="site-detail-meta__item">
+                                <dt class="site-detail-meta__label">{% translate "Автор" %}</dt>
+                                <dd class="site-detail-meta__value text-break">
+                                    {{ advert.author }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        <div class="site-detail-meta__item">
+                            <dt class="site-detail-meta__label">{% translate "Контакти" %}</dt>
+                            <dd class="site-detail-meta__value text-break">
+                                {{ advert.contact }}
+                            </dd>
+                        </div>
+                        {% if advert.location %}
+                            <div class="site-detail-meta__item">
+                                <dt class="site-detail-meta__label">{% translate "Локація" %}</dt>
+                                <dd class="site-detail-meta__value text-break">
+                                    {{ advert.location }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                    </dl>
                 </div>
-                {% if advert.location %}
-                    <div class="site-detail-meta__item">
-                        <dt class="site-detail-meta__label">{% translate "Локація" %}</dt>
-                        <dd class="site-detail-meta__value">
-                            {{ advert.location }}
-                        </dd>
-                    </div>
-                {% endif %}
-                <div class="site-detail-meta__item">
-                    <dt class="site-detail-meta__label">{% translate "Оновлено" %}</dt>
-                    <dd class="site-detail-meta__value">
-                        {{ object.updated|date:"d b Y" }}
-                    </dd>
-                </div>
-            </dl>
-        </section>
+            </section>
+        {% endwith %}
         {% if object.description %}
             <section class="site-content-section">
                 <h2 class="site-content-section__title">{% translate "Опис оголошення" %}</h2>
-                <div class="site-detail-content post-wrapper">{{ object.description|safe }}</div>
+                <div class="site-detail-content post-wrapper text-break mb-0">{{ object.description|safe }}</div>
             </section>
         {% endif %}
         <section class="site-content-section">
             <h2 class="site-content-section__title">{% translate "Поділитися" %}</h2>
             <div class="site-share-actions">
                 <a class="site-share-actions__link"
-                   tabindex="-1"
                    target="Share-in-facebook"
                    onclick="window.open(this.href, 'Share-in-facebook' , 'width=400, height=400'); return false;"
                    href="https://www.facebook.com/sharer/sharer.php?u={% full_url object.get_absolute_url %}"
                    aria-label="{% translate "Опублікувати у фейсбук" %}">
-                    <i class="icon-facebook"></i>
+                    <i class="icon-facebook" aria-hidden="true"></i>
                 </a>
             </div>
         </section>

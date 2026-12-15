@@ -13,13 +13,17 @@
 {% endblock meta_description %}
 {% block extra_meta %}
 {% endblock extra_meta %}
-{% block page_title %}
-    {% translate "Оголошення" %}
-{% endblock page_title %}
-{% block page_title_right %}
-    <a href="{% url 'adverts:adverts-create' %}"
-       class="btn btn-success btn-sm"><i class="icon-plus"></i> {% translate "Оголошення" %}</a>
-{% endblock page_title_right %}
+{% block page_header %}
+    <div class="row align-items-center justify-content-lg-center g-2 mt-3 mb-2">
+        <div class="col col-lg-6">
+            <h1 class="h4 text-break mb-0">{% translate "Оголошення" %}</h1>
+        </div>
+        <div class="col-auto col-lg-2">
+            <a href="{% url 'adverts:adverts-create' %}"
+               class="btn btn-success btn-sm"><i class="icon-plus" aria-hidden="true"></i> {% translate "Оголошення" %}</a>
+        </div>
+    </div>
+{% endblock page_header %}
 {% block content %}
     <details class="mb-3">
         <summary class="btn btn-outline-success">{% translate "Фільтр" %}{% if selected_category %} · {{ selected_category.display_name }}{% endif %}</summary>
