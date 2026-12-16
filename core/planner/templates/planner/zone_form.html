@@ -1,9 +1,26 @@
-{% extends "planner/form.html" %}
+{% extends "planner/base.html" %}
 {% load i18n %}
 {% block content %}
-    <div class="mb-3">
-        <p>{% translate "На карті можна додавати точки. Координати також можна ввести у форму." %}</p>
-        {% include "planner/map_canvas.html" %}
+    <div class="row g-4">
+        <div class="col-xl-7">{% include "planner/map_canvas.html" with zone_editor=True %}</div>
+        <form class="col-xl-5"
+              method="post"
+              data-planner-edit
+              tabindex="-1"
+              {% if form.is_bound %}data-planner-unsaved{% endif %}>
+            {% csrf_token %}
+            {% if revision_conflict %}
+                <p>
+                    <a class="btn btn-outline-secondary"
+                       href="{{ request.get_full_path }}"
+                       data-zone-error-summary>{% translate "Відкрити актуальну версію зони" %}</a>
+                </p>
+            {% endif %}
+            {% include "planner/fields.html" %}
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-success" type="submit">{% translate "Зберегти" %}</button>
+                <a class="btn btn-outline-secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
+            </div>
+        </form>
     </div>
-    {{ block.super }}
 {% endblock content %}

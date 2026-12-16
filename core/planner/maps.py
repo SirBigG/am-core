@@ -16,27 +16,89 @@ def farm_today(farm):
     return timezone.localdate(timezone=ZoneInfo(farm.timezone))
 
 
+def plot_map_url(plot, *, on=None, zone_id=None):
+    query = {}
+    if on:
+        query["on"] = on
+    if zone_id:
+        query["zone"] = zone_id
+    return reverse(
+        "planner:map", args=[plot.farm_id, plot.pk], query=query, fragment="selected-zone" if zone_id else None
+    )
+
+
+def remembered_map(request, farm_id):
+    return request.session.get("planner_map_contexts", {}).get(str(farm_id), {})
+
+
+def map_parameters(request, plot):
+    remembered = remembered_map(request, plot.farm_id)
+    if not plot.archived and remembered.get("plot") == plot.pk and not {"on", "zone", "event"} & request.GET.keys():
+        return remembered
+    return request.GET
+
+
+def remember_map(request, plot, on, zone_id):
+    context = {"plot": plot.pk, "on": on.isoformat(), "zone": zone_id}
+    if request.method == "GET" and not plot.archived and remembered_map(request, plot.farm_id) != context:
+        contexts = request.session.get("planner_map_contexts", {}).copy()
+        contexts[str(plot.farm_id)] = context
+        request.session["planner_map_contexts"] = contexts
+
+
+def map_date_form(parameters, farm):
+    return MapDateForm(parameters if "on" in parameters else None, initial={"on": farm_today(farm)})
+
+
+def find_selected_zone(zones, parameters):
+    selected_id = str(parameters.get("zone") or "")
+    return next((zone for zone in zones if str(zone.pk) == selected_id), None)
+
+
+def scene_zones(zones, highlighted=None, featured_zones=()):
+    return [
+        {
+            **zone.geometry,
+            "id": zone.pk,
+            "kind": "zone",
+            "label": zone.name,
+            "selected": highlighted == zone or zone.pk in featured_zones,
+        }
+        for zone in sorted(zones, key=lambda zone: zone.parent_id is not None)
+    ]
+
+
 @farm_view(methods=("GET", "HEAD"))
 def plots(request, farm, role):
-    return page(request, "plots", _("Ділянки"), farm=farm, role=role, plots=farm.plots.all())
+    remembered = remembered_map(request, farm.pk)
+    plots = farm.plots.all()
+    if request.GET.get("all") != "1" and remembered.get("plot"):
+        active = plots.filter(pk=remembered["plot"], archived=False).first()
+        if active:
+            zone_id = remembered.get("zone")
+            if zone_id and not active.zones.filter(pk=zone_id, archived=False).exists():
+                zone_id = None
+            return redirect(plot_map_url(active, on=remembered.get("on"), zone_id=zone_id))
+    return page(request, "plots", _("Ділянки"), farm=farm, role=role, plots=plots)
 
 
 @farm_view(methods=("GET", "HEAD"))
 def plot_map(request, farm, role, plot_id):
     plot = get_object_or_404(farm.plots, pk=plot_id)
-    date_form = MapDateForm(request.GET)
-    selected_on = (
-        date_form.cleaned_data["on"] if date_form.is_valid() and date_form.cleaned_data["on"] else farm_today(farm)
-    )
-    zones = list(plot.zones.filter(archived=False).select_related("parent"))
-    archived_zones = plot.zones.filter(archived=True) if role == OWNER else ()
+    parameters = map_parameters(request, plot)
+    date_form = map_date_form(parameters, farm)
+    selected_on = (date_form.cleaned_data["on"] if date_form.is_valid() else None) or date_form.initial["on"]
+    plot_zones = plot.zones.select_related("parent")
+    visible_zones = list(plot_zones if role == OWNER else plot_zones.filter(archived=False))
+    zones = [zone for zone in visible_zones if not zone.archived]
+    archived_zones = [zone for zone in visible_zones if zone.archived]
     placements = list(
         plot.placements.filter(starts_on__lte=selected_on)
         .filter(Q(ends_on__isnull=True) | Q(ends_on__gt=selected_on))
         .exclude(planting__status="cancelled")
         .select_related("planting", "zone")
     )
-    highlighted = next((zone for zone in zones if str(zone.pk) == request.GET.get("zone")), None)
+    highlighted = find_selected_zone(zones, parameters)
     related_events = (
         farm.growing_events.filter(zones__plot=plot, happened_on=selected_on).order_by("-created_at").distinct()[:20]
     )
@@ -47,19 +109,12 @@ def plot_map(request, farm, role, plot_id):
         else None
     )
     featured_zones = set(focused_event.zones.filter(plot=plot).values_list("pk", flat=True) if focused_event else [])
+    if not date_form.errors:
+        remember_map(request, plot, selected_on, highlighted.pk if highlighted else None)
     scene = {
         "width": float(plot.width),
         "height": float(plot.height),
-        "zones": [
-            {
-                **zone.geometry,
-                "id": zone.pk,
-                "kind": "zone",
-                "label": zone.name,
-                "selected": highlighted == zone or zone.pk in featured_zones,
-            }
-            for zone in sorted(zones, key=lambda zone: zone.parent_id is not None)
-        ],
+        "zones": scene_zones(zones, highlighted, featured_zones),
         "placements": [
             {
                 **item.geometry,
@@ -104,7 +159,7 @@ def plot_edit(request, farm, role, plot_id=None):
         farm=farm,
         role=role,
         form=form,
-        back_url=reverse("planner:plots", args=[farm.pk]),
+        back_url=plot_map_url(plot) if plot_id else reverse("planner:plots", args=[farm.pk], query={"all": "1"}),
     )
 
 
@@ -113,10 +168,15 @@ def zone_edit(request, farm, role, plot_id, zone_id=None):
     plot = get_object_or_404(farm.plots, pk=plot_id, archived=False)
     zone = get_object_or_404(plot.zones, pk=zone_id, archived=False) if zone_id else Zone(plot=plot)
     form = ZoneForm(request.POST if request.method == "POST" else None, instance=zone, plot=plot)
-    back_url = reverse("planner:map", args=[farm.pk, plot.pk])
+    zones = list(plot.zones.filter(archived=False))
+    parameters = map_parameters(request, plot)
+    date_form = map_date_form(parameters, farm)
+    selected_on = date_form.cleaned_data["on"] if date_form.is_valid() else None
+    selected_zone = find_selected_zone(zones, parameters)
+    back_url = plot_map_url(plot, on=selected_on, zone_id=selected_zone.pk if selected_zone else None)
     if request.method == "POST" and form.is_valid():
         form.save()
-        return redirect(f"{back_url}?zone={zone.pk}")
+        return redirect(plot_map_url(plot, on=selected_on, zone_id=zone.pk))
     return page(
         request,
         "zone_form",
@@ -126,7 +186,13 @@ def zone_edit(request, farm, role, plot_id, zone_id=None):
         form=form,
         back_url=back_url,
         plot=plot,
-        scene={"width": float(plot.width), "height": float(plot.height), "zones": [], "placements": []},
+        revision_conflict=form.has_error("revision", "conflict"),
+        scene={
+            "width": float(plot.width),
+            "height": float(plot.height),
+            "zones": scene_zones(other for other in zones if other.pk != zone.pk),
+            "placements": [],
+        },
     )
 
 

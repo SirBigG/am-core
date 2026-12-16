@@ -13,8 +13,8 @@ from .access import GEOMETRY_ROLES, WORK_ROLES, farm_view
 from .growing import add_fact, close_placement
 from .growing_forms import CARE_KINDS, START_KINDS, FactForm, PlantingForm, UsageForms
 from .legacy import legacy_source
-from .map_forms import PlacementForm
-from .maps import farm_today
+from .map_forms import MapDateForm, PlacementForm
+from .maps import farm_today, plot_map_url
 from .models import EventPhoto, GrowingEvent, Placement, Planting, PlantingPart, StockMovement
 from .tasks import OPEN_STATES, cancel_planting_work, complete_task
 from .views import page
@@ -324,10 +324,15 @@ def apply_fact_form(request, farm, role, planting=None, correction=None, task=No
     )
     if plot_id and plot_id.isdecimal():
         plot = get_object_or_404(farm.plots, pk=plot_id)
-        back_url = reverse("planner:map", args=[farm.pk, plot.pk])
         if zone_id and zone_id.isdecimal():
             zone = get_object_or_404(plot.zones, pk=zone_id, archived=False)
-            back_url += f"?zone={zone.pk}#selected-zone"
+        return_zone_id = zone.pk if zone else None
+        map_zone_id = request.GET.get("map_zone", "")
+        if not return_zone_id and map_zone_id.isascii() and map_zone_id.isdecimal() and len(map_zone_id) < 11:
+            return_zone_id = plot.zones.filter(pk=map_zone_id, archived=False).values_list("pk", flat=True).first()
+        date_form = MapDateForm(request.GET)
+        selected_on = date_form.cleaned_data["on"] if date_form.is_valid() else None
+        back_url = plot_map_url(plot, on=selected_on, zone_id=return_zone_id)
     if task:
         back_url = reverse("planner:task", args=[farm.pk, task.pk])
         zone = task.zone
