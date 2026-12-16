@@ -11,7 +11,22 @@
         touch-action: pan-y;
     }
 
-    [data-map-change] {
+    &[data-zone-drawing] &__canvas {
+        cursor: crosshair;
+        touch-action: none;
+    }
+
+    &__measurements {
+        display: flex;
+        gap: .75rem 1.5rem;
+        flex-wrap: wrap;
+
+        dd {
+            margin-bottom: 0;
+        }
+    }
+
+    [data-map-change], [data-zone-draw], [data-zone-undo], [data-zone-clear] {
         min-width: 2.75rem;
         min-height: 2.75rem;
     }

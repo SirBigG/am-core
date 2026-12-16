@@ -19,7 +19,8 @@
         <div class="col-sm-4"><a class="card card-body h-100" href="{% url 'planner:tasks' farm.pk %}">{% translate "Прострочені справи" %} <strong>{{ overdue_count }}</strong></a></div>
         <div class="col-sm-4"><a class="card card-body h-100"
    href="{% url 'planner:plantings' farm.pk %}?state=active">{% translate "Активні посадки" %} <strong>{{ active_plantings }}</strong></a></div>
-        <div class="col-sm-4"><a class="card card-body h-100" href="{% url 'planner:plots' farm.pk %}">{% translate "Активні ділянки" %} <strong>{{ plot_count }}</strong></a></div>
+        <div class="col-sm-4"><a class="card card-body h-100"
+   href="{% url 'planner:plots' farm.pk %}?all=1">{% translate "Активні ділянки" %} <strong>{{ plot_count }}</strong></a></div>
     </div>
     <div class="row g-4">
         <section class="col-lg-6">

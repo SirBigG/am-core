@@ -3,14 +3,14 @@
 {% block content %}
     <div class="d-flex flex-wrap gap-2 mb-3">
         <a class="btn btn-outline-secondary"
-           href="{% url 'planner:plots' farm.pk %}">{% translate "Усі ділянки" %}</a>
+           href="{% url 'planner:plots' farm.pk %}?all=1">{% translate "Усі ділянки" %}</a>
         {% if can_work and not plot.archived and zones %}
             <a class="btn btn-outline-success"
-               href="{% url 'planner:fact' farm.pk %}?plot={{ plot.pk }}&amp;kind=water">{% translate "Догляд за кількома зонами" %}</a>
+               href="{% url 'planner:fact' farm.pk %}?plot={{ plot.pk }}&amp;kind=water&amp;on={{ selected_on|date:'Y-m-d' }}{% if selected_zone %}&amp;map_zone={{ selected_zone.pk }}{% endif %}">{% translate "Догляд за кількома зонами" %}</a>
         {% endif %}
         {% if can_map and not plot.archived %}
             <a class="btn btn-success"
-               href="{% url 'planner:zone-create' farm.pk plot.pk %}">{% translate "Нова зона" %}</a>
+               href="{% url 'planner:zone-create' farm.pk plot.pk %}?on={{ selected_on|date:'Y-m-d' }}{% if selected_zone %}&amp;zone={{ selected_zone.pk }}{% endif %}">{% translate "Нова зона" %}</a>
             <a class="btn btn-outline-secondary"
                href="{% url 'planner:plot-edit' farm.pk plot.pk %}">{% translate "Редагувати ділянку" %}</a>
         {% endif %}
@@ -34,26 +34,35 @@
         <div class="col-xl-8">{% include "planner/map_canvas.html" %}</div>
         <section class="col-xl-4">
             {% if selected_zone %}
-                <div class="card card-body mb-3" id="selected-zone">
-                    <h2 class="h5">{{ selected_zone.name }}</h2>
+                <section class="card card-body mb-3"
+                         id="selected-zone"
+                         aria-labelledby="selected-zone-title"
+                         tabindex="-1">
+                    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-2">
+                        <h2 class="h5 mb-0" id="selected-zone-title">{{ selected_zone.name }}</h2>
+                        <button class="btn btn-outline-secondary"
+                                type="button"
+                                data-zone-close
+                                hidden>{% translate "Закрити деталі зони" %}</button>
+                    </div>
                     {% if selected_zone.environment %}<p>{{ selected_zone.get_environment_display }}</p>{% endif %}
                     <div class="d-flex flex-wrap gap-2">
                         {% if can_work and not plot.archived %}
                             <a class="btn btn-success"
-                               href="{% url 'planner:fact' farm.pk %}?plot={{ plot.pk }}&amp;zone={{ selected_zone.pk }}">{% translate "Записати догляд" %}</a>
+                               href="{% url 'planner:fact' farm.pk %}?plot={{ plot.pk }}&amp;zone={{ selected_zone.pk }}&amp;on={{ selected_on|date:'Y-m-d' }}">{% translate "Записати догляд" %}</a>
                         {% endif %}
                         <a class="btn btn-outline-secondary"
                            href="{% url 'planner:history' farm.pk %}?zone={{ selected_zone.pk }}">{% translate "Історія зони" %}</a>
                         {% if can_map and not plot.archived %}
                             <a class="btn btn-outline-secondary"
-                               href="{% url 'planner:zone-edit' farm.pk plot.pk selected_zone.pk %}">{% translate "Редагувати зону" %}</a>
+                               href="{% url 'planner:zone-edit' farm.pk plot.pk selected_zone.pk %}?on={{ selected_on|date:'Y-m-d' }}&amp;zone={{ selected_zone.pk }}">{% translate "Редагувати зону" %}</a>
                         {% endif %}
                         {% if can_manage_team %}
                             <a class="btn btn-outline-secondary"
                                href="{% url 'planner:zone-archive' farm.pk plot.pk selected_zone.pk %}">{% translate "Архівувати зону" %}</a>
                         {% endif %}
                     </div>
-                </div>
+                </section>
             {% endif %}
             <h2 class="h5">{% translate "Зони" %}</h2>
             <ul class="list-group mb-3">

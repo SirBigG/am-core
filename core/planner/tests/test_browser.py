@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from shutil import which
 from unittest import skipUnless
+from urllib.parse import parse_qs, urlsplit
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -23,15 +24,7 @@ from core.planner.models import Farm, Plot, Zone
     "Set PLANNER_BROWSER_TEST=1 with Firefox and geckodriver available.",
 )
 class PlannerBrowserCheck(StaticLiveServerTestCase):
-    def test_mobile_map_care_keyboard_error_and_saved_context(self):
-        user = get_user_model().objects.create_user("browser-garden@example.test")
-        farm = Farm.objects.create(owner=user, name="Мобільний город")
-        plot = Plot.objects.create(farm=farm, name="Ділянка", width=8, height=6)
-        zone = Zone.objects.create(
-            plot=plot,
-            name="Грядка з морквою",
-            geometry={"shape": "polygon", "points": [[0, 0], [8, 0], [8, 2], [3, 2], [3, 6], [0, 6]]},
-        )
+    def authenticated_browser(self, user):
         self.client.force_login(user)
         options = Options()
         options.add_argument("-headless")
@@ -43,6 +36,18 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         driver.get(self.live_server_url + "/static/posts/planner.css")
         cookie = self.client.cookies[settings.SESSION_COOKIE_NAME]
         driver.add_cookie({"name": cookie.key, "value": cookie.value})
+        return driver
+
+    def test_mobile_map_care_keyboard_error_and_saved_context(self):
+        user = get_user_model().objects.create_user("browser-garden@example.test")
+        farm = Farm.objects.create(owner=user, name="Мобільний город")
+        plot = Plot.objects.create(farm=farm, name="Ділянка", width=8, height=6)
+        zone = Zone.objects.create(
+            plot=plot,
+            name="Грядка з морквою",
+            geometry={"shape": "polygon", "points": [[0, 0], [8, 0], [8, 2], [3, 2], [3, 6], [0, 6]]},
+        )
+        driver = self.authenticated_browser(user)
         href = self.live_server_url + reverse("planner:map", args=[farm.pk, plot.pk])
         driver.get(href)
         wait = WebDriverWait(driver, 10)
@@ -51,6 +56,40 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
             "return document.documentElement.scrollWidth <= document.documentElement.clientWidth"
         )
         assert driver.execute_script("return document.documentElement.clientWidth") < 500
+        initial_scale, expanded_scale, restored_scale, captured_pointers = driver.execute_script("""
+            const canvas = document.querySelector('[data-planner-map] canvas');
+            const scale = document.querySelector('[data-map-scale]');
+            const bounds = canvas.getBoundingClientRect();
+            const {setPointerCapture} = canvas;
+            const touch = (type, pointerId, offset) => canvas.dispatchEvent(new PointerEvent(type, {
+                pointerId, pointerType: 'touch', isPrimary: pointerId === 1,
+                clientX: bounds.left + bounds.width / 2 + offset,
+                clientY: bounds.top + bounds.height / 2,
+            }));
+            const initial = scale.textContent;
+            // Synthetic events do not register active pointers for browser capture.
+            const captured = [];
+            canvas.setPointerCapture = (pointerId) => captured.push(pointerId);
+            try {
+                touch('pointerdown', 2, -50);
+                touch('pointerup', 2, -50);
+                touch('pointerdown', 1, -25);
+                touch('pointerdown', 2, 25);
+                touch('pointermove', 2, 75);
+                const expanded = scale.textContent;
+                touch('pointermove', 2, 25);
+                const restored = scale.textContent;
+                touch('pointerup', 2, 25);
+                touch('pointerup', 1, -25);
+                return [initial, expanded, restored, captured];
+            } finally {
+                canvas.setPointerCapture = setPointerCapture;
+            }
+            """)
+        assert expanded_scale != initial_scale
+        assert restored_scale == initial_scale
+        assert captured_pointers == [1, 2]
+        assert driver.current_url == href
         driver.find_element(By.CSS_SELECTOR, "[data-map-change='in']").click()
         link = driver.find_element(By.CSS_SELECTOR, f"[data-planner-zone='{zone.pk}']")
         link.send_keys(Keys.ENTER)
@@ -85,3 +124,60 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         print(
             "Planner Firefox: mobile keyboard selection, error recovery, retained map context, desktop canvas passed."
         )
+
+    def test_zone_edit_keeps_selected_map_and_viewport_at_both_widths(self):
+        user = get_user_model().objects.create_user("browser-map@example.test")
+        farm = Farm.objects.create(owner=user, name="Город")
+        plot = Plot.objects.create(farm=farm, name="Ділянка", width=12, height=9)
+        zone = Zone.objects.create(
+            plot=plot,
+            name="Кругла грядка",
+            geometry={"shape": "circle", "points": [[5, 5], [6, 5]]},
+        )
+        driver = self.authenticated_browser(user)
+        wait = WebDriverWait(driver, 10)
+        map_path = reverse("planner:map", args=[farm.pk, plot.pk])
+        edit_path = reverse("planner:zone-edit", args=[farm.pk, plot.pk, zone.pk])
+        tasks_path = reverse("planner:tasks", args=[farm.pk])
+        plots_path = reverse("planner:plots", args=[farm.pk])
+        day = "2025-03-16"
+        expected = {"on": [day], "zone": [str(zone.pk)]}
+        for width, new_edge in ((420, 6.5), (1320, 7.0)):
+            with self.subTest(width=width):
+                driver.set_window_size(width, 810)
+                driver.get(f"{self.live_server_url}{map_path}?on={day}&zone={zone.pk}#selected-zone")
+                wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "canvas").is_displayed())
+                driver.find_element(By.CSS_SELECTOR, "[data-map-change='in']").click()
+                driver.find_element(By.CSS_SELECTOR, "[data-map-change='right']").click()
+                viewport = """
+                    const map = document.querySelector('[data-planner-map]');
+                    return sessionStorage.getItem('agromega.planner.viewport.' + map.dataset.mapKey);
+                """
+                saved_view = driver.execute_script(viewport)
+                driver.find_element(By.CSS_SELECTOR, f"#selected-zone a[href^='{edit_path}']").click()
+                wait.until(lambda web: urlsplit(web.current_url).path == edit_path)
+                assert driver.execute_script(viewport) == saved_view
+                coordinates = driver.find_element(By.ID, "id_coordinates")
+                coordinates.clear()
+                coordinates.send_keys(f"5; 5\n{new_edge}; 5")
+                driver.find_element(By.CSS_SELECTOR, "form[data-planner-edit] button[type='submit']").click()
+                wait.until(lambda web: urlsplit(web.current_url).fragment == "selected-zone")
+                assert parse_qs(urlsplit(driver.current_url).query) == expected
+                assert driver.execute_script(viewport) == saved_view
+                wait.until(lambda web: web.switch_to.active_element.get_attribute("id") == "selected-zone")
+                driver.find_element(By.CSS_SELECTOR, "[data-zone-close]").click()
+                zone_link = driver.find_element(By.CSS_SELECTOR, f"[data-planner-zone='{zone.pk}']")
+                assert driver.switch_to.active_element == zone_link
+                assert not driver.find_element(By.ID, "selected-zone").is_displayed()
+                zone_link.send_keys(Keys.ENTER)
+                assert driver.switch_to.active_element.get_attribute("id") == "selected-zone"
+                assert driver.execute_script(viewport) == saved_view
+                zone.refresh_from_db()
+                assert zone.geometry["points"][1] == [new_edge, 5]
+                driver.find_element(By.CSS_SELECTOR, f"nav a[href='{tasks_path}']").click()
+                wait.until(lambda web: urlsplit(web.current_url).path == tasks_path)
+                driver.find_element(By.CSS_SELECTOR, f"nav a[href='{plots_path}']").click()
+                wait.until(lambda web: urlsplit(web.current_url).path == map_path)
+                wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone").is_displayed())
+                assert driver.execute_script(viewport) == saved_view
+                assert driver.find_element(By.ID, "id_on").get_attribute("value") == day
