@@ -19,6 +19,13 @@ Good documentation here should answer three questions:
 
 ## How To Use This Knowledge Base
 
+For UI work and UI feature specifications, start with the
+[AgroMega design system](engineering/design-system/README.md) and its
+[current integration status](engineering/design-system/ADOPTION.md).
+Every UI feature must include the design-system contract from the
+[feature template](business/templates/ui-feature.md). The full rules are also
+included in root `AGENTS.md` and checked by `tools/design-system/sync_agent_docs.py --check`.
+
 For editorial setup of the new category pages, start with
 [Managing category pages, Crop Hubs and Guide Hubs](business/guides/category-pages-and-widgets.md).
 It covers Admin configuration, page widgets, guide curation, agent APIs and

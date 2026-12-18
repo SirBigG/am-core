@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+{% load static design_system %}
+{% block title %}Дизайн-система AgroMega{% endblock title %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock robots %}
+{% block scripts %}
+    <link rel="stylesheet" href="{% static 'posts/list.css' %}">
+    <script defer src="{% static 'posts/j-design-system-audit.js' %}"></script>
+{% endblock scripts %}
+{% block main %}
+<div class="ag-container ag-ui ag-showcase">
+    <header>
+        <p class="ag-eyebrow">AgroMega · Дизайн-система v1.4</p>
+        <h1 class="ag-title">Спільні компоненти сайту</h1>
+        <p class="ag-lead mt-3">Правила й приклади для каталогів, агромаркету, профілю та статей.</p>
+        <nav class="ag-showcase__nav" aria-label="Розділи дизайн-системи">
+            <a href="#colors">Кольори</a><a href="#buttons">Кнопки</a><a href="#fields">Поля</a>
+            <a href="#type">Текст</a><a href="#surfaces">Секції</a><a href="#tables">Таблиці</a><a href="#article">Статті</a>
+            <a href="#navigation">Навігація</a><a href="#icons">Іконки</a><a href="#controls">Контроли</a>
+            <a href="#dialogs">Діалоги</a><a href="#notifications">Повідомлення</a><a href="#empty-states">Порожні стани</a>
+            <a href="#charts">Графіки</a><a href="#cards">Картки й фото</a><a href="#layout">Сітка</a><a href="#data-formatting">Формати даних</a><a href="#language">Мова інтерфейсу</a>
+        </nav>
+    </header>
+    <section class="ag-section" aria-labelledby="audit-title">
+        <h2 class="ag-card-title" id="audit-title">Перевірка компонентів</h2>
+        <p class="ag-text">Автоматичний аудит доступності й переповнення на поточній ширині. Перевірка клавіатури та візуальний огляд виконуються окремо.</p>
+        <button class="ag-btn ag-btn--secondary" type="button" data-ag-run-audit>Перевірити дизайн-систему</button>
+        <details><summary>Результат перевірки</summary><pre class="ag-audit-result" data-ag-audit-result aria-live="polite">Перевірка ще не запускалась.</pre></details>
+    </section>
+    <div class="ag-stack">
+        <section class="ag-section" id="colors" aria-labelledby="colors-title">
+            <h2 class="ag-section-title" id="colors-title">Кольори та їхнє призначення</h2>
+            <p class="ag-text mt-3">Кольори беруться з CSS-змінних <code>--ag-color-…</code>. Назви змінних описують роль.</p>
+            <div class="ag-grid">
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-primary)"></div><strong>Основний зелений</strong><p class="ag-caption">#236535 · primary · кнопки, посилання, заголовки</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-primary-hover)"></div><strong>Наведення</strong><p class="ag-caption">#1b512a · primary-hover</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-primary-active)"></div><strong>Натискання</strong><p class="ag-caption">#163f22 · primary-active</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-text)"></div><strong>Основний текст</strong><p class="ag-caption">#212529 · text · заголовки й статті</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-muted)"></div><strong>Текст інтерфейсу</strong><p class="ag-caption">#52615a · muted · описи, підписи</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-surface-green)"></div><strong>Виділена секція</strong><p class="ag-caption">#f1f6ee · surface-green · hero, добірки</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-surface)"></div><strong>Біла поверхня</strong><p class="ag-caption">#ffffff · surface · секції, картки, поля</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-page)"></div><strong>Сірий фон</strong><p class="ag-caption">#f7f7f7 · page · сторінка, фонова секція</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-surface-hover)"></div><strong>Світлий зелений</strong><p class="ag-caption">#eef8ef · surface-hover / table-head</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-table-article-head)"></div><strong>Шапка таблиці статті</strong><p class="ag-caption">#dcefd7 · table-article-head</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-border)"></div><strong>Роздільники</strong><p class="ag-caption">#dce5db · border · секції, рядки, картки</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-control-border)"></div><strong>Межі полів і кнопок</strong><p class="ag-caption">#cbdacb · control-border</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-danger)"></div><strong>Помилка</strong><p class="ag-caption">#b22222 · danger · помилки введення, застереження</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-danger-hover)"></div><strong>Наведення небезпечної дії</strong><p class="ag-caption">#8f1b1b · danger-hover</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-danger-active)"></div><strong>Натискання небезпечної дії</strong><p class="ag-caption">#731616 · danger-active</p></div>
+                <div><div class="ag-showcase__swatch" style="background:var(--ag-color-warning-bg)"></div><strong>Важлива примітка</strong><p class="ag-caption">#f8e2d4 · warning-bg</p></div>
+            </div>
+        </section>
+
+        <section class="ag-section" id="buttons" aria-labelledby="buttons-title">
+            <h2 class="ag-section-title" id="buttons-title">Три види кнопок</h2>
+            <p class="ag-text mt-3">Одна головна дія на групу. Наведіть курсор, натисніть кнопку або перейдіть до неї клавішею Tab, щоб перевірити стани.</p>
+            <div class="ag-grid">
+                <div class="ag-card ag-stack">
+                    <h3 class="ag-card-title">Головна</h3>
+                    <button class="ag-btn ag-btn--primary" type="button">Підібрати сорт <span class="ag-arrow" aria-hidden="true">→</span></button>
+                    <button class="ag-btn ag-btn--primary" type="button" disabled>Недоступно</button>
+                    <button class="ag-btn ag-btn--primary" type="button" disabled aria-busy="true">Завантаження…</button>
+                    <code>ag-btn ag-btn--primary</code>
+                </div>
+                <div class="ag-card ag-stack">
+                    <h3 class="ag-card-title">Допоміжна</h3>
+                    <a class="ag-btn ag-btn--secondary" href="#fields">Де купити <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a>
+                    <button class="ag-btn ag-btn--secondary" type="button" disabled>Недоступно</button>
+                    <button class="ag-btn ag-btn--secondary" type="button" aria-pressed="true">Вибраний період</button>
+                    <code>ag-btn ag-btn--secondary</code>
+                </div>
+                <div class="ag-card ag-stack">
+                    <h3 class="ag-card-title">Другорядна</h3>
+                    <a class="ag-btn ag-btn--text" href="#tables">Усі сорти <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a>
+                    <button class="ag-btn ag-btn--text" type="button" disabled>Недоступно</button>
+                    <button class="ag-btn ag-btn--text" type="button">Побачити більше <span class="ag-arrow ag-arrow--down" aria-hidden="true">→</span></button>
+                    <code>ag-btn ag-btn--text</code>
+                </div>
+            </div>
+            <div class="ag-showcase__row mt-4"><button class="ag-btn ag-btn--secondary ag-btn--small" type="button">Фільтри</button><span class="ag-caption">Компактний розмір · 36 px, на мобільному 44 px</span></div>
+            <p class="ag-help mt-3">Стрілки використовують один символ →. Діагональний і вертикальний напрямки задаються CSS-поворотом.</p>
+        </section>
+
+        <section class="ag-section" id="fields" aria-labelledby="fields-title">
+            <h2 class="ag-section-title" id="fields-title">Пошук і поля</h2>
+            <form class="ag-search mt-4" action="#fields" method="get">
+                <div class="ag-field"><label class="ag-label" for="ds-crop">Культура</label><select class="ag-select" id="ds-crop" name="crop"><option>Усі категорії</option><option>Картопля</option><option>Лохина</option></select></div>
+                <div class="ag-field"><label class="ag-label" for="ds-variety">Назва сорту</label><input class="ag-input" id="ds-variety" name="variety" type="search" placeholder="Наприклад, Беллароза"></div>
+                <button class="ag-btn ag-btn--primary" type="submit">Знайти</button>
+            </form>
+            <div class="ag-grid mt-4">
+                <div class="ag-field"><label class="ag-label" for="ds-region">Недоступне поле</label><select class="ag-select" id="ds-region" disabled><option>Спершу оберіть культуру</option></select><p class="ag-help">Пояснюємо, що потрібно для продовження.</p></div>
+                <div class="ag-field"><label class="ag-label" for="ds-price">Ціна, грн</label><input class="ag-input" id="ds-price" value="-10" aria-invalid="true" aria-describedby="ds-price-error"><p class="ag-error" id="ds-price-error">Вкажіть ціну більшу за нуль.</p></div>
+                <div class="ag-field"><label class="ag-label" for="ds-readonly">Лише для читання</label><input class="ag-input" id="ds-readonly" value="Картопля" readonly><p class="ag-help">Значення можна виділити й скопіювати.</p></div>
+            </div>
+        </section>
+
+        <section class="ag-section" id="type" aria-labelledby="type-title">
+            <h2 class="ag-section-title" id="type-title">Заголовки та текст інтерфейсу</h2>
+            <div class="ag-stack mt-4">
+                <div><p class="ag-caption">ag-display · герой культури · 54–94 px</p><p class="ag-display ag-heading--green">Картопля</p></div>
+                <div><p class="ag-caption">ag-title · заголовок сторінки · 32–40 px</p><h3 class="ag-title">Створіть свою ділянку</h3></div>
+                <div><p class="ag-caption">ag-section-title · заголовок секції · 24–36 px</p><h3 class="ag-section-title">Вирощування та догляд</h3></div>
+                <div><p class="ag-caption">ag-card-title · заголовок картки · 18 px</p><h3 class="ag-card-title">Хвороби картоплі</h3></div>
+                <div><p class="ag-caption">ag-heading--green / ag-heading--muted · варіанти кольору</p><h3 class="ag-card-title ag-heading--green">Зелений заголовок</h3><h3 class="ag-card-title ag-heading--muted mt-2">Сірий заголовок</h3></div>
+                <p class="ag-text">Основний опис інтерфейсу. Колір #52615a, розмір 16 px, міжрядковий інтервал 1.6.</p>
+                <p class="ag-caption">Підписи, дати й додаткові дані. 12 px, колір #52615a.</p>
+            </div>
+        </section>
+
+        <section class="ag-section" id="surfaces" aria-labelledby="surfaces-title">
+            <div class="ag-section__header"><h2 class="ag-section-title" id="surfaces-title">Секції та картки</h2><a class="ag-btn ag-btn--text" href="#tables">Усі матеріали <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></div>
+            <p class="ag-text">Біла секція · межа 1 px · заокруглення 16 px · внутрішній відступ 28 px.</p>
+            <div class="ag-grid">
+                <article class="ag-card"><h3 class="ag-card-title">Хвороби картоплі</h3><p class="ag-text mt-2">Ознаки ураження та матеріали про захист.</p><a class="ag-btn ag-btn--text" href="#article">Переглянути <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></article>
+                <article class="ag-card"><h3 class="ag-card-title">Вирощування</h3><p class="ag-text mt-2">Підготовка ґрунту, посадка й догляд за рослинами.</p><a class="ag-btn ag-btn--text" href="#article">Переглянути <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></article>
+            </div>
+            <div class="ag-grid mt-4">
+                <div class="ag-section ag-section--green"><h3 class="ag-card-title">Виділена секція</h3><p class="ag-text mt-2">Фон #f1f6ee.</p></div>
+                <div class="ag-section ag-section--gray"><h3 class="ag-card-title">Фонова секція</h3><p class="ag-text mt-2">Фон #f7f7f7.</p></div>
+            </div>
+        </section>
+
+        <section class="ag-section" id="tables" aria-labelledby="tables-title">
+            <h2 class="ag-section-title" id="tables-title">Порівняння цін</h2>
+            <p class="ag-text mt-3">Таблиця даних · зелена шапка, горизонтальні роздільники й прокручування на вузькому екрані.</p>
+            <div class="ag-table-wrap" role="region" aria-label="Приклад порівняння цін" tabindex="0">
+                <table class="ag-table ag-table--numeric">
+                    <caption>Демонстраційні пропозиції</caption>
+                    <thead><tr><th scope="col">Сорт</th><th scope="col">Пропозиція</th><th scope="col" class="ag-cell--number">Ціна</th><th scope="col">Продавець</th><th scope="col">Оновлено</th></tr></thead>
+                    <tbody><tr><td>Беллароза</td><td>Насіннєва картопля, 1 кг</td><td class="ag-cell--number">35,00 грн</td><td><a class="ag-btn ag-btn--text" href="#tables">Господарство А</a></td><td>25.11.2026</td></tr><tr><td>Аризона</td><td>Насіннєва картопля, 1 кг</td><td class="ag-cell--number">42,00 грн</td><td><a class="ag-btn ag-btn--text" href="#tables">Господарство Б</a></td><td>25.11.2026</td></tr></tbody>
+                </table>
+            </div>
+            <h3 class="ag-card-title mt-4">Пропозиції агромаркету</h3>
+            <p class="ag-text mt-2">Коли рядок містить кілька дій і додаткові дані, використовуємо адаптивний список пропозицій.</p>
+            <div class="am-market">
+                <div class="am-market__rows">
+                    <article class="am-market__row am-market__row--offer"><div><h3>Господарство А</h3><small>Вінницька область</small></div><div class="am-market__rate"><strong>35,00 грн</strong><small>Насіннєва картопля, 1 кг</small></div><a class="ag-btn ag-btn--secondary" href="#tables">Умови <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="ag-section" id="article" aria-labelledby="article-title">
+            <h2 class="ag-section-title" id="article-title">Статті та редакторські класи</h2>
+            <p class="ag-text mt-3">Зберігаємо структуру статей із погодженого прикладу. Текст темний, підзаголовки зелені, міжрядковий інтервал 1.72.</p>
+            <article class="site-article-body">
+                <h3>Ознаки хвороби</h3>
+                <p>На листі можуть з’являтися плями. Порівняйте кілька ознак і врахуйте умови вирощування. Цей текст демонструє оформлення статті.</p>
+                <ul class="article-list"><li>Огляньте листя з обох боків.</li><li>Зафіксуйте дату появи змін.</li></ul>
+                <div class="article-note"><strong>Примітка.</strong> Пояснення, яке допомагає зрозуміти основний текст.</div>
+                <div class="important-note"><strong>Важливо.</strong> Застереження має текстовий підпис і кольорову межу.</div>
+                <div class="ag-table-wrap" role="region" aria-label="Приклад таблиці статті" tabindex="0">
+                    <table class="ag-table ag-table--article">
+                        <caption>Оформлення таблиці статті</caption>
+                        <thead><tr><th scope="col">Період</th><th scope="col">Спостереження</th></tr></thead>
+                        <tbody><tr><td>Весна</td><td>Огляд молодого листя.</td></tr><tr><td>Літо</td><td>Повторна перевірка стану рослини.</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="article-faq-item"><h4>Як оформлювати відповідь у FAQ?</h4><p>Заголовок запитання та коротка відповідь розміщуються в одному блоці.</p></div>
+            </article>
+        </section>
+        <section class="ag-section" id="navigation" aria-labelledby="navigation-title">
+            <h2 class="ag-section-title" id="navigation-title">Навігація</h2>
+            <div class="ag-stack mt-4">
+                <div>
+                    <h3 class="ag-card-title">Хлібні крихти</h3>
+                    <nav aria-label="Приклад хлібних крихт" class="mt-3"><ol class="ag-breadcrumbs"><li><a href="#colors"><i class="ag-icon ag-icon--small icon-home" aria-hidden="true"></i> Головна</a></li><li><a href="#surfaces">Картопля</a></li><li aria-current="page">Сорти картоплі</li></ol></nav>
+                </div>
+                <div>
+                    <h3 class="ag-card-title">Переходи між розділами</h3>
+                    <nav class="ag-nav mt-3" aria-label="Приклад навігації розділів"><a href="#surfaces" aria-current="location">Сорти</a><a href="#article">Вирощування та догляд</a><a href="#tables">Ціни</a></nav>
+                </div>
+                <div data-ag-tabs>
+                    <h3 class="ag-card-title">Перемикання вмісту</h3>
+                    <p class="ag-help mt-2">Працюють клік, стрілки клавіатури, Home та End.</p>
+                    <div class="ag-tabs mt-3" role="tablist" aria-label="Приклад вкладок">
+                        <button type="button" role="tab" id="ds-tab-description" aria-controls="ds-panel-description" aria-selected="true">Опис</button>
+                        <button type="button" role="tab" id="ds-tab-characteristics" aria-controls="ds-panel-characteristics" aria-selected="false">Характеристики</button>
+                        <button type="button" role="tab" id="ds-tab-offers" aria-controls="ds-panel-offers" aria-selected="false">Пропозиції</button>
+                        <button type="button" role="tab" id="ds-tab-unavailable" aria-controls="ds-panel-unavailable" aria-selected="false" disabled>Недоступна вкладка</button>
+                    </div>
+                    <div class="ag-tab-panel" role="tabpanel" id="ds-panel-description" aria-labelledby="ds-tab-description" tabindex="0"><p class="ag-text">Опис вибраного сорту та матеріали з каталогу.</p></div>
+                    <div class="ag-tab-panel" role="tabpanel" id="ds-panel-characteristics" aria-labelledby="ds-tab-characteristics" tabindex="0"><p class="ag-text">Група стиглості, призначення та основні характеристики.</p></div>
+                    <div class="ag-tab-panel" role="tabpanel" id="ds-panel-offers" aria-labelledby="ds-tab-offers" tabindex="0"><p class="ag-text">Актуальні пропозиції продавців.</p></div>
+                    <div class="ag-tab-panel" role="tabpanel" id="ds-panel-unavailable" aria-labelledby="ds-tab-unavailable"><p class="ag-text">Вміст тимчасово недоступний.</p></div>
+                </div>
+                <div>
+                    <h3 class="ag-card-title">Сторінки списку</h3>
+                    <nav aria-label="Приклад пагінації" class="mt-3"><ul class="ag-pagination"><li><span role="link" aria-disabled="true" aria-label="Попередня сторінка недоступна">←</span></li><li><a href="#tables" aria-current="page" aria-label="Сторінка 1">1</a></li><li><a href="#tables" aria-label="Сторінка 2">2</a></li><li><a href="#tables" aria-label="Наступна сторінка">→</a></li></ul></nav>
+                </div>
+                <div class="ag-section__header">
+                    <div><h3 class="ag-card-title">Меню акаунта</h3><p class="ag-help mt-2">Escape або клік поза меню закриває його.</p></div>
+                    <details class="ag-account" data-ag-account>
+                        <summary class="ag-btn ag-btn--secondary"><i class="ag-icon icon-user-circle" aria-hidden="true"></i> Мій акаунт <span class="ag-arrow ag-arrow--down" aria-hidden="true">→</span></summary>
+                        <nav class="ag-account__links" aria-label="Приклад меню акаунта">
+                            <a href="#empty-states"><i class="ag-icon icon-home" aria-hidden="true"></i> Огляд профілю</a>
+                            <a href="#controls"><i class="ag-icon icon-book" aria-hidden="true"></i> Мої щоденники</a>
+                            <a href="#dialogs"><i class="ag-icon icon-calendar" aria-hidden="true"></i> Мій планер</a>
+                            <div class="ag-account__divider"></div>
+                            <a href="#notifications">Форум <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a>
+                        </nav>
+                    </details>
+                </div>
+                <div><h3 class="ag-card-title">Мобільна навігація</h3><p class="ag-help mt-2">У каталозі показано окремий зразок панелі.</p>
+                    <nav class="ag-mobile-nav mt-3" aria-label="Приклад мобільної навігації"><a href="#navigation" aria-current="page"><i class="ag-icon icon-th-list" aria-hidden="true"></i>Розділи</a><a href="#tables"><i class="ag-icon icon-book" aria-hidden="true"></i>Маркет</a><a href="#fields"><i class="ag-icon icon-search" aria-hidden="true"></i>Пошук</a><a href="#dialogs"><i class="ag-icon icon-user-circle" aria-hidden="true"></i>Профіль</a></nav>
+                </div>
+            </div>
+        </section>
+
+        <section class="ag-section" id="icons" aria-labelledby="icons-title">
+            <h2 class="ag-section-title" id="icons-title">Іконки</h2>
+            <p class="ag-text mt-3">Єдиний наявний набір Fontello. Звичайний розмір 20 px, компактний 16 px, великий 24 px. Колір успадковується від компонента.</p>
+            <div class="ag-grid">
+                <div class="ag-card"><i class="ag-icon icon-home" aria-hidden="true"></i><p class="ag-help">Головна · icon-home</p></div>
+                <div class="ag-card"><i class="ag-icon icon-search" aria-hidden="true"></i><p class="ag-help">Пошук · icon-search</p></div>
+                <div class="ag-card"><i class="ag-icon icon-user-circle" aria-hidden="true"></i><p class="ag-help">Акаунт · icon-user-circle</p></div>
+                <div class="ag-card"><i class="ag-icon icon-calendar" aria-hidden="true"></i><p class="ag-help">Календар · icon-calendar</p></div>
+                <div class="ag-card"><i class="ag-icon icon-book" aria-hidden="true"></i><p class="ag-help">Матеріали · icon-book</p></div>
+                <div class="ag-card"><i class="ag-icon icon-plus" aria-hidden="true"></i><p class="ag-help">Додати · icon-plus</p></div>
+            </div>
+            <div class="ag-showcase__row mt-4"><button type="button" class="ag-btn ag-btn--secondary ag-icon-btn" aria-label="Додати елемент"><i class="ag-icon icon-plus" aria-hidden="true"></i></button><p class="ag-help">Кнопка лише з іконкою має доступну назву й область натискання 44 × 44 px.</p></div>
+        </section>
+
+        <section class="ag-section" id="controls" aria-labelledby="controls-title">
+            <h2 class="ag-section-title" id="controls-title">Вибір, текст і файли</h2>
+            <div class="ag-grid mt-4">
+                <fieldset class="ag-choice-group"><legend>Checkbox</legend>
+                    <label class="ag-choice"><input type="checkbox" name="ds-purpose" value="table" checked><span>Столове<small>Можна вибрати кілька значень.</small></span></label>
+                    <label class="ag-choice"><input type="checkbox" name="ds-purpose" value="processing"><span>Переробка</span></label>
+                    <label class="ag-choice"><input type="checkbox" id="ds-partial" data-ag-indeterminate><span>Частково вибрана група</span></label>
+                    <label class="ag-choice"><input type="checkbox" disabled><span>Недоступний варіант</span></label>
+                    <label class="ag-choice"><input type="checkbox" id="ds-agreement" aria-invalid="true" aria-describedby="ds-agreement-error"><span>Підтвердження з помилкою</span></label>
+                    <p class="ag-error" id="ds-agreement-error">Підтвердьте вибір для продовження.</p>
+                </fieldset>
+                <fieldset class="ag-choice-group"><legend>Radio</legend>
+                    <label class="ag-choice"><input type="radio" name="ds-period" value="30" checked><span>30 днів<small>Одне значення в групі.</small></span></label>
+                    <label class="ag-choice"><input type="radio" name="ds-period" value="90"><span>90 днів</span></label>
+                    <label class="ag-choice"><input type="radio" name="ds-period" value="365" disabled><span>Рік · недоступно</span></label>
+                </fieldset>
+            </div>
+            <div class="ag-grid mt-4">
+                <div class="ag-field"><label class="ag-label" for="ds-note">Нотатка</label><textarea class="ag-input ag-textarea" id="ds-note" placeholder="Що змінилося у стані рослини?" aria-describedby="ds-note-help"></textarea><p class="ag-help" id="ds-note-help">Багаторядковий текст. Поле можна розтягнути по вертикалі.</p></div>
+                <div class="ag-field"><label class="ag-label" for="ds-photo">Фотографії</label><input type="file" class="ag-file" id="ds-photo" accept="image/*" multiple data-ag-file aria-describedby="ds-photo-help"><p class="ag-help" id="ds-photo-help" aria-live="polite">Оберіть фотографії для прикладу. Назви з’являться під полем.</p></div>
+            </div>
+            <details class="ag-disclosure mt-4">
+                <summary>Фільтри</summary>
+                <div class="ag-disclosure__body">
+                    <div class="ag-field"><label class="ag-label" for="ds-filter-category">Категорія</label><select class="ag-select" id="ds-filter-category"><option>Усі категорії</option><option>Картопля</option><option>Лохина</option></select></div>
+                    <p class="ag-help mt-3">Розгортання працює з клавіатури й на мобільному.</p>
+                </div>
+            </details>
+        </section>
+
+        <section class="ag-section" id="dialogs" aria-labelledby="dialogs-title">
+            <h2 class="ag-section-title" id="dialogs-title">Модальні вікна</h2>
+            <p class="ag-text mt-3">Фокус переходить у діалог. Tab залишається в ньому. Escape й кнопка закриття повертають фокус до дії, що відкрила вікно.</p>
+            <div class="ag-showcase__row">
+                <button type="button" class="ag-btn ag-btn--secondary" data-ag-open-dialog="ds-edit-dialog">Відкрити форму</button>
+                <button type="button" class="ag-btn ag-btn--secondary" data-ag-open-dialog="ds-delete-dialog">Приклад видалення</button>
+            </div>
+            <dialog class="ag-dialog" id="ds-edit-dialog" aria-labelledby="ds-edit-title">
+                <div class="ag-dialog__header"><h3 class="ag-card-title" id="ds-edit-title">Назва плану</h3><button class="ag-btn ag-btn--text ag-icon-btn" type="button" data-ag-close-dialog aria-label="Закрити вікно">×</button></div>
+                <form method="dialog" class="ag-dialog__body">
+                    <div class="ag-field"><label class="ag-label" for="ds-plan-name">Як називається ваша ділянка?</label><input class="ag-input" id="ds-plan-name" value="Мій город" required autofocus></div>
+                    <p class="ag-help mt-3">Демонстрація форми дизайн-системи.</p>
+                    <div class="ag-dialog__actions"><button type="button" class="ag-btn ag-btn--secondary" data-ag-close-dialog>Скасувати</button><button class="ag-btn ag-btn--primary" value="saved">Зберегти</button></div>
+                </form>
+            </dialog>
+            <dialog class="ag-dialog" id="ds-delete-dialog" aria-labelledby="ds-delete-title" aria-describedby="ds-delete-description">
+                <div class="ag-dialog__header"><h3 class="ag-card-title" id="ds-delete-title">Підтвердження видалення</h3><button class="ag-btn ag-btn--text ag-icon-btn" type="button" data-ag-close-dialog aria-label="Закрити вікно">×</button></div>
+                <form method="dialog" class="ag-dialog__body">
+                    <p class="ag-text" id="ds-delete-description">Приклад для плану «Мій город». У робочому сценарії тут пояснюємо, які дані будуть видалені та чи можна їх відновити.</p>
+                    <div class="ag-dialog__actions"><button type="button" class="ag-btn ag-btn--secondary" data-ag-close-dialog autofocus>Скасувати</button><button class="ag-btn ag-btn--primary ag-btn--danger" value="confirmed">Підтвердити видалення</button></div>
+                </form>
+            </dialog>
+        </section>
+
+        <section class="ag-section" id="notifications" aria-labelledby="notifications-title">
+            <h2 class="ag-section-title" id="notifications-title">Повідомлення</h2>
+            <p class="ag-text mt-3">Тип повідомлення завжди названий текстом. Важлива інформація залишається видимою до закриття.</p>
+            <div class="ag-grid">
+                <div class="ag-notice ag-notice--success"><div><strong>Збережено</strong><p>Назву плану оновлено.</p></div></div>
+                <div class="ag-notice ag-notice--info"><div><strong>До уваги</strong><p>Для точнішого порівняння виберіть регіон.</p></div></div>
+                <div class="ag-notice ag-notice--warning"><div><strong>Перевірте дані</strong><p>Ціна продавця давно не оновлювалася.</p></div></div>
+                <div class="ag-notice ag-notice--error"><div><strong>Помилка збереження</strong><p>Перевірте з’єднання та повторіть спробу.</p></div></div>
+            </div>
+            <h3 class="ag-card-title mt-4">Спливаючі повідомлення</h3>
+            <div class="ag-showcase__row mt-3"><button class="ag-btn ag-btn--secondary" type="button" data-ag-notify="Демонстраційні зміни збережено." data-ag-notice-kind="success">Показати успіх</button><button class="ag-btn ag-btn--secondary" type="button" data-ag-notify="Перевірте заповнені поля й повторіть спробу." data-ag-notice-kind="error">Показати помилку</button></div>
+        </section>
+
+        <section class="ag-section" id="empty-states" aria-labelledby="empty-title">
+            <h2 class="ag-section-title" id="empty-title">Порожні стани й завантаження</h2>
+            <div class="ag-grid mt-4">
+                <div class="ag-empty"><h3 class="ag-card-title">Планів поки немає</h3><p>Створіть ділянку, щоб розмістити грядки й рослини.</p><button class="ag-btn ag-btn--primary" type="button" data-ag-open-dialog="ds-edit-dialog">Створити план</button></div>
+                <div class="ag-empty"><h3 class="ag-card-title">Нічого не знайдено</h3><p>Спробуйте іншу назву або змініть вибрані параметри.</p><a class="ag-btn ag-btn--secondary" href="#controls">Змінити фільтри</a></div>
+                <div class="ag-empty"><h3 class="ag-card-title">Історія накопичується</h3><p>Після наступних перевірок тут з’являться записи цін.</p></div>
+            </div>
+            <div class="ag-showcase__row mt-4">
+                <div class="ag-loading" role="status"><span class="ag-spinner" aria-hidden="true"></span>Оновлюємо пропозиції…</div>
+                <button class="ag-btn ag-btn--primary" type="button" id="ds-loading-demo">Спробувати завантаження</button>
+            </div>
+        </section>
+        <section class="ag-section" id="charts" aria-labelledby="charts-title">
+            <h2 class="ag-section-title" id="charts-title">Графіки й дані</h2>
+            <p class="ag-text mt-3">Демонстраційні ціни. Суцільна лінія й круглі точки — мінімум, пунктир і квадрати — максимум. Розрив означає відсутність спостережень.</p>
+            <div class="ag-layout ag-layout--equal">
+                <div>{% demo_price_chart as chart_demo %}{% render_price_chart chart_demo "demo-normal" %}</div>
+                <div class="ag-stack"><div><h3 class="ag-card-title">Один день</h3>{% demo_price_chart "single" as chart_single %}{% render_price_chart chart_single "demo-single" %}</div>
+                <div><h3 class="ag-card-title">Немає історії</h3>{% demo_price_chart "empty" as chart_empty %}{% render_price_chart chart_empty "demo-empty" %}</div></div>
+            </div>
+        </section>
+        <section class="ag-section" id="cards" aria-labelledby="cards-title">
+            <h2 class="ag-section-title" id="cards-title">Картки та зображення</h2>
+            <p class="ag-text mt-3">Спільна основа для чотирьох типів вмісту. Демонстраційні картки ведуть до прикладів цього каталогу. Фото поля показує кадрування й не є фотографією сорту або товару.</p>
+            <div class="ag-grid" data-card-examples>
+                <article class="ag-card ag-content-card" aria-labelledby="ds-card-variety">
+                    <div class="ag-content-card__body">
+                        <p class="ag-eyebrow">Сорт · без обов’язкового фото</p>
+                        <h3 class="ag-card-title" id="ds-card-variety">Беллароза</h3>
+                        <p class="ag-text">Ранній столовий сорт. Ключові характеристики допомагають зробити вибір.</p>
+                    </div>
+                    <div class="ag-content-card__actions">
+                        <a class="ag-btn ag-btn--text" href="#article" aria-label="Про сорт Беллароза — приклад статті">Про сорт <span class="ag-arrow" aria-hidden="true">→</span></a>
+                        <a class="ag-btn ag-btn--text" href="#tables" aria-label="Пропозиції сорту Беллароза — приклад таблиці">Пропозиції <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a>
+                    </div>
+                </article>
+                <article class="ag-card ag-content-card ag-content-card--company" aria-labelledby="ds-card-company">
+                    <div class="ag-media ag-media--square ag-media--contain">
+                        <span class="ag-media__fallback" aria-hidden="true">Без логотипа</span>
+                        <img data-ag-image src="{% static 'posts/logo.png' %}" alt="" width="204" height="63" loading="lazy" decoding="async">
+                    </div>
+                    <div class="ag-content-card__body">
+                        <p class="ag-eyebrow">Компанія · приклад логотипа</p>
+                        <h3 class="ag-card-title" id="ds-card-company">AgroMega</h3>
+                        <p class="ag-text">Короткий опис компанії. Логотип показаний повністю, зі збереженням пропорцій.</p>
+                    </div>
+                    <div class="ag-content-card__actions"><a class="ag-btn ag-btn--text" href="#navigation">Переглянути компанію <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></div>
+                </article>
+                <article class="ag-card ag-content-card" aria-labelledby="ds-card-advert">
+                    <div class="ag-media"><span class="ag-media__fallback">Без фото</span></div>
+                    <div class="ag-content-card__body">
+                        <p class="ag-eyebrow">Оголошення · демонстраційне</p>
+                        <h3 class="ag-card-title" id="ds-card-advert">Насіннєва картопля для весняної посадки</h3>
+                        <p class="ag-content-card__price">35,00&nbsp;грн/кг</p>
+                        <p class="ag-caption">Вінницька область · <time datetime="2026-11-25">25.11.2026</time></p>
+                    </div>
+                    <div class="ag-content-card__actions"><a class="ag-btn ag-btn--text" href="#data-formatting">Переглянути оголошення <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></div>
+                </article>
+                <article class="ag-card ag-content-card" aria-labelledby="ds-card-article">
+                    <div class="ag-media ag-media--wide">
+                        <span class="ag-media__fallback" aria-hidden="true">Фото не завантажилося</span>
+                        <img data-ag-image src="{% static 'posts/img/index.jpg' %}" alt="Ряди зелених культур на полі, вигляд згори" width="1244" height="700" loading="lazy" decoding="async">
+                    </div>
+                    <div class="ag-content-card__body">
+                        <p class="ag-eyebrow">Вирощування · приклад статті</p>
+                        <h3 class="ag-card-title" id="ds-card-article">Підготовка ділянки до нового сезону вирощування</h3>
+                        <p class="ag-text">Короткий вступ до матеріалу. Повний текст відкривається за посиланням.</p>
+                        <p class="ag-caption"><time datetime="2026-11-25">25.11.2026</time></p>
+                    </div>
+                    <div class="ag-content-card__actions"><a class="ag-btn ag-btn--text" href="#article">Читати статтю <span class="ag-arrow" aria-hidden="true">→</span></a></div>
+                </article>
+            </div>
+            <h3 class="ag-card-title mt-4">Нестандартні ситуації</h3>
+            <div class="ag-grid mt-3" data-card-edge-examples>
+                <article class="ag-card ag-content-card" aria-labelledby="ds-card-long">
+                    <div class="ag-content-card__body">
+                        <h4 class="ag-card-title" id="ds-card-long">Дуже довга назва сорту або товару з додатковим уточненням та артикулом AGROMEGA2026LONGIDENTIFIER1234567890</h4>
+                        <p class="ag-text">Назва залишається повною й переноситься. Картка росте по висоті.</p>
+                    </div>
+                    <div class="ag-content-card__actions"><a class="ag-btn ag-btn--secondary" href="#layout">Перевірити адаптивність</a></div>
+                </article>
+                <article class="ag-card ag-content-card" aria-labelledby="ds-card-broken">
+                    <div class="ag-media" data-image-error-example>
+                        <span class="ag-media__fallback" aria-hidden="true">Фото не завантажилося</span>
+                        <img data-ag-image src="data:image/png;base64,broken" alt="Демонстраційне фото товару" width="1200" height="900" loading="lazy" decoding="async">
+                    </div>
+                    <div class="ag-content-card__body">
+                        <h4 class="ag-card-title" id="ds-card-broken">Помилка завантаження фото</h4>
+                        <p class="ag-text">Зберігаємо місце для фото, назву й доступ до пропозиції.</p>
+                    </div>
+                    <div class="ag-content-card__actions"><a class="ag-btn ag-btn--text" href="#tables">Переглянути пропозиції <span class="ag-arrow" aria-hidden="true">→</span></a></div>
+                </article>
+                <article class="ag-card ag-content-card ag-content-card--company" aria-labelledby="ds-card-no-logo">
+                    <div class="ag-media ag-media--square"><span class="ag-media__fallback">Без логотипа</span></div>
+                    <div class="ag-content-card__body">
+                        <h4 class="ag-card-title" id="ds-card-no-logo">Господарство без логотипа</h4>
+                        <p class="ag-text">Полтавська область</p>
+                    </div>
+                    <div class="ag-content-card__actions"><a class="ag-btn ag-btn--text" href="#navigation">Переглянути компанію <span class="ag-arrow ag-arrow--diagonal" aria-hidden="true">→</span></a></div>
+                </article>
+            </div>
+        </section>
+        <section class="ag-section" id="layout" aria-labelledby="layout-title">
+            <h2 class="ag-section-title" id="layout-title">Сітка та адаптивність</h2>
+            <p class="ag-text mt-3">Максимальна ширина сторінки 1320 px. Бічні відступи 16 px на мобільному й 24 px від 768 px. Проміжки між секціями 24 px.</p>
+            <h3 class="ag-card-title">Основний вміст і додаткова панель</h3>
+            <p class="ag-help mt-2">Від 992 px — пропорція 1.76 до 1. Нижче — одна колонка в порядку читання.</p>
+            <div class="ag-layout mt-3" data-layout-example>
+                <div class="ag-showcase__layout-block"><h4 class="ag-card-title">Основний вміст</h4><p class="ag-text mt-2">Пропозиції продавців, матеріали або робоча форма.</p></div>
+                <aside class="ag-showcase__layout-block"><h4 class="ag-card-title">Додаткова панель</h4><p class="ag-text mt-2">Графік цін або короткий огляд.</p></aside>
+            </div>
+            <h3 class="ag-card-title mt-4">Дві рівні колонки</h3>
+            <p class="ag-help mt-2">Від 768 px — поряд. На мобільному — одна під одною.</p>
+            <div class="ag-layout ag-layout--equal mt-3" data-layout-equal-example>
+                <div class="ag-showcase__layout-block">Вступ і пояснення</div>
+                <div class="ag-showcase__layout-block">Форма або рівнозначний блок</div>
+            </div>
+            <div class="ag-reading mt-4"><h3 class="ag-card-title">Ширина тексту</h3><p class="ag-text mt-2">Для довгих матеріалів використовуємо межу 72ch. Заголовки й довгі українські назви переносяться по висоті, таблиці прокручуються у своїй обгортці.</p></div>
+        </section>
+
+        <section class="ag-section" id="data-formatting" aria-labelledby="data-formatting-title">
+            <h2 class="ag-section-title" id="data-formatting-title">Формати даних</h2>
+            <p class="ag-text mt-3">Українська локалізація, десяткова кома й нерозривні пробіли між числом та короткою одиницею.</p>
+            <div class="ag-grid ag-data">
+                <div class="ag-card"><span class="ag-data__label">Ціна</span><span class="ag-data__value">1&nbsp;250,00&nbsp;грн</span></div>
+                <div class="ag-card"><span class="ag-data__label">Діапазон</span><span class="ag-data__value">25,00–55,00&nbsp;грн</span></div>
+                <div class="ag-card"><span class="ag-data__label">Відома одиниця</span><span class="ag-data__value">35,00&nbsp;грн/кг</span></div>
+                <div class="ag-card"><span class="ag-data__label">Ціна відсутня</span><span class="ag-data__value">Ціну не вказано</span></div>
+                <div class="ag-card"><span class="ag-data__label">Дата</span><time class="ag-data__value" datetime="2026-11-25">25.11.2026</time></div>
+                <div class="ag-card"><span class="ag-data__label">Дата й час</span><time class="ag-data__value" datetime="2026-11-25T14:30:00Z">25.11.2026, 14:30 UTC</time></div>
+                <div class="ag-card"><span class="ag-data__label">Розмір ділянки</span><span class="ag-data__value">20 × 12&nbsp;м</span></div>
+                <div class="ag-card"><span class="ag-data__label">Зміна</span><span class="ag-data__value">−11,5&nbsp;%</span></div>
+                <div class="ag-card"><span class="ag-data__label">Кількості</span><span class="ag-data__value">Пропозицій 20 · продавців 7</span></div>
+            </div>
+            <div class="ag-notice ag-notice--info mt-4"><div><strong>Актуальність даних</strong><p>«Оновлено» позначає зміну даних. «Перевірено» позначає успішну перевірку джерела. Наявність і фасування показуються за підтвердженими даними.</p></div></div>
+        </section>
+
+        <section class="ag-section" id="language" aria-labelledby="language-title">
+            <h2 class="ag-section-title" id="language-title">Мова інтерфейсу</h2>
+            <p class="ag-text mt-3">Однакові дії отримують однакові назви. Короткі підписи кнопок пишемо без крапки, пояснення — реченнями.</p>
+            <div class="ag-table-wrap" role="region" tabindex="0" aria-label="Спільні підписи дій">
+                <table class="ag-table">
+                    <thead><tr><th scope="col">Сценарій</th><th scope="col">Підпис</th><th scope="col">Значення</th></tr></thead>
+                    <tbody>
+                        <tr><td>Пошук</td><td><strong>Знайти</strong></td><td>Виконати пошук за введеним запитом.</td></tr>
+                        <tr><td>Фільтри й сортування</td><td><strong>Застосувати</strong></td><td>Підтвердити вибрані параметри.</td></tr>
+                        <tr><td>Редагування</td><td><strong>Зберегти</strong></td><td>Зберегти зміни наявного об’єкта.</td></tr>
+                        <tr><td>Повний список</td><td><strong>Усі пропозиції</strong></td><td>Перейти на окрему сторінку.</td></tr>
+                        <tr><td>Додаткові рядки</td><td><strong>Побачити більше</strong></td><td>Розгорнути вміст на поточній сторінці.</td></tr>
+                        <tr><td>Повторний запит</td><td><strong>Повторити спробу</strong></td><td>Ще раз виконати невдалу операцію.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="ag-grid mt-4">
+                <div class="ag-notice ag-notice--error"><div><strong>Вкажіть назву ділянки.</strong><p>Помилка поля прямо пояснює, що потрібно виправити.</p></div></div>
+                <div class="ag-notice ag-notice--success"><div><strong>Назву плану збережено.</strong><p>Успішне повідомлення називає завершену дію.</p></div></div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock main %}
+
+{% block extra_footerscript %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('#ds-edit-dialog').addEventListener('close', event => {
+                if (event.target.returnValue === 'saved') window.AgroMegaUI.notify('Приклад збереження завершено.', {kind: 'success'});
+            });
+            document.querySelector('#ds-delete-dialog').addEventListener('close', event => {
+                if (event.target.returnValue === 'confirmed') window.AgroMegaUI.notify('Демонстраційне підтвердження отримано.', {kind: 'success'});
+            });
+            const button = document.querySelector('#ds-loading-demo');
+            button.addEventListener('click', () => {
+                const restoreFocus = document.activeElement === button;
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+                button.textContent = 'Завантаження…';
+                window.setTimeout(() => {
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                    button.textContent = 'Спробувати завантаження';
+                    if (restoreFocus && document.activeElement === document.body) button.focus();
+                    window.AgroMegaUI.notify('Завантаження прикладу завершено.', {kind: 'success'});
+                }, 1200);
+            });
+        });
+    </script>
+{% endblock extra_footerscript %}

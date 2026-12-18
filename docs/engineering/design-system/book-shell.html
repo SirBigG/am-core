@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дизайн система AgroMega 1.4</title>
+<style>
+:root{color-scheme:light;--ink:#212529;--muted:#52615a;--green:#236535;--line:#dce5db;--wash:#f1f6ee}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;color:var(--ink);background:#f7f7f7;font:16px/1.65 system-ui,-apple-system,sans-serif}a{color:var(--green);text-underline-offset:3px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}header,main{max-width:1320px;margin:auto;padding:32px 24px}header{padding-top:48px}h1{margin:8px 0 20px;font-size:clamp(32px,5vw,54px);line-height:1.12;letter-spacing:-.04em}h2,h3,h4{line-height:1.25;overflow-wrap:anywhere}h2{font-size:26px}h3{font-size:21px;margin-top:32px}h4{font-size:18px}.version{font-size:14px;font-weight:700;color:var(--green)}.intro{max-width:76ch;color:var(--muted)}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding-top:0}.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px}.toc a{display:block;padding:7px 0}.contents{min-width:0}.chapter,.examples{margin-bottom:20px;padding:24px;background:white;border:1px solid var(--line);border-radius:16px;scroll-margin-top:20px}.chapter>summary{cursor:pointer;padding:4px 0;font-weight:700}.chapter>summary h2{display:inline;font-size:22px;margin:0}.chapter p{max-width:80ch}.chapter li{margin-bottom:8px}.book-table{overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 12px;text-align:left;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{background:#eef8ef;color:var(--green)}code{font:0.86em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}pre{padding:16px;background:#f7f7f7;overflow:auto;border-radius:12px}pre code{white-space:pre-wrap}.examples h2{margin-top:0}.examples p{color:var(--muted)}iframe{display:block;width:100%;height:78vh;min-height:560px;border:1px solid var(--line);border-radius:12px;background:white}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.actions a,.actions button{padding:10px 16px;background:white;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.5;color:var(--green);cursor:pointer;text-decoration:none}.footer{color:var(--muted);font-size:14px;padding-bottom:32px}.chapter:target{border-color:var(--green)}
+@media(max-width:800px){header,main{padding:24px 16px}.layout{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static;max-height:none}.toc a{display:inline-block;margin-right:14px}.chapter,.examples{padding:18px}.chapter>summary h2{font-size:20px}iframe{min-height:600px}h1{font-size:34px}}
+@media print{body{background:white;font-size:11pt}header,main{max-width:none;padding:0}.layout{display:block}.toc,.actions,.examples{display:none}.chapter{border:0;border-radius:0;padding:0;margin-bottom:24px}.chapter>summary{list-style:none}.chapter h2,.chapter h3{break-after:avoid}table,tr,pre{break-inside:avoid}pre{white-space:pre-wrap}.footer{display:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="version">AgroMega · версія 1.4 · 26 листопада 2026</div>
+<h1>Дизайн система AgroMega</h1>
+<p class="intro">Спільні правила вигляду й поведінки інтерфейсу для команди та Codex. Цей документ містить зафіксовану версію системи, приклади компонентів і порядок їх повторного використання. Актуальне джерело правил та коду зберігається в репозиторії проєкту.</p>
+<p class="intro">Документ відкривається без сервера та інтернету. Приклади демонстраційні, пошук і повідомлення не надсилають дані. Автоматичний аудит запускається в локальному каталозі проєкту.</p>
+<div class="actions"><a href="#doc-handoff">Як передати іншому Codex</a><a href="#examples">Приклади компонентів</a><button type="button" id="expand">Розгорнути всі правила</button></div>
+</header>
+<main class="layout">
+<nav class="toc" aria-label="Зміст довідника"><strong>Зміст</strong>@@NAV@@<a href="#examples">Живі приклади</a></nav>
+<div class="contents">
+@@CHAPTERS@@
+<section class="examples" id="examples"><h2>Живі приклади компонентів</h2><p>Це автономна копія каталогу. Перевіряйте кнопки, фільтри, вкладки й діалоги всередині області нижче. Зображення та шрифти вбудовані у файл.</p><iframe title="Приклади компонентів дизайн системи AgroMega" srcdoc="@@FRAME@@"></iframe></section>
+<p class="footer">Версія 1.4. Для змін і перевірок використовуйте файли з репозиторію та інструкцію передачі. Історичні версії документа не замінюють поточний код.</p>
+</div>
+</main>
+<script>
+const chapters=[...document.querySelectorAll('details.chapter')];
+function openChapter(){const id=decodeURIComponent(location.hash.slice(1));const chapter=document.getElementById(id);if(chapter?.matches('details.chapter'))chapter.open=true;}
+window.addEventListener('hashchange',openChapter);openChapter();
+document.getElementById('expand').addEventListener('click',()=>{chapters.forEach(chapter=>chapter.open=true);});
+let states=[];window.addEventListener('beforeprint',()=>{states=chapters.map(chapter=>chapter.open);chapters.forEach(chapter=>chapter.open=true);});window.addEventListener('afterprint',()=>{chapters.forEach((chapter,index)=>chapter.open=states[index]);});
+</script>
+</body>
+</html>

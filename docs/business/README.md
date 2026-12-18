@@ -6,6 +6,12 @@ Keep technical implementation details in `docs/engineering/`.
 
 ## Current Topics
 
+- [Спільна дизайн-система](../engineering/design-system/README.md),
+  [стан інтеграції та передача команді](../engineering/design-system/ADOPTION.md),
+  [обов’язковий шаблон UI-фічі](templates/ui-feature.md).
+- [Задачі після рев’ю планера — 17.12.2026](products/planner/review-backlog-2026-12-17.md):
+  пріоритети, залежності й критерії приймання; [докази рев’ю](../engineering/reviews/2026-12-16-planner-product-review.md).
+
 - `domains/` - domain-driven notes for the business areas represented by the application.
 - [Category pages and widgets](guides/category-pages-and-widgets.md) - an editor
   and agent guide to catalogs, Crop Hubs, Guide Hubs, configuration, visibility,
