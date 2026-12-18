@@ -1,0 +1,54 @@
+Found 36 test(s).
+Creating test database for alias 'default'...
+/usr/local/lib/python3.14/site-packages/django/db/models/fields/__init__.py:1611: RuntimeWarning: DateTimeField Event.stop received a naive datetime (2026-12-18 00:00:00) while time zone support is active.
+  warnings.warn(
+System check identified some issues:
+
+WARNINGS:
+?: (ckeditor.W001) django-ckeditor bundles CKEditor 4.22.1 which isn't supported anymore and which does have unfixed security issues, see for example https://ckeditor.com/cke4/release/CKEditor-4.24.0-LTS . You should consider strongly switching to a different editor (maybe CKEditor 5 respectively django-ckeditor-5 after checking whether the CKEditor 5 license terms work for you) or switch to the non-free CKEditor 4 LTS package. See https://ckeditor.com/ckeditor-4-support/ for more on this. (Note! This notice has been added by the django-ckeditor developers and we are not affiliated with CKSource and were not involved in the licensing change, so please refrain from complaining to us. Thanks.)
+pro_auth.User: (auth.W004) 'User.email' is named as the 'USERNAME_FIELD', but it is not unique.
+	HINT: Ensure that your authentication backend(s) can handle non-unique usernames.
+
+System check identified 2 issues (0 silenced).
+Not Found: /planner/invitations/b99ddc93-2391-4012-b913-fd0cc27ad2d9/
+Not Found: /planner/invitations/b99ddc93-2391-4012-b913-fd0cc27ad2d9/
+Not Found: /planner/1/
+Not Found: /planner/1/settings/invite/
+Not Found: /planner/1/
+Not Found: /planner/invitations/b99ddc93-2391-4012-b913-fd0cc27ad2d9/
+.Not Found: /planner/2/
+.Unprocessable Content: /planner/1/settings/
+Not Found: /planner/1/leave/
+.Unprocessable Content: /planner/4/plots/1/zones/1/edit/
+Not Found: /planner/4/plots/1/zones/1/edit/
+.Not Found: /planner/4/stock/1/packets/1/
+..Not Found: /planner/legacy/plants/1/
+..Unprocessable Content: /planner/6/plantings/5/plan/
+.Not Found: /planner/8/plots/2/
+Not Found: /planner/8/plots/
+.Unprocessable Content: /planner/8/plots/2/zones/5/edit/
+Unprocessable Content: /planner/8/plots/2/zones/6/edit/
+Unprocessable Content: /planner/8/plots/2/zones/7/edit/
+....Unprocessable Content: /planner/8/plots/2/zones/new/
+Unprocessable Content: /planner/8/plots/2/zones/new/
+Unprocessable Content: /planner/8/plots/2/zones/new/
+Not Found: /planner/8/plots/2/zones/new/
+.Planner local readback /planner/10/: 12 SQL queries in 15.5 ms
+Planner local readback /planner/10/plots/5/: 10 SQL queries in 13.6 ms
+.Not Found: /planner/10/export/
+.Unprocessable Content: /planner/12/plots/6/archive/
+..Unprocessable Content: /planner/12/plantings/128/fact/
+..Unprocessable Content: /planner/12/plantings/131/fact/
+..Unprocessable Content: /planner/12/history/136/correct/
+.Unprocessable Content: /planner/12/tasks/68/fact/
+...Unprocessable Content: /planner/12/tasks/71/fact/
+...Unprocessable Content: /planner/15/fact/
+Not Found: /planner/15/history/146/photo/
+.Not Found: /planner/15/tasks/74/fact/
+..ssUnprocessable Content: /planner/17/plantings/138/fact/
+.
+----------------------------------------------------------------------
+Ran 36 tests in 2.667s
+
+OK (skipped=2)
+Destroying test database for alias 'default'...
