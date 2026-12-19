@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block content %}
     {% if can_map %}
-        <a class="btn btn-success mb-3"
+        <a class="ag-btn ag-btn--primary mb-3"
            href="{% url 'planner:plot-create' farm.pk %}">{% translate "Нова ділянка" %}</a>
     {% endif %}
     <ul class="list-group">

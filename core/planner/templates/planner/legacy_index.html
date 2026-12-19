@@ -1,7 +1,7 @@
 {% extends "planner/base.html" %}
 {% load i18n %}
 {% block content %}
-    <a class="btn btn-outline-success mb-3"
+    <a class="ag-btn ag-btn--secondary mb-3"
        href="{% url 'pro_auth:profile-plant-list' %}">{% translate "Відкрити старі рослини" %}</a>
     <ul class="list-group">
         {% for diary in diaries %}

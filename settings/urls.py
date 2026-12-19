@@ -86,5 +86,6 @@ handler500 = "django.views.defaults.server_error"
 
 if settings.DEBUG:
     urlpatterns = [
+        path("design-system/", TemplateView.as_view(template_name="design_system/index.html"), name="design-system"),
         path("silk/", include("silk.urls", namespace="silk")),
     ] + urlpatterns

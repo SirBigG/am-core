@@ -1,0 +1,65 @@
+// Opt-in content cards. Existing .ag-card surfaces remain compatible.
+.ag-content-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ag-space-4);
+  height: 100%;
+  color: var(--ag-color-text);
+  transition: border-color var(--ag-transition);
+  &:focus-within { border-color: var(--ag-color-primary); }
+}
+.ag-content-card__body { display: grid; gap: var(--ag-space-2); min-width: 0; }
+.ag-content-card__body > * { margin: 0; }
+.ag-content-card__title-link {
+  color: var(--ag-color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  &:hover { color: var(--ag-color-primary); text-decoration: underline; text-underline-offset: 0.2em; }
+  &:active { color: var(--ag-color-primary-active); }
+  &:focus-visible { @include ag-focus; border-radius: var(--ag-radius-control); }
+}
+.ag-content-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ag-space-2) var(--ag-space-4);
+  margin-top: auto;
+  padding-top: var(--ag-space-2);
+}
+.ag-content-card__actions > * { max-width: 100%; }
+.ag-content-card__price {
+  margin: 0;
+  font-size: var(--ag-size-card);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ag-color-primary);
+  overflow-wrap: anywhere;
+}
+.ag-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--ag-radius-control);
+  background: var(--ag-color-surface-green);
+  color: var(--ag-color-muted);
+}
+.ag-media--wide { aspect-ratio: 16 / 9; }
+.ag-media--square { aspect-ratio: 1; }
+.ag-media > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: var(--ag-color-surface-green);
+}
+.ag-media > img[hidden] { display: none; }
+.ag-media--contain > img { object-fit: contain; padding: var(--ag-space-4); background: var(--ag-color-surface); }
+.ag-media__fallback { padding: var(--ag-space-4); text-align: center; font-size: var(--ag-size-small); overflow-wrap: anywhere; }
+.ag-content-card--company .ag-media { max-width: 8rem; align-self: start; }

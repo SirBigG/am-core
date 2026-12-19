@@ -12,7 +12,8 @@
                         {% csrf_token %}
                         {{ grant.user.email }} · {{ grant.get_role_display }}
                         {% if grant.role != "admin" or store.owner_id == request.user.pk %}
-                            <button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Відкликати" %}</button>
+                            <button class="ag-btn ag-btn--primary ag-btn--danger ag-btn--small"
+                                    type="submit">{% translate "Відкликати" %}</button>
                         {% endif %}
                     </form>
                 </li>

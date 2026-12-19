@@ -2,6 +2,9 @@ from settings.settings import *  # noqa
 
 HOST = "localhost:8000"
 
+# The disposable Django database creates its default Site during migrations.
+SITE_ID = 1
+
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 PASSWORD_HASHERS = [
@@ -15,7 +18,7 @@ PASSWORD_HASHERS = [
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "ENGINE": "django.db.backends.postgresql",
         "NAME": "test_db",
         "USER": os.getenv("POSTGRES_USER"),  # noqa
         "PASSWORD": os.getenv("POSTGRES_PASSWORD"),  # noqa

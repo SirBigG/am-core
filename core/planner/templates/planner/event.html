@@ -1,7 +1,7 @@
 {% extends "planner/base.html" %}
 {% load i18n %}
 {% block content %}
-    <a class="btn btn-outline-secondary mb-3"
+    <a class="ag-btn ag-btn--secondary mb-3"
        href="{% url 'planner:history' farm.pk %}">{% translate "До історії" %}</a>
     {% include "planner/events.html" %}
 {% endblock content %}

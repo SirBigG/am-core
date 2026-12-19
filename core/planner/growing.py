@@ -1,8 +1,9 @@
 from django.core.exceptions import ValidationError
-from django.db.models import F, Q
+from django.db.models import F, Max, Q, Value
+from django.db.models.functions import Greatest
 from django.utils.translation import gettext as _
 
-from .geometry import placement_conflicts
+from .geometry import occupancy_after, placement_conflicts
 from .growing_forms import CARE_KINDS, CHANGE_KINDS, START_KINDS
 from .models import EventPhoto, GrowingEvent, Placement, Planting, PlantingPart, StockUnit, WorkTask
 from .stock import apply_event_usage, correct_event_usage
@@ -21,6 +22,18 @@ def close_placement(part, day):
         current.ends_on = day
         current.revision += 1
         current.save(update_fields=["ends_on", "revision"])
+
+
+def close_planned_placements(planting, day, *, dry_run=False):
+    """Retain plans through the release date and expire any later plans."""
+    placements = planting.placements.filter(part__isnull=True).filter(occupancy_after(day))
+    if dry_run:
+        return placements.count()
+    return placements.update(ends_on=Greatest(F("starts_on"), Value(day)), revision=F("revision") + 1)
+
+
+def latest_finish_date(planting):
+    return planting.events.filter(kind=KIND.FINISH).aggregate(last=Max("happened_on"))["last"]
 
 
 def place_part(part, zone, day, *, allow_overlap):
@@ -184,6 +197,9 @@ def add_fact(farm, actor, planting, data, usage_rows, correction=None, *, contin
                         affected.ended_on = day
                         affected.save(update_fields=["ended_on"])
                     if not planting.parts.filter(ended_on__isnull=True).exists():
+                        # The final recorded part may finish earlier than a previously
+                        # recorded one. Release the entire cycle on its latest finish.
+                        close_planned_placements(planting, max(day, latest_finish_date(planting) or day))
                         planting.status = STATUS.COMPLETED
                         planting.save(update_fields=["status"])
                         if data.get("stop_work"):

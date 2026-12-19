@@ -2,7 +2,7 @@
 <ul class="list-group">
     {% for event in events %}
         <li class="list-group-item" id="event-{{ event.pk }}">
-            <h3 class="h6 mb-1">{{ event.get_kind_display }} · <a href="{% url 'planner:event' farm.pk event.pk %}">{{ event.happened_on }}</a></h3>
+            <h3 class="ag-card-title mb-1">{{ event.get_kind_display }} · <a href="{% url 'planner:event' farm.pk event.pk %}">{{ event.happened_on }}</a></h3>
             <div>
                 {% if event.planting %}<a href="{% url 'planner:planting' farm.pk event.planting_id %}">{{ event.planting }}</a> · {% endif %}
                 {% if event.part %}{{ event.part.name }} ·{% endif %}

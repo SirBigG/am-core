@@ -3,10 +3,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: 355px;
   overflow: hidden;
-  border: 1px solid #dce5db;
+  border: 1px solid var(--ag-color-border);
   border-radius: 22px;
-  background: #f1f6ee;
-  color: #236535;
+  background: var(--ag-color-surface-green);
+  color: var(--ag-color-primary);
 
   &--text-only { grid-template-columns: minmax(0, 1fr); }
 
@@ -35,7 +35,7 @@
   &__description {
     max-width: 390px;
     margin: 18px 0 24px;
-    color: #52615a;
+    color: var(--ag-color-muted);
     font-size: 16px;
     line-height: 1.55;
   }

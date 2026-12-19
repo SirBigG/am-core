@@ -1,8 +1,8 @@
 .am-market {
-  --market-green: #236535;
-  --market-muted: #52615a;
-  --market-line: #dce5db;
-  --market-wash: #f1f6ee;
+  --market-green: var(--ag-color-primary);
+  --market-muted: var(--ag-color-muted);
+  --market-line: var(--ag-color-border);
+  --market-wash: var(--ag-color-surface-green);
 
   h1, h2, h3, h4, p { margin: 0; }
   a { text-decoration: none; }
@@ -28,7 +28,7 @@
     width: 53%;
 
     img { width: 100%; height: 100%; object-fit: cover; object-position: center 57%; }
-    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f1f6ee, transparent 65%); }
+    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ag-color-surface-green), transparent 65%); }
   }
 
   &__intro {
@@ -46,7 +46,7 @@
     padding: 14px;
     border: 1px solid var(--market-line);
     border-radius: 12.8px;
-    background: #fff;
+    background: var(--ag-color-surface);
   }
 
   &__picker label, &__controls label {
@@ -60,23 +60,6 @@
 
   .form-control, .form-select { min-height: 44px; border: 1px solid var(--market-line); border-radius: 12px; }
 
-  &__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 8px 13px;
-    border: 1px solid var(--market-line);
-    border-radius: 12px;
-    background: #fff;
-    color: var(--market-green);
-    font-size: 13px;
-    font-weight: 750;
-
-    &:hover, &[aria-current] { background: #eef8ef; color: var(--market-green); border-color: #92bb98; text-decoration: none; }
-    &--primary { background: var(--market-green); color: #fff; border-color: var(--market-green); }
-  }
-
   &__results { margin: 23px 0 48px; }
   &__selection { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
   &__selection h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.055em; }
@@ -88,7 +71,7 @@
     padding: 20px;
     border: 1px solid var(--market-line);
     border-radius: 16px;
-    background: #fff;
+    background: var(--ag-color-surface);
 
     > h2, > h3 { margin-bottom: 5px; font-size: 23px; font-weight: 800; letter-spacing: -.04em; }
     h4, article h3 { font-size: 16px; font-weight: 750; overflow-wrap: anywhere; }
@@ -120,9 +103,9 @@
   &__range-values { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
   &__range-values > :last-child { text-align: right; }
   &__range-values strong { display: block; color: var(--market-green); font-size: clamp(16px, 1.7vw, 22px); overflow-wrap: anywhere; }
-  &__range-line { height: 6px; margin: 9px 0 10px; border-radius: 999px; background: linear-gradient(90deg, #b7d8b9, #2f7d45); }
+  &__range-line { height: 6px; margin: 9px 0 10px; border-radius: 999px; background: linear-gradient(90deg, var(--ag-color-control-border), var(--ag-color-primary)); }
 
-  &__periods .am-market__button { min-height: 32px; padding: 4px 10px; border-radius: 999px; }
+  &__periods .am-market__button { min-height: var(--ag-control-height); padding: 4px 10px; border-radius: 999px; }
   &__metric { font-size: 23px; font-weight: 800; }
   &__history { margin: 12px 0; }
   &__history svg { display: block; color: var(--market-green); }
@@ -152,8 +135,8 @@
 
 .am-market__chart-point {
   cursor: pointer;
-  &:hover, &:focus { color: #164f29; outline: none; }
-  &:focus circle:first-of-type { stroke: #164f29; stroke-width: 3px; }
+  &:hover, &:focus { color: var(--ag-color-primary-active); outline: none; }
+  &:focus circle:first-of-type { stroke: var(--ag-color-primary-active); stroke-width: 3px; }
 }
 .am-market__legend-line, .am-market__legend-area {
   display: inline-block;
@@ -162,7 +145,7 @@
   vertical-align: middle;
 }
 .am-market__legend-line { height: 3px; background: var(--market-green); }
-.am-market__legend-area { height: 12px; background: #dcecdc; border: 1px solid #a9c9af; }
+.am-market__legend-area { height: 12px; background: var(--ag-color-surface-green); border: 1px solid var(--ag-color-control-border); }
 
 .am-market__main-column {
   display: grid;

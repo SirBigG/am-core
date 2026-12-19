@@ -88,6 +88,15 @@ static-build:
 static-watch:
     {{core}} npm --prefix frontend run watch:static
 
+# Check source tokens, legacy color budget and design-system documentation.
+design-check:
+    {{core}} npm --prefix frontend run check:design
+    {{core}} python -B -m unittest discover -s tools/design-system -p 'test_*.py'
+
+# Exercise shared chart primitives and their category/market integrations.
+design-test:
+    {{manage}} test core.posts.tests.test_price_chart core.posts.tests.test_design_visual_compare core.posts.tests.test_category_market_widget core.companies.test_market --settings={{test_settings}}
+
 # Create Ukrainian translation messages inside core.
 messages:
     {{manage}} makemessages -l uk --ignore=env/* --settings={{settings}}

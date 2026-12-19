@@ -4,7 +4,6 @@ from zoneinfo import ZoneInfo
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -65,7 +64,7 @@ class PlotForm(RevisionForm):
             outline = geometry.rectangle(width, height)
             objects = self.instance.zones.filter(archived=False)
             today = timezone.localdate(timezone=ZoneInfo(self.instance.farm.timezone))
-            placements = self.instance.placements.filter(Q(ends_on__isnull=True) | Q(ends_on__gt=today)).exclude(
+            placements = self.instance.placements.filter(geometry.occupancy_after(today)).exclude(
                 planting__status="cancelled"
             )
             if any(not geometry.contains(outline, item.geometry) for item in [*objects, *placements]):
@@ -145,7 +144,7 @@ class ZoneForm(GeometryForm):
             if parent and active_children.exists():
                 self.add_error("parent", _("Зона з вкладеними зонами має залишатися верхнього рівня."))
             today = timezone.localdate(timezone=ZoneInfo(self.plot.farm.timezone))
-            placements = self.instance.placements.filter(Q(ends_on__isnull=True) | Q(ends_on__gt=today)).exclude(
+            placements = self.instance.placements.filter(geometry.occupancy_after(today)).exclude(
                 planting__status="cancelled"
             )
             objects = [*active_children, *placements]

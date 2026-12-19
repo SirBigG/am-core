@@ -1,21 +1,25 @@
 {% extends "planner/base.html" %}
 {% load i18n %}
 {% block content %}
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        <a class="btn btn-outline-secondary"
+    <div class="d-flex flex-wrap gap-2 planner-map-actions"
+         aria-label="{% translate 'Дії на карті' %}">
+        <a class="ag-btn ag-btn--secondary"
            href="{% url 'planner:plots' farm.pk %}?all=1">{% translate "Усі ділянки" %}</a>
+        {% if can_map and not plot.archived %}
+            <a class="ag-btn ag-btn--primary"
+               href="{% url 'planner:zone-create' farm.pk plot.pk %}?on={{ selected_on|date:'Y-m-d' }}{% if selected_zone %}&amp;zone={{ selected_zone.pk }}{% endif %}">{% translate "Нова зона" %}</a>
+        {% endif %}
         {% if can_work and not plot.archived and zones %}
-            <a class="btn btn-outline-success"
+            <a class="ag-btn ag-btn--secondary"
+               data-planner-fact
                href="{% url 'planner:fact' farm.pk %}?plot={{ plot.pk }}&amp;kind=water&amp;on={{ selected_on|date:'Y-m-d' }}{% if selected_zone %}&amp;map_zone={{ selected_zone.pk }}{% endif %}">{% translate "Догляд за кількома зонами" %}</a>
         {% endif %}
         {% if can_map and not plot.archived %}
-            <a class="btn btn-success"
-               href="{% url 'planner:zone-create' farm.pk plot.pk %}?on={{ selected_on|date:'Y-m-d' }}{% if selected_zone %}&amp;zone={{ selected_zone.pk }}{% endif %}">{% translate "Нова зона" %}</a>
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:plot-edit' farm.pk plot.pk %}">{% translate "Редагувати ділянку" %}</a>
         {% endif %}
         {% if can_manage_team %}
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:plot-archive' farm.pk plot.pk %}">
                 {% if plot.archived %}
                     {% translate "Відновити ділянку" %}
@@ -25,97 +29,147 @@
             </a>
         {% endif %}
     </div>
-    <form method="get" class="d-flex gap-2 flex-wrap align-items-end mb-3">
-        <div>{{ date_form.on.label_tag }}{{ date_form.on }}{{ date_form.on.errors }}</div>
+    <form method="get"
+          class="d-flex gap-2 flex-wrap align-items-end planner-map-date">
+        <div class="ag-field">{{ date_form.on.label_tag }}{{ date_form.on }}{{ date_form.on.errors }}</div>
         {% if selected_zone %}<input type="hidden" name="zone" value="{{ selected_zone.pk }}">{% endif %}
-        <button class="btn btn-outline-secondary" type="submit">{% translate "Показати" %}</button>
+        <button class="ag-btn ag-btn--secondary" type="submit">{% translate "Показати" %}</button>
     </form>
-    <div class="row g-3">
-        <div class="col-xl-8">{% include "planner/map_canvas.html" %}</div>
-        <section class="col-xl-4">
+    <div class="planner-map-workspace">
+        <div class="planner-map-stage">{% include "planner/map_canvas.html" %}</div>
+        <aside class="planner-map-panel" aria-label="{% translate 'Деталі карти' %}">
             {% if selected_zone %}
-                <section class="card card-body mb-3"
+                <section class="ag-card mb-3"
                          id="selected-zone"
                          aria-labelledby="selected-zone-title"
                          tabindex="-1">
                     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-2">
-                        <h2 class="h5 mb-0" id="selected-zone-title">{{ selected_zone.name }}</h2>
-                        <button class="btn btn-outline-secondary"
-                                type="button"
-                                data-zone-close
-                                hidden>{% translate "Закрити деталі зони" %}</button>
+                        <h2 class="ag-card-title mb-0" id="selected-zone-title">{{ selected_zone.name }}</h2>
+                        <button class="ag-btn ag-btn--secondary" type="button" data-zone-close hidden>{% translate "Закрити деталі зони" %}</button>
                     </div>
                     {% if selected_zone.environment %}<p>{{ selected_zone.get_environment_display }}</p>{% endif %}
                     <div class="d-flex flex-wrap gap-2">
                         {% if can_work and not plot.archived %}
-                            <a class="btn btn-success"
+                            <a class="ag-btn ag-btn--primary"
+                               data-planner-fact
                                href="{% url 'planner:fact' farm.pk %}?plot={{ plot.pk }}&amp;zone={{ selected_zone.pk }}&amp;on={{ selected_on|date:'Y-m-d' }}">{% translate "Записати догляд" %}</a>
                         {% endif %}
-                        <a class="btn btn-outline-secondary"
+                        <a class="ag-btn ag-btn--secondary"
                            href="{% url 'planner:history' farm.pk %}?zone={{ selected_zone.pk }}">{% translate "Історія зони" %}</a>
                         {% if can_map and not plot.archived %}
-                            <a class="btn btn-outline-secondary"
+                            <a class="ag-btn ag-btn--secondary"
                                href="{% url 'planner:zone-edit' farm.pk plot.pk selected_zone.pk %}?on={{ selected_on|date:'Y-m-d' }}&amp;zone={{ selected_zone.pk }}">{% translate "Редагувати зону" %}</a>
                         {% endif %}
                         {% if can_manage_team %}
-                            <a class="btn btn-outline-secondary"
+                            <a class="ag-btn ag-btn--secondary"
                                href="{% url 'planner:zone-archive' farm.pk plot.pk selected_zone.pk %}">{% translate "Архівувати зону" %}</a>
                         {% endif %}
                     </div>
+                    <div class="ag-stack mt-3">
+                        <details class="ag-disclosure" open>
+                            <summary>{% translate "Розміри та форма" %}</summary>
+                            <div class="ag-disclosure__body">
+                                <p>{{ selected_details.dimensions.shape }}</p>
+                                <p>{{ selected_details.dimensions.width|floatformat:2 }} × {{ selected_details.dimensions.height|floatformat:2 }} {% translate "м" %}</p>
+                                <p class="ag-caption">{% translate "Площа" %} · {{ selected_details.dimensions.area|floatformat:2 }} {% translate "м²" %}</p>
+                            </div>
+                        </details>
+                        <details class="ag-disclosure">
+                            <summary>{% translate "Посадки" %}</summary>
+                            <div class="ag-disclosure__body">
+                                <ul class="list-unstyled mb-0">
+                                    {% for item in selected_details.placements %}
+                                        <li><a href="{% url 'planner:planting' farm.pk item.planting_id %}">{{ item.planting }}</a> · {% if item.part_id %}{% translate "Факт" %}{% else %}{% translate "План" %}{% endif %}</li>
+                                    {% empty %}
+                                        <li class="ag-caption">{% translate "На вибрану дату посадок немає." %}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="ag-disclosure">
+                            <summary>{% translate "Справи" %}</summary>
+                            <div class="ag-disclosure__body">
+                                <ul class="list-unstyled mb-0">
+                                    {% for work in selected_details.tasks %}
+                                        <li><a href="{% url 'planner:task' farm.pk work.pk %}">{{ work.title }}</a>{% if work.due_on %} · {{ work.due_on }}{% endif %}</li>
+                                    {% empty %}
+                                        <li class="ag-caption">{% translate "Відкритих справ немає." %}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="ag-disclosure">
+                            <summary>{% translate "Історія" %}</summary>
+                            <div class="ag-disclosure__body">
+                                <ul class="list-unstyled mb-0">
+                                    {% for event in selected_details.events %}
+                                        <li><a href="{% url 'planner:event' farm.pk event.pk %}">{{ event.get_kind_display }} · {{ event.happened_on }}</a></li>
+                                    {% empty %}
+                                        <li class="ag-caption">{% translate "Записів до вибраної дати немає." %}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
                 </section>
             {% endif %}
-            <h2 class="h5">{% translate "Зони" %}</h2>
-            <ul class="list-group mb-3">
-                {% for zone in zones %}
-                    <li class="list-group-item">
-                        <a href="?on={{ selected_on|date:'Y-m-d' }}&amp;zone={{ zone.pk }}#selected-zone"
-                           data-planner-zone="{{ zone.pk }}"
-                           {% if zone == selected_zone %}aria-current="true"{% endif %}>
-                            {% if zone.parent %}{{ zone.parent.name }} /{% endif %}{{ zone.name }}
-                        </a>
-                    </li>
-                {% empty %}
-                    <li class="list-group-item">{% translate "Зон ще немає." %}</li>
-                {% endfor %}
-            </ul>
-            {% if archived_zones %}
-                <details class="mb-3">
-                    <summary>{% translate "Архівовані зони" %}</summary>
-                    <ul class="list-group">
-                        {% for zone in archived_zones %}
+            <details class="ag-disclosure planner-map-browser" data-map-browser>
+                <summary>{% translate "Зони та розміщення" %}</summary>
+                <div class="ag-disclosure__body">
+                    <h2 class="ag-card-title">{% translate "Зони" %}</h2>
+                    <ul class="list-group mb-3">
+                        {% for zone in zones %}
                             <li class="list-group-item">
-                                {{ zone.name }} · <a href="{% url 'planner:zone-archive' farm.pk plot.pk zone.pk %}">{% translate "Відновити" %}</a>
-                                · <a href="{% url 'planner:history' farm.pk %}?zone={{ zone.pk }}">{% translate "Історія" %}</a>
+                                <a href="?on={{ selected_on|date:'Y-m-d' }}&amp;zone={{ zone.pk }}#selected-zone"
+                                   data-planner-zone="{{ zone.pk }}"
+                                   {% if zone == selected_zone %}aria-current="true"{% endif %}>
+                                    {% if zone.parent %}{{ zone.parent.name }} /{% endif %}{{ zone.name }}
+                                </a>
                             </li>
+                        {% empty %}
+                            <li class="list-group-item">{% translate "Зон ще немає." %}</li>
                         {% endfor %}
                     </ul>
-                </details>
-            {% endif %}
-            {% if related_events %}
-                <h2 class="h5">{% translate "Догляд за вибрану дату" %}</h2>
-                <ul class="list-group mb-3">
-                    {% for event in related_events %}
-                        <li class="list-group-item">
-                            <a href="?on={{ selected_on|date:'Y-m-d' }}&amp;event={{ event.pk }}"
-                               {% if focused_event == event %}aria-current="true"{% endif %}>{{ event.get_kind_display }}</a> ·
-                            <a href="{% url 'planner:event' farm.pk event.pk %}">{% translate "Запис" %}</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-            <h2 class="h5">{% translate "Розміщення" %}</h2>
-            <ul class="list-group">
-                {% for item in placements %}
-                    <li class="list-group-item">
-                        <strong><a href="{% url 'planner:planting' farm.pk item.planting_id %}">{{ item.planting }}</a></strong> · {% if item.part_id %}{% translate "Факт" %}{% else %}{% translate "План" %}{% endif %}
-                        {% if item.zone %}<div>{{ item.zone }}</div>{% endif %}
-                        {% if item.capacity is not None %}<div>{% translate "Місткість" %} {{ item.capacity }}</div>{% endif %}
-                        {% if item.estimated_end %}<div>{% translate "Очікуване звільнення" %} {{ item.estimated_end }}</div>{% endif %}
-                    </li>
-                {% empty %}
-                    <li class="list-group-item">{% translate "На цю дату розміщень немає." %}</li>
-                {% endfor %}
-            </ul>
-        </section>
+                    {% if archived_zones %}
+                        <details class="mb-3">
+                            <summary>{% translate "Архівовані зони" %}</summary>
+                            <ul class="list-group">
+                                {% for zone in archived_zones %}
+                                    <li class="list-group-item">
+                                        {{ zone.name }} · <a href="{% url 'planner:zone-archive' farm.pk plot.pk zone.pk %}">{% translate "Відновити" %}</a>
+                                        · <a href="{% url 'planner:history' farm.pk %}?zone={{ zone.pk }}">{% translate "Історія" %}</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                    {% endif %}
+                    {% if related_events %}
+                        <h2 class="ag-card-title">{% translate "Догляд за вибрану дату" %}</h2>
+                        <ul class="list-group mb-3">
+                            {% for event in related_events %}
+                                <li class="list-group-item">
+                                    <a href="?on={{ selected_on|date:'Y-m-d' }}&amp;event={{ event.pk }}"
+                                       {% if focused_event == event %}aria-current="true"{% endif %}>{{ event.get_kind_display }}</a> ·
+                                    <a href="{% url 'planner:event' farm.pk event.pk %}">{% translate "Запис" %}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    <h2 class="ag-card-title">{% translate "Розміщення" %}</h2>
+                    <ul class="list-group">
+                        {% for item in placements %}
+                            <li class="list-group-item">
+                                <strong><a href="{% url 'planner:planting' farm.pk item.planting_id %}">{{ item.planting }}</a></strong> · {% if item.part_id %}{% translate "Факт" %}{% else %}{% translate "План" %}{% endif %}
+                                {% if item.zone %}<div>{{ item.zone }}</div>{% endif %}
+                                {% if item.capacity is not None %}<div>{% translate "Місткість" %} {{ item.capacity }}</div>{% endif %}
+                                {% if item.estimated_end %}<div>{% translate "Очікуване звільнення" %} {{ item.estimated_end }}</div>{% endif %}
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item">{% translate "На цю дату розміщень немає." %}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </details>
+        </aside>
     </div>
 {% endblock content %}

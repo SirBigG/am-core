@@ -1,22 +1,26 @@
 {% load i18n %}
 {% if form.errors %}
-    <p class="alert alert-danger" role="alert">{% translate "Зміни не збережено. Перевірте дані форми." %}</p>
+    <p class="ag-notice ag-notice--error" role="alert">{% translate "Зміни не збережено. Перевірте дані форми." %}</p>
 {% endif %}
 {{ form.non_field_errors }}
 {% for field in form.hidden_fields %}
     {{ field }}{{ field.errors }}
 {% endfor %}
 {% for field in form.visible_fields %}
-    <div class="mb-3">
+    <div class="ag-field mb-3">
         {% if field.use_fieldset %}
-            <fieldset>
+            <fieldset class="ag-choice-group">
                 {{ field.legend_tag }}{{ field }}
-                {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+                {% if field.help_text %}<div class="ag-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
                 {{ field.errors }}
             </fieldset>
+        {% elif field.field.widget.input_type == 'checkbox' %}
+            <label class="ag-choice">{{ field }}<span>{{ field.label }}</span></label>
+            {% if field.help_text %}<div class="ag-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
         {% else %}
             {{ field.label_tag }}{{ field }}
-            {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+            {% if field.help_text %}<div class="ag-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
             {{ field.errors }}
         {% endif %}
     </div>

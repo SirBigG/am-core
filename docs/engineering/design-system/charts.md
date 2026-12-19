@@ -33,7 +33,7 @@ SVG має title і desc з унікальними id, зрозумілий оп
 
 - `core/posts/price_chart.py` — чиста функція підготовки координат і локалізованих підписів.
 - `core/posts/templatetags/design_system.py` — `{% render_price_chart group "unique-prefix" %}`.
-- `core/posts/templates/posts/includes/ui/price_chart.html` — одна розмітка для ринку, категорій і каталогу.
+- `core/posts/templates/posts/includes/ui/price_chart.html` — спільна розмітка v1.4 у DEBUG-каталозі. Робочі сторінки категорій і Агромаркету зберігають чинні локалізовані графіки та дані.
 - `frontend/src/scss/_design-charts.scss` — спільний вигляд.
 
 Група містить `currency_code`, `min`, `max`, `offer_count`, `updated_at`, `start`, `end`, `history`. Кожен запис історії має календарний `day`, `min`, `max`, `offer_count`. Джерело має відфільтрувати неприпустимі значення й дати до побудови графіка. Передавайте унікальний префікс на кожне місце використання, код валюти додається автоматично. Функція не змінює вхідні дані.

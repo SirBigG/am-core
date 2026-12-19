@@ -1,0 +1,42 @@
+{% load i18n %}
+<div data-planner-fact-content data-title="{{ page_title }}">
+    {% if subject %}<p>{{ subject }}</p>{% endif %}
+    {% if task %}
+        {% if form.task_revision.errors %}
+            <p><a href="{% url 'planner:task-fact' farm.pk task.pk %}">{% translate "Відкрити актуальну форму" %}</a></p>
+        {% endif %}
+        <p>{{ task.title }}{% if task.remaining_quantity is not None %} · {% translate "Залишок справи" %} {{ task.remaining_quantity }} {{ task.get_quantity_unit_display }}{% endif %}</p>
+    {% endif %}
+    <form class="row"
+          method="post"
+          action="{{ request.get_full_path }}"
+          enctype="multipart/form-data"
+          data-planner-edit
+          tabindex="-1"
+          {% if form.is_bound %}data-planner-unsaved{% endif %}>
+        {% csrf_token %}
+        <div class="col-xl-7">{% include "planner/fields.html" %}</div>
+        {% if usages is not None %}
+            <div class="col-xl-5">
+                <details class="ag-disclosure"
+                         {% if usages.errors and not usages.is_valid %}open{% endif %}>
+                    <summary class="ag-card-title">{% translate "Витрати з пачок" %}</summary>
+                    <div class="ag-disclosure__body">
+                        <p class="ag-help">{% translate "Порожні рядки означають запис факту без списання з запасу." %}</p>
+                        {{ usages.management_form }}
+                        {{ usages.non_form_errors }}
+                        {% for row in usages %}
+                            <div class="ag-card mb-2">{% include "planner/fields.html" with form=row %}</div>
+                        {% endfor %}
+                    </div>
+                </details>
+            </div>
+        {% endif %}
+        <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="ag-btn ag-btn--primary">{% translate "Зберегти факт" %}</button>
+            <a class="ag-btn ag-btn--secondary"
+               data-fact-cancel
+               href="{{ back_url }}">{% translate "Скасувати" %}</a>
+        </div>
+    </form>
+</div>

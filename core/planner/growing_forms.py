@@ -172,7 +172,7 @@ class FactForm(PlannerForm):
                         decimal_places=3,
                         required=False,
                         initial=amount,
-                        widget=forms.NumberInput(attrs={"class": "form-control"}),
+                        widget=forms.NumberInput(attrs={"class": "ag-input"}),
                     )
                     self.stock_fields.append((packet_id, name))
         if kind is not None:

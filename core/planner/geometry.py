@@ -178,12 +178,14 @@ def grid_capacity(geometry, mode, spacing_x, spacing_y):
         return None
     if mode == "single":
         return 1
-    if not spacing_x or not spacing_y:
-        raise ValidationError(_("Вкажіть обидва кроки розміщення."))
+    if spacing_x is None or spacing_y is None or spacing_x <= 0 or spacing_y <= 0:
+        raise ValidationError(_("Вкажіть обидва додатні кроки розміщення."))
     step_x, step_y = float(spacing_x), float(spacing_y)
     x1, y1, x2, y2 = bounds(geometry)
     columns = math.floor((x2 - x1) / step_x + 0.5 + EPSILON)
     rows = math.floor((y2 - y1) / step_y + 0.5 + EPSILON)
+    if not columns or not rows:
+        return 0
     if columns * rows > MAX_GRID:
         raise ValidationError(_("Зменште площу розміщення або збільште крок."))
     return sum(
@@ -255,11 +257,16 @@ def overlaps(left, right):
     )
 
 
+def occupancy_after(day):
+    """Intervals that may still occupy space from the given date onward."""
+    return Q(ends_on__isnull=True) | (Q(ends_on__gt=day) & Q(ends_on__gt=F("starts_on")))
+
+
 def placement_conflicts(plot, planting, outline, start, end=None):
     """Check another planting's occupancy on the half-open placement
     interval."""
     candidates = plot.placements.filter(
-        Q(ends_on__isnull=True) | (Q(ends_on__gt=start) & Q(ends_on__gt=F("starts_on"))),
+        occupancy_after(start),
         Q(part__isnull=False) | Q(planting__status__in=["planned", "active"]),
     ).exclude(planting=planting)
     if end:

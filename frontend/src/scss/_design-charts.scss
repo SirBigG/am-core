@@ -1,0 +1,28 @@
+.ag-price-chart { min-width: 0; color: var(--ag-color-text); }
+.ag-price-chart__range { display: flex; justify-content: space-between; gap: var(--ag-space-4); flex-wrap: wrap; }
+.ag-price-chart__range > :last-child { margin-left: auto; text-align: right; }
+.ag-price-chart__range strong { display: block; font-size: var(--ag-size-section); font-weight: 800; color: var(--ag-color-primary); overflow-wrap: anywhere; }
+.ag-price-chart__scale { height: 0.375rem; margin: var(--ag-space-4) 0; border-radius: var(--ag-radius-pill); background: linear-gradient(90deg, var(--ag-color-control-border), var(--ag-color-primary)); }
+.ag-price-chart__plot { display: block; width: 100%; min-width: 0; height: auto; margin-block: var(--ag-space-4); overflow: visible; }
+.ag-price-chart__axis { fill: var(--ag-color-muted); font: 16px var(--ag-font); font-variant-numeric: tabular-nums; }
+.ag-price-chart__grid { stroke: var(--ag-color-border); stroke-width: 1; }
+.ag-price-chart__band { fill: var(--ag-color-primary); fill-opacity: 0.1; }
+.ag-price-chart__low, .ag-price-chart__high, .ag-price-chart__whisker { fill: none; stroke: var(--ag-color-primary); stroke-width: 2; }
+.ag-price-chart__high { stroke-dasharray: 6 4; }
+.ag-price-chart__whisker { stroke-width: 1; }
+.ag-price-chart__point { fill: var(--ag-color-primary); }
+.ag-price-chart__legend { display: flex; flex-wrap: wrap; gap: var(--ag-space-4); }
+.ag-price-chart__details { margin-top: var(--ag-space-4); border-top: 1px solid var(--ag-color-border); padding-top: var(--ag-space-3); }
+.ag-price-chart__details summary { min-height: var(--ag-control-height); color: var(--ag-color-primary); font-weight: 700; cursor: pointer; }
+.ag-price-chart__details summary:focus-visible { @include ag-focus; }
+@media (max-width: 480px) {
+  .ag-price-chart__range strong { font-size: var(--ag-size-card); }
+  // Maintain readable axis type at narrow viewport sizes. Only the plot scrolls.
+  .ag-price-chart__plot { min-width: 30rem; }
+  .ag-price-chart__viewport { overflow-x: auto; }
+}
+
+.ag-price-chart__viewport:focus-visible { @include ag-focus; }
+
+.ag-price-chart__scroll-hint { display: none; }
+@media (max-width: 480px) { .ag-price-chart__scroll-hint { display: block; } }

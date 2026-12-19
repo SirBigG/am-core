@@ -11,25 +11,26 @@
     {% if can_work %}
         <div class="d-flex flex-wrap gap-2 mb-3">
             {% if planting.status == "planned" or planting.status == "active" %}
-                <a class="btn btn-outline-secondary"
+                <a class="ag-btn ag-btn--secondary"
                    href="{% url 'planner:growing-plan' farm.pk planting.pk %}">{% translate "План за шаблоном" %}</a>
-                <a class="btn btn-outline-secondary"
+                <a class="ag-btn ag-btn--secondary"
                    href="{% url 'planner:task-create' farm.pk %}?planting={{ planting.pk }}">{% translate "Додати наступну справу" %}</a>
-                <a class="btn btn-outline-secondary"
+                <a class="ag-btn ag-btn--secondary"
                    href="{% url 'planner:planting-edit' farm.pk planting.pk %}">{% translate "Редагувати посадку" %}</a>
-                <a class="btn btn-outline-secondary"
+                <a class="ag-btn ag-btn--secondary"
                    href="{% url 'planner:placement-new' farm.pk planting.pk %}">{% translate "Запланувати місце" %}</a>
             {% endif %}
             {% if planting.status == "planned" %}
-                <a class="btn btn-outline-danger"
+                <a class="ag-btn ag-btn--primary ag-btn--danger"
                    href="{% url 'planner:planting-cancel' farm.pk planting.pk %}">{% translate "Скасувати план" %}</a>
             {% endif %}
         </div>
         {% if available %}
-            <h2 class="h5">{% translate "Записати факт" %}</h2>
+            <h2 class="ag-card-title">{% translate "Записати факт" %}</h2>
             <div class="d-flex flex-wrap gap-2 mb-4">
                 {% for value, label in available %}
-                    <a class="btn btn-outline-success"
+                    <a class="ag-btn ag-btn--secondary"
+                       data-planner-fact
                        href="{% url 'planner:planting-fact' farm.pk planting.pk %}?kind={{ value }}">{{ label }}</a>
                 {% endfor %}
             </div>
@@ -37,7 +38,7 @@
     {% endif %}
     <div class="row g-4">
         <section class="col-lg-5">
-            <h2 class="h5">{% translate "Частини посадки" %}</h2>
+            <h2 class="ag-card-title">{% translate "Частини посадки" %}</h2>
             <ul class="list-group mb-4">
                 {% for part in parts %}
                     <li class="list-group-item">
@@ -71,7 +72,7 @@
                     <li class="list-group-item">{% translate "Фактичних частин ще немає." %}</li>
                 {% endfor %}
             </ul>
-            <h2 class="h5">{% translate "Заплановані місця" %}</h2>
+            <h2 class="ag-card-title">{% translate "Заплановані місця" %}</h2>
             <ul class="list-group">
                 {% for location in locations %}
                     <li class="list-group-item">
@@ -92,13 +93,13 @@
         </section>
         <section class="col-lg-7">
             {% if harvest.totals or harvest.unknown %}
-                <h2 class="h5">{% translate "Зібраний урожай" %}</h2>
+                <h2 class="ag-card-title">{% translate "Зібраний урожай" %}</h2>
                 <ul>
                     {% for row in harvest.totals %}<li>{% if row.approximate %}≈ {% endif %}{{ row.quantity }} {{ row.unit }}</li>{% endfor %}
                     {% if harvest.unknown %}<li>{% translate "Збори з невідомою кількістю" %} · {{ harvest.unknown }}</li>{% endif %}
                 </ul>
             {% endif %}
-            <h2 class="h5">{% translate "Останні події" %}</h2>
+            <h2 class="ag-card-title">{% translate "Останні події" %}</h2>
             {% include "planner/events.html" %}
         </section>
     </div>
