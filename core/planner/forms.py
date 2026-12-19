@@ -12,10 +12,19 @@ class PlannerFormMixin:
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             widget = field.widget
-            if not widget.is_hidden and not isinstance(widget, (forms.CheckboxSelectMultiple, forms.RadioSelect)):
-                widget.attrs.setdefault(
-                    "class", "form-check-input" if isinstance(widget, forms.CheckboxInput) else "form-control"
-                )
+            if widget.is_hidden or isinstance(
+                widget, (forms.CheckboxInput, forms.CheckboxSelectMultiple, forms.RadioSelect)
+            ):
+                continue
+            if isinstance(widget, forms.FileInput):
+                component = "ag-file"
+            elif isinstance(widget, forms.Select):
+                component = "ag-select"
+            elif isinstance(widget, forms.Textarea):
+                component = "ag-input ag-textarea"
+            else:
+                component = "ag-input"
+            widget.attrs["class"] = " ".join(filter(None, (widget.attrs.get("class"), component)))
 
 
 class PlannerForm(PlannerFormMixin, forms.Form):

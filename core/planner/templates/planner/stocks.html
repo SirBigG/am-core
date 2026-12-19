@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block content %}
     {% if can_manage_team %}
-        <a class="btn btn-success mb-3"
+        <a class="ag-btn ag-btn--primary mb-3"
            href="{% url 'planner:store-create' farm.pk %}">{% translate "Нове сховище" %}</a>
     {% endif %}
     <ul class="list-group">
@@ -13,7 +13,7 @@
         {% endfor %}
     </ul>
     {% if connectable %}
-        <h2 class="h5 mt-4">{% translate "Доступні для підключення" %}</h2>
+        <h2 class="ag-card-title mt-4">{% translate "Доступні для підключення" %}</h2>
         <ul class="list-group">
             {% for store in connectable %}
                 <li class="list-group-item"><a href="{% url 'planner:stock-connection' farm.pk store.pk %}">{{ store.name }}</a></li>

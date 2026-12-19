@@ -3,8 +3,8 @@ from uuid import UUID, uuid4
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Prefetch, Subquery
-from django.http import Http404, HttpResponse
+from django.db.models import Exists, OuterRef, Prefetch, Q, Subquery
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -14,7 +14,7 @@ from .growing import add_fact, close_placement
 from .growing_forms import CARE_KINDS, START_KINDS, FactForm, PlantingForm, UsageForms
 from .legacy import legacy_source
 from .map_forms import MapDateForm, PlacementForm
-from .maps import farm_today, plot_map_url
+from .maps import farm_today, plot_map_url, scene_placements, scene_zones
 from .models import EventPhoto, GrowingEvent, Placement, Planting, PlantingPart, StockMovement
 from .tasks import OPEN_STATES, cancel_planting_work, complete_task
 from .views import page
@@ -197,6 +197,73 @@ def cancel_planting(request, farm, role, planting_id):
     )
 
 
+def validate_actual_placement_date(form, part, today):
+    day = form.cleaned_data.get("starts_on")
+    if day is not None:
+        if day > today:
+            form.add_error("starts_on", _("Фактичне місце не можна підтвердити майбутньою датою."))
+        elif part.placements.filter(ends_on__isnull=True, starts_on__gt=day).exists():
+            form.add_error("starts_on", _("Дата події передує поточному розміщенню."))
+    return not form.errors
+
+
+def placement_page(request, farm, role, planting, form, back_url, title, *, part=None):
+    """Use the same form validation for the live preview and the final
+    write."""
+    if form.is_bound:
+        form.is_valid()
+        data = form.cleaned_data
+        plot, zone = data.get("plot"), data.get("zone")
+        if part and request.POST.get("preview") == "placement":
+            validate_actual_placement_date(form, part, farm_today(farm))
+    else:
+        data = form.initial
+        plots = form.fields["plot"].queryset
+        plot = plots.filter(pk=data.get("plot")).first() if data.get("plot") else plots.first()
+        if plot:
+            form.initial["plot"] = plot.pk
+        zone = form.fields["zone"].queryset.filter(pk=data.get("zone")).first() if data.get("zone") else None
+
+    scene = None
+    if plot:
+        selected_on = data.get("starts_on") or farm_today(farm)
+        placements = (
+            plot.placements.filter(starts_on__lte=selected_on)
+            .filter(Q(ends_on__isnull=True) | Q(ends_on__gt=selected_on))
+            .exclude(planting__status=Planting.Status.CANCELLED)
+            .exclude(pk=form.instance.pk)
+            .select_related("planting")
+        )
+        scene = {
+            "width": float(plot.width),
+            "height": float(plot.height),
+            "zones": scene_zones(plot.zones.filter(archived=False), zone),
+            "placements": scene_placements(placements),
+        }
+    if request.method == "POST" and request.POST.get("preview") == "placement":
+        return JsonResponse(
+            {
+                "scene": scene,
+                "map_key": f"{request.user.pk}:{farm.pk}:{plot.pk}" if plot else None,
+                "capacity": data.get("capacity"),
+                "errors": form.errors.get_json_data(),
+            }
+        )
+    return page(
+        request,
+        "placement_form",
+        title,
+        farm=farm,
+        role=role,
+        planting=planting,
+        part=part,
+        form=form,
+        back_url=back_url,
+        plot=plot,
+        scene=scene,
+    )
+
+
 @farm_view(read_roles=WORK_ROLES)
 def placement_edit(request, farm, role, planting_id, placement_id=None):
     planting = get_object_or_404(farm.plantings, pk=planting_id, status__in=["planned", "active"])
@@ -210,15 +277,15 @@ def placement_edit(request, farm, role, planting_id, placement_id=None):
         instance=placement,
         farm=farm,
         planting=planting,
-        initial={"starts_on": farm_today(farm)},
+        initial={"starts_on": farm_today(farm)} if not placement_id else {},
     )
     back_url = reverse("planner:planting", args=[farm.pk, planting.pk])
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and not request.POST.get("preview") and form.is_valid():
         nonce = form.cleaned_data["submission"]
         if placement_id or not nonce or not planting.placements.filter(request_id=nonce).exists():
             form.save()
         return redirect(back_url)
-    return page(request, "form", _("План розміщення"), farm=farm, role=role, form=form, back_url=back_url)
+    return placement_page(request, farm, role, planting, form, back_url, _("План розміщення"))
 
 
 @farm_view(read_roles=WORK_ROLES)
@@ -258,14 +325,12 @@ def actual_place(request, farm, role, planting_id, part_id):
     )
     form.fields.pop("ends_on")
     back_url = reverse("planner:planting", args=[farm.pk, planting.pk])
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and not request.POST.get("preview") and form.is_valid():
         nonce = form.cleaned_data["submission"]
         if nonce and planting.placements.filter(request_id=nonce, part=part).exists():
             return redirect(back_url)
-        day = form.cleaned_data["starts_on"]
-        if day > today:
-            form.add_error("starts_on", _("Фактичне місце не можна підтвердити майбутньою датою."))
-        else:
+        if validate_actual_placement_date(form, part, today):
+            day = form.cleaned_data["starts_on"]
             try:
                 close_placement(part, day)
             except ValidationError as error:
@@ -273,16 +338,7 @@ def actual_place(request, farm, role, planting_id, part_id):
             else:
                 form.save()
                 return redirect(back_url)
-    return page(
-        request,
-        "form",
-        _("Підтвердити фактичне місце"),
-        farm=farm,
-        role=role,
-        form=form,
-        subject=part,
-        back_url=back_url,
-    )
+    return placement_page(request, farm, role, planting, form, back_url, _("Підтвердити фактичне місце"), part=part)
 
 
 @farm_view(read_roles=WORK_ROLES)
@@ -307,6 +363,7 @@ def actual_place_remove(request, farm, role, planting_id, part_id, placement_id)
 
 
 def apply_fact_form(request, farm, role, planting=None, correction=None, task=None):
+    dialog_request = request.headers.get("X-Planner-Fact-Dialog") == "1"
     today = farm_today(farm)
     kind = request.GET.get("kind")
     if not planting and (kind not in CARE_KINDS or correction):
@@ -358,7 +415,7 @@ def apply_fact_form(request, farm, role, planting=None, correction=None, task=No
             else:
                 replay = replay.filter(task_completion__isnull=True)
             if replay.exists():
-                return redirect(back_url)
+                return JsonResponse({"redirect": back_url}) if dialog_request else redirect(back_url)
     if task and task.status not in OPEN_STATES:
         raise Http404
     continue_start = bool(
@@ -402,11 +459,11 @@ def apply_fact_form(request, farm, role, planting=None, correction=None, task=No
         except ValidationError as error:
             form.add_error(None, error)
         else:
-            return redirect(back_url)
+            return JsonResponse({"redirect": back_url}) if dialog_request else redirect(back_url)
     title = _("Уточнити факт") if correction else _("Записати факт")
     response = page(
         request,
-        "fact",
+        "fact_content" if dialog_request else "fact",
         title,
         farm=farm,
         role=role,

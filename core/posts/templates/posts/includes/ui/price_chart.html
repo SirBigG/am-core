@@ -1,0 +1,68 @@
+{% load l10n %}
+<div class="ag-price-chart" data-ag-chart>
+    <div class="ag-price-chart__range">
+        <div><span class="ag-caption">Найнижча ціна</span><strong>{{ chart.low }}&nbsp;{{ chart.unit }}</strong></div>
+        <div><span class="ag-caption">Найвища ціна</span><strong>{{ chart.high }}&nbsp;{{ chart.unit }}</strong></div>
+    </div>
+    <div class="ag-price-chart__scale" aria-hidden="true"></div>
+    <p class="ag-caption">Пропозицій {{ chart.offer_count }}{% if chart.updated_at %} · Останнє спостереження <time datetime="{{ chart.updated_at|date:'c' }}">{{ chart.updated_at|date:'d.m.Y' }}</time>{% endif %}</p>
+    {% if chart.enough %}
+        {% localize off %}
+        <div class="ag-price-chart__viewport"
+             role="region"
+             aria-label="Графік цін, {{ chart.unit }}"
+             tabindex="0">
+            <svg class="ag-price-chart__plot"
+                 viewBox="0 0 620 230"
+                 role="img"
+                 aria-labelledby="{{ chart_id }}-title {{ chart_id }}-desc">
+                <title id="{{ chart_id }}-title">Денні мінімальні й максимальні ціни, {{ chart.unit }}</title>
+                <desc id="{{ chart_id }}-desc">Від {{ chart.start|date:'d.m.Y' }} до {{ chart.end|date:'d.m.Y' }}. Суцільна лінія — мінімум, пунктирна — максимум. Розриви означають дні без спостережень. Точні значення наведені в таблиці нижче.</desc>
+                {% for tick in chart.ticks %}<line class="ag-price-chart__grid" x1="{{ chart.left }}" x2="590" y1="{{ tick.y }}" y2="{{ tick.y }}" /><text class="ag-price-chart__axis" x="{{ chart.label_x }}" y="{{ tick.y|add:4 }}" text-anchor="end">{{ tick.label }} {{ chart.unit }}</text>{% endfor %}
+                {% for segment in chart.segments %}
+                    {% if segment.connected %}
+                        <polygon class="ag-price-chart__band" points="{{ segment.band }}" />
+                        <polyline class="ag-price-chart__low" points="{{ segment.low }}" />
+                        <polyline class="ag-price-chart__high" points="{{ segment.high }}" />
+                    {% endif %}
+                {% endfor %}
+                {% for row in chart.rows %}
+                    <line class="ag-price-chart__whisker" x1="{{ row.x }}" x2="{{ row.x }}" y1="{{ row.y_low }}" y2="{{ row.y_high }}" />
+                    <circle class="ag-price-chart__point" cx="{{ row.x }}" cy="{{ row.y_low }}" r="4"><title>{{ row.day|date:'d.m.Y' }} · мінімум {{ row.low_label }} {{ chart.unit }}</title></circle>
+                    <rect class="ag-price-chart__point" x="{{ row.x_left }}" y="{{ row.y_high_top }}" width="8" height="8"><title>{{ row.day|date:'d.m.Y' }} · максимум {{ row.high_label }} {{ chart.unit }}</title></rect>
+                {% endfor %}
+                <text class="ag-price-chart__axis" x="{{ chart.left }}" y="220">{{ chart.start|date:'d.m' }}</text><text class="ag-price-chart__axis" x="590" y="220" text-anchor="end">{{ chart.end|date:'d.m' }}</text>
+            </svg>
+        </div>
+    {% endlocalize %}
+    <p class="ag-caption ag-price-chart__scroll-hint">Прокрутіть графік убік, щоб переглянути весь період.</p>
+    <p class="ag-caption ag-price-chart__legend"><span>● Мінімум</span><span>■ Максимум · пунктир</span></p>
+{% elif chart.rows %}
+    <p class="ag-text">Є спостереження лише за один день. Для графіка потрібні дані щонайменше за два дні.</p>
+{% else %}
+    <p class="ag-text">Історія накопичується. Після наступних перевірок тут з’являться спостереження цін.</p>
+{% endif %}
+{% if chart.rows %}
+    <details class="ag-price-chart__details">
+        <summary>Дані та методика · точні значення</summary>
+        <p class="ag-text">Мінімум і максимум збережених заявлених цін поточної вибірки. Дні без перевірок пропущено. Це не ціна підтвердженої угоди. Фасування й умови продажу уточнюйте у продавців.</p>
+        <div class="ag-table-wrap"
+             role="region"
+             aria-label="Історія цін у таблиці, {{ chart.unit }}"
+             tabindex="0">
+            <table class="ag-table">
+                <caption>Денні ціни · {{ chart.unit }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Мінімум</th>
+                        <th scope="col">Максимум</th>
+                        <th scope="col">Пропозицій</th>
+                    </tr>
+                </thead>
+                <tbody>{% for row in chart.rows %}<tr><th scope="row">{{ row.day|date:'d.m.Y' }}</th><td>{{ row.low_label }}</td><td>{{ row.high_label }}</td><td>{{ row.offer_count }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+    </details>
+{% endif %}
+</div>

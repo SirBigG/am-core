@@ -5,7 +5,7 @@
     {% if prior %}
         <p>{% translate "Підтверджена версія" %} {{ prior.template }} · {{ prior.anchor }}</p>
         {% if prior.template.state == "withdrawn" %}
-            <p class="alert alert-warning">{% translate "Цю версію відкликано. Перегляньте невиконані справи." %}</p>
+            <p class="ag-notice ag-notice--warning">{% translate "Цю версію відкликано. Перегляньте невиконані справи." %}</p>
         {% endif %}
     {% endif %}
     {% if has_templates or form.errors %}
@@ -13,12 +13,15 @@
             {% csrf_token %}
             <div class="col-xl-7">
                 {% include "planner/fields.html" %}
-                <button class="btn btn-success" name="action" value="preview" type="submit">{% translate "Переглянути план" %}</button>
+                <button class="ag-btn ag-btn--primary"
+                        name="action"
+                        value="preview"
+                        type="submit">{% translate "Переглянути план" %}</button>
             </div>
         </form>
     {% else %}
         <p>{% translate "Для культури немає опублікованих шаблонів. Можна запланувати справу вручну." %}</p>
     {% endif %}
-    <a class="btn btn-outline-success mt-3"
+    <a class="ag-btn ag-btn--secondary mt-3"
        href="{% url 'planner:task-create' farm.pk %}?planting={{ planting.pk }}">{% translate "Додати справу вручну" %}</a>
 {% endblock content %}

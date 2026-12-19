@@ -10,11 +10,11 @@
             {% csrf_token %}
             {% include "planner/fields.html" %}
             <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-success" type="submit">{% translate "Зберегти" %}</button>
+                <button class="ag-btn ag-btn--primary" type="submit">{% translate "Зберегти" %}</button>
                 {% if back_url %}
-                    <a class="btn btn-outline-secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
+                    <a class="ag-btn ag-btn--secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
                 {% elif farm %}
-                    <a class="btn btn-outline-secondary"
+                    <a class="ag-btn ag-btn--secondary"
                        href="{% url 'planner:overview' farm.pk %}">{% translate "Скасувати" %}</a>
                 {% endif %}
             </div>

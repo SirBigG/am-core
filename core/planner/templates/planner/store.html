@@ -3,15 +3,15 @@
 {% block content %}
     <div class="d-flex flex-wrap gap-2 mb-3">
         {% if stock_manage %}
-            <a class="btn btn-success"
+            <a class="ag-btn ag-btn--primary"
                href="{% url 'planner:packet-create' farm.pk store.pk %}">{% translate "Додати пачку" %}</a>
         {% endif %}
         {% if stock_admin and can_work %}
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:stock-grant' farm.pk store.pk %}">{% translate "Доступ до сховища" %}</a>
         {% endif %}
         {% if stock_admin and can_manage_team %}
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:stock-connection' farm.pk store.pk %}">{% translate "Підключення сховища" %}</a>
         {% endif %}
     </div>

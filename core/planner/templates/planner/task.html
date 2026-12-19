@@ -11,14 +11,15 @@
     {% if task.note %}<p>{{ task.note|linebreaksbr }}</p>{% endif %}
     {% if task_open and can_work %}
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <a class="btn btn-success"
+            <a class="ag-btn ag-btn--primary"
+               data-planner-fact
                href="{% url 'planner:task-fact' farm.pk task.pk %}">{% translate "Записати виконання" %}</a>
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:task-edit' farm.pk task.pk %}">{% translate "Редагувати або перенести" %}</a>
-            <a class="btn btn-outline-danger"
+            <a class="ag-btn ag-btn--primary ag-btn--danger"
                href="{% url 'planner:task-cancel' farm.pk task.pk %}">{% translate "Скасувати справу" %}</a>
         </div>
     {% endif %}
-    <h2 class="h5">{% translate "Фактичні події" %}</h2>
+    <h2 class="ag-card-title">{% translate "Фактичні події" %}</h2>
     {% include "planner/events.html" %}
 {% endblock content %}

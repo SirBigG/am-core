@@ -1,14 +1,16 @@
+import math
 from zoneinfo import ZoneInfo
 
-from django.db.models import F, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .access import GEOMETRY_ROLES, OWNER, farm_view
+from .geometry import area, bounds, occupancy_after
 from .map_forms import MapArchiveForm, MapDateForm, PlotForm, ZoneForm
-from .models import Plot, Zone
+from .models import Plot, WorkTask, Zone
 from .views import page
 
 
@@ -68,6 +70,33 @@ def scene_zones(zones, highlighted=None, featured_zones=()):
     ]
 
 
+def scene_placements(placements):
+    return [
+        {
+            **item.geometry,
+            "kind": "actual" if item.part_id else "plan",
+            "label": item.planting.title,
+            "layout": item.layout,
+            "spacing": [float(item.spacing_x or 0), float(item.spacing_y or 0)],
+        }
+        for item in placements
+    ]
+
+
+def zone_dimensions(zone):
+    geometry = zone.geometry
+    x1, y1, x2, y2 = bounds(geometry)
+    width, height = x2 - x1, y2 - y1
+    shapes = {"rectangle": _("Прямокутник"), "circle": _("Коло"), "polygon": _("Довільний контур")}
+    if geometry["shape"] == "circle":
+        surface = math.pi * (width / 2) ** 2
+    elif geometry["shape"] == "rectangle":
+        surface = width * height
+    else:
+        surface = area(geometry["points"])
+    return {"shape": shapes[geometry["shape"]], "width": width, "height": height, "area": surface}
+
+
 @farm_view(methods=("GET", "HEAD"))
 def plots(request, farm, role):
     remembered = remembered_map(request, farm.pk)
@@ -115,17 +144,20 @@ def plot_map(request, farm, role, plot_id):
         "width": float(plot.width),
         "height": float(plot.height),
         "zones": scene_zones(zones, highlighted, featured_zones),
-        "placements": [
-            {
-                **item.geometry,
-                "kind": "actual" if item.part_id else "plan",
-                "label": item.planting.title,
-                "layout": item.layout,
-                "spacing": [float(item.spacing_x or 0), float(item.spacing_y or 0)],
-            }
-            for item in placements
-        ],
+        "placements": scene_placements(placements),
     }
+    selected_details = None
+    if highlighted:
+        selected_details = {
+            "dimensions": zone_dimensions(highlighted),
+            "placements": [item for item in placements if item.zone_id == highlighted.pk],
+            "tasks": farm.work_tasks.filter(
+                zone=highlighted, status__in=[WorkTask.Status.OPEN, WorkTask.Status.PARTIAL]
+            ).order_by("due_on", "pk")[:20],
+            "events": farm.growing_events.filter(zones=highlighted, happened_on__lte=selected_on).order_by(
+                "-happened_on", "-created_at"
+            )[:5],
+        }
     return page(
         request,
         "map",
@@ -138,6 +170,7 @@ def plot_map(request, farm, role, plot_id):
         date_form=date_form,
         selected_on=selected_on,
         selected_zone=highlighted,
+        selected_details=selected_details,
         placements=placements,
         archived_zones=archived_zones,
         related_events=related_events,
@@ -217,7 +250,7 @@ def archive_map_object(request, farm, role, plot_id, zone_id=None):
         elif archived and (
             active_children.filter(archived=False).exists()
             or subject.placements.filter(
-                Q(ends_on__isnull=True) | (Q(ends_on__gt=farm_today(farm)) & Q(ends_on__gt=F("starts_on"))),
+                occupancy_after(farm_today(farm)),
             )
             .exclude(planting__status="cancelled")
             .exists()

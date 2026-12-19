@@ -4,34 +4,34 @@
      data-planner-map
      data-map-key="{{ request.user.pk }}:{{ farm.pk }}:{{ plot.pk }}"
      hidden>
-    <div class="d-flex flex-wrap gap-2 mb-2"
+    <div class="d-flex flex-wrap gap-2 mb-2 planner-map-controls"
          role="group"
          aria-label="{% translate 'Керування картою' %}">
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary ag-icon-btn"
                 type="button"
                 data-map-change="in"
                 aria-label="{% translate 'Збільшити масштаб' %}">+</button>
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary ag-icon-btn"
                 type="button"
                 data-map-change="out"
                 aria-label="{% translate 'Зменшити масштаб' %}">−</button>
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary ag-icon-btn"
                 type="button"
                 data-map-change="left"
                 aria-label="{% translate 'Посунути карту ліворуч' %}">←</button>
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary ag-icon-btn"
                 type="button"
                 data-map-change="up"
                 aria-label="{% translate 'Посунути карту вгору' %}">↑</button>
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary ag-icon-btn"
                 type="button"
                 data-map-change="down"
                 aria-label="{% translate 'Посунути карту вниз' %}">↓</button>
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary ag-icon-btn"
                 type="button"
                 data-map-change="right"
                 aria-label="{% translate 'Посунути карту праворуч' %}">→</button>
-        <button class="btn btn-outline-secondary"
+        <button class="ag-btn ag-btn--secondary"
                 type="button"
                 data-map-change="reset">{% translate "Уся ділянка" %}</button>
     </div>
@@ -39,26 +39,32 @@
         <div class="d-flex flex-wrap gap-2 mb-2"
              role="group"
              aria-label="{% translate 'Редагування контуру' %}">
-            <button class="btn btn-outline-success"
+            <button class="ag-btn ag-btn--secondary"
                     type="button"
                     data-zone-draw
                     aria-pressed="false"
-                    aria-describedby="planner-drawing-help">{% translate "Креслити контур" %}</button>
-            <button class="btn btn-outline-secondary"
+                    aria-describedby="planner-drawing-help">
+                {% if placement_editor %}
+                    {% translate "Розміщувати на карті" %}
+                {% else %}
+                    {% translate "Креслити контур" %}
+                {% endif %}
+            </button>
+            <button class="ag-btn ag-btn--secondary"
                     type="button"
                     data-zone-undo
                     disabled>{% translate "Скасувати останню зміну контуру" %}</button>
-            <button class="btn btn-outline-secondary"
+            <button class="ag-btn ag-btn--secondary"
                     type="button"
                     data-zone-clear
                     disabled>{% translate "Очистити контур" %}</button>
         </div>
-        <p id="planner-drawing-help" class="form-text">
+        <p id="planner-drawing-help" class="ag-help">
             {% translate "У режимі креслення торкніться карти, щоб додати точку, або перетягніть наявну точку. Координати також можна змінювати у формі." %}
         </p>
     {% endif %}
     <canvas class="planner-map__canvas" aria-hidden="true"></canvas>
-    <p class="form-text" data-map-scale></p>
+    <p class="ag-help" data-map-scale></p>
     {% if zone_editor %}
         <dl class="planner-map__measurements small mb-3">
             <div data-zone-size hidden>

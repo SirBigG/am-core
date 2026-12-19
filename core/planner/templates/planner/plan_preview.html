@@ -3,15 +3,15 @@
 {% block content %}
     <p>{{ planting.title }} · {{ template }}</p>
     <p>{{ template.assumption }} · <a href="{{ template.source_url }}" rel="noreferrer">{% translate "Джерело" %}</a></p>
-    {% if error %}<p role="alert" class="alert alert-danger">{{ error }}</p>{% endif %}
+    {% if error %}<p role="alert" class="ag-notice ag-notice--error">{{ error }}</p>{% endif %}
     <form method="post" data-planner-edit>
         {% csrf_token %}
         <input type="hidden" name="preview" value="{{ preview_token }}">
         <div class="row g-3">
             {% for row in steps %}
                 <section class="col-md-6 col-xl-4">
-                    <div class="card card-body h-100">
-                        <h2 class="h5">{{ row.step.title }}</h2>
+                    <div class="ag-card h-100">
+                        <h2 class="ag-card-title">{{ row.step.title }}</h2>
                         <p>{% translate "Орієнтовне вікно" %} {{ row.earliest }} – {{ row.latest }}</p>
                         {% if row.old_task %}<p>{% translate "Поточна справа" %} {{ row.old_task.get_status_display }}{% if row.old_task.due_on %} · {{ row.old_task.due_on }}{% endif %}</p>{% endif %}
                         {% include "planner/fields.html" with form=row %}
@@ -24,8 +24,11 @@
             <ul>{% for task in dropped %}<li>{{ task.title }} · {{ task.get_status_display }}</li>{% endfor %}</ul>
         {% endif %}
         <div class="d-flex flex-wrap gap-2 mt-4">
-            <button type="submit" class="btn btn-success" name="action" value="confirm">{% translate "Підтвердити план" %}</button>
-            <a class="btn btn-outline-secondary"
+            <button type="submit"
+                    class="ag-btn ag-btn--primary"
+                    name="action"
+                    value="confirm">{% translate "Підтвердити план" %}</button>
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:growing-plan' farm.pk planting.pk %}">{% translate "Скасувати" %}</a>
         </div>
     </form>

@@ -12,11 +12,11 @@
                    name="archived"
                    value="{{ target_archived|yesno:'1,0' }}">
         {% endif %}
-        <button class="btn btn-outline-danger" type="submit">{% translate "Підтвердити" %}</button>
+        <button class="ag-btn ag-btn--primary ag-btn--danger" type="submit">{% translate "Підтвердити" %}</button>
         {% if back_url %}
-            <a class="btn btn-outline-secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
+            <a class="ag-btn ag-btn--secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
         {% else %}
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:overview' farm.pk %}">{% translate "Скасувати" %}</a>
         {% endif %}
     </form>

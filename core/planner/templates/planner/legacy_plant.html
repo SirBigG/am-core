@@ -2,20 +2,20 @@
 {% load i18n %}
 {% block content %}
     {% if link %}
-        <a class="btn btn-success mb-3"
+        <a class="ag-btn ag-btn--primary mb-3"
            href="{% url 'planner:planting' link.planting.farm_id link.planting_id %}">{% translate "Відкрити посадку в планері" %}</a>
     {% elif can_attach %}
-        <section class="card card-body mb-4">
-            <h2 class="h5">{% translate "Продовжити догляд у планері" %}</h2>
+        <section class="ag-card mb-4">
+            <h2 class="ag-card-title">{% translate "Продовжити догляд у планері" %}</h2>
             <p>{% translate "Учасники вибраного господарства побачать назву рослини й нові записи. Стару історію тут бачить власник." %}</p>
             <form method="post">
                 {% csrf_token %}
                 {% include "planner/fields.html" %}
-                <button class="btn btn-success" type="submit">{% translate "Додати до планера" %}</button>
+                <button class="ag-btn ag-btn--primary" type="submit">{% translate "Додати до планера" %}</button>
             </form>
         </section>
     {% endif %}
-    <h2 class="h5">{% translate "Записи щоденників" %}</h2>
+    <h2 class="ag-card-title">{% translate "Записи щоденників" %}</h2>
     <ul class="list-group mb-3">
         {% for item in entries %}
             <li class="list-group-item">

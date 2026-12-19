@@ -3,29 +3,29 @@
 {% block content %}
     {% if can_work %}
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <a class="btn btn-success"
+            <a class="ag-btn ag-btn--primary"
                href="{% url 'planner:planting-create' farm.pk %}">{% translate "Запланувати" %}</a>
-            <a class="btn btn-outline-success"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:planting-create' farm.pk %}?existing=1">{% translate "Вже росте" %}</a>
         </div>
     {% endif %}
     <form method="get" class="d-flex gap-2 flex-wrap align-items-end mb-3">
         <div>
-            <label for="state">{% translate "Стан" %}</label>
-            <select id="state" name="state" class="form-control">
+            <label class="ag-label" for="state">{% translate "Стан" %}</label>
+            <select id="state" name="state" class="ag-select">
                 <option value="">{% translate "Усі" %}</option>
                 {% for value, label in states %}<option value="{{ value }}" {% if state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
         </div>
         <div>
-            <label for="season">{% translate "Сезон" %}</label>
+            <label class="ag-label" for="season">{% translate "Сезон" %}</label>
             <input id="season"
                    name="season"
                    value="{{ season|default:'' }}"
                    maxlength="40"
-                   class="form-control">
+                   class="ag-input">
         </div>
-        <button class="btn btn-outline-secondary" type="submit">{% translate "Фільтрувати" %}</button>
+        <button class="ag-btn ag-btn--secondary" type="submit">{% translate "Фільтрувати" %}</button>
     </form>
     <ul class="list-group">
         {% for planting in plantings %}

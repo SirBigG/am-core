@@ -4,16 +4,16 @@
     <div class="row g-3">
         {% for available_farm in farms %}
             <div class="col-md-6 col-xl-4">
-                <article class="card">
-                    <div class="card-body">
-                        <h2 class="h5 mb-0"><a href="{% url 'planner:overview' available_farm.pk %}">{{ available_farm.name }}</a></h2>
-                    </div>
+                <article class="ag-card">
+                    <h2 class="ag-card-title mb-0"><a href="{% url 'planner:overview' available_farm.pk %}">{{ available_farm.name }}</a></h2>
                 </article>
             </div>
         {% empty %}
-            <p>{% translate "Створіть господарство для городу або ферми." %}</p>
+            <div class="ag-empty">
+                <p>{% translate "Створіть господарство для городу або ферми." %}</p>
+            </div>
         {% endfor %}
     </div>
-    <a class="btn btn-success mt-3" href="{% url 'planner:create' %}">{% translate "Створити господарство" %}</a>
+    <a class="ag-btn ag-btn--primary mt-3" href="{% url 'planner:create' %}">{% translate "Створити господарство" %}</a>
     <p class="mt-4"><a href="{% url 'planner:legacy' %}">{% translate "Мої щоденники" %}</a></p>
 {% endblock content %}

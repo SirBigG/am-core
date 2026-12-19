@@ -5,7 +5,9 @@
   "description": "Django static asset build for am-core",
   "scripts": {
     "build:static": "webpack --config webpack.config.js --mode production",
-    "watch:static": "webpack --config webpack.config.js --mode development --watch"
+    "watch:static": "webpack --config webpack.config.js --mode development --watch",
+    "check:design": "python3 ../tools/design-system/check.py",
+    "prebuild:static": "npm run check:design"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
@@ -17,6 +19,7 @@
     "typeface-open-sans": "^1.1.13"
   },
   "devDependencies": {
+    "axe-core": "^4.10.3",
     "css-loader": "^6.8.1",
     "css-minimizer-webpack-plugin": "^8.0.0",
     "mini-css-extract-plugin": "^2.7.6",

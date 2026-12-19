@@ -1,0 +1,29 @@
+// Compatibility names emitted by existing templates and planner.js.
+// Their former local button definitions have been removed.
+.am-btn, .planner-button { @extend .ag-btn; }
+.am-btn--primary, .planner-button--primary { @extend .ag-btn--primary; }
+.am-btn--quiet-action { @extend .ag-btn--text; }
+.am-btn--soft { @extend .ag-btn; background: var(--ag-color-surface-green); }
+.am-btn--soft.is-active, .am-btn--quiet-action.is-active {
+  &:not(:disabled):not([aria-disabled="true"]) {
+    color: var(--ag-color-primary-active);
+    background: var(--ag-color-surface-green);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.am-btn--danger, .planner-button--danger { @extend .ag-btn--primary; @extend .ag-btn--danger; }
+.profile-page-panel, .am-panel { @extend .ag-section; }
+.am-card { @extend .ag-card; }
+.am-card.card { padding: 0; }
+.profile-content-col { font-family: var(--ag-font); color: var(--ag-color-text); }
+.planner-copy input, .planner-switcher select,
+.planner-settings input, .planner-settings select,
+.planner-area-form input, .planner-area-form select,
+.planner-inspector__form input, .planner-inspector__form select,
+.planner-onboarding__panel input, .planner-onboarding__panel select,
+.profile-form-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.profile-form-field select, .profile-form-field textarea,
+.am-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.am-field select, .am-field textarea { @extend .ag-input; }
+.profile-form-field textarea, .am-field textarea { min-height: 10rem; resize: vertical; }

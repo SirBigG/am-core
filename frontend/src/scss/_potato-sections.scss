@@ -6,22 +6,22 @@
   position: sticky;
   top: var(--reading-top, 0px);
   z-index: 3;
-  background: #f7f7f7;
-  border-bottom: 1px solid #dce5db;
+  background: var(--ag-color-page);
+  border-bottom: 1px solid var(--ag-color-border);
 
   a {
     flex: none;
     padding: 13px 14px;
     border-bottom: 2px solid transparent;
-    color: #52615a;
+    color: var(--ag-color-muted);
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
 
     &:hover,
     &[aria-current] {
-      color: #236535;
-      border-color: #4caf50;
+      color: var(--ag-color-primary);
+      border-color: var(--ag-color-primary);
     }
   }
 }
@@ -31,18 +31,18 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding: 8px 0 32px;
-  color: #212529;
+  color: var(--ag-color-text);
 }
 
 .potato-panel {
   min-width: 0;
   scroll-margin-top: calc(var(--reading-top, 0px) + 64px);
   padding: 28px;
-  border: 1px solid #dce5db;
+  border: 1px solid var(--ag-color-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--ag-color-surface);
 
-  &--market { background: #f1f6ee; }
+  &--market { background: var(--ag-color-surface-green); }
   > .potato-hero__button { margin-top: 16px; }
 }
 
@@ -62,7 +62,7 @@
     font-weight: 700;
   }
 
-  p { margin: 6px 0 0; color: #52615a; }
+  p { margin: 6px 0 0; color: var(--ag-color-muted); }
 }
 
 .potato-filters {
@@ -72,7 +72,7 @@
 
   details {
     padding: 0 14px;
-    border: 1px solid #dce5db;
+    border: 1px solid var(--ag-color-border);
     border-radius: 12.8px;
   }
 
@@ -100,7 +100,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 
-  > p { grid-column: 1 / -1; margin: 0; color: #52615a; }
+  > p { grid-column: 1 / -1; margin: 0; color: var(--ag-color-muted); }
 }
 
 .potato-card {
@@ -109,19 +109,19 @@
   align-items: flex-start;
   gap: 8px;
   padding: 18px;
-  border: 1px solid #dce5db;
+  border: 1px solid var(--ag-color-border);
   border-radius: 12.8px;
-  background: #fff;
+  background: var(--ag-color-surface);
   overflow-wrap: anywhere;
 
   h3 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
-  p { margin: 0; font-size: 13px; color: #52615a; }
+  p { margin: 0; font-size: 13px; color: var(--ag-color-muted); }
   > a { margin-top: auto; }
 
   &__links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 }
 
-.potato-muted, .potato-note { font-size: 13px; color: #52615a; }
+.potato-muted, .potato-note { font-size: 13px; color: var(--ag-color-muted); }
 .potato-note { margin: 12px 0 0; }
 .potato-icon {
   display: grid;
@@ -129,37 +129,37 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  color: #236535;
-  background: #eef8ef;
+  color: var(--ag-color-primary);
+  background: var(--ag-color-surface-hover);
   font-size: 21px;
 }
 
 .potato-guide {
   padding: 0 14px;
   margin-bottom: 8px;
-  border: 1px solid #dce5db;
+  border: 1px solid var(--ag-color-border);
   border-radius: 12.8px;
 
-  &[open] { background: #f1f6ee; }
+  &[open] { background: var(--ag-color-surface-green); }
   ul { margin: 0 0 14px; padding-left: 24px; }
 }
 
 .potato-guide summary, .potato-filters summary {
   padding: 12px 0;
-  color: #236535;
+  color: var(--ag-color-primary);
   font-weight: 700;
   cursor: pointer;
 }
 
 .potato-table {
   overflow: auto;
-  border: 1px solid #dce5db;
+  border: 1px solid var(--ag-color-border);
   border-radius: 12.8px;
 
-  table { width: 100%; min-width: 470px; background: #fff; font-size: 14px; }
+  table { width: 100%; min-width: 470px; background: var(--ag-color-surface); font-size: 14px; }
   th, td { padding: 10px 14px; }
-  th { color: #236535; background: #eef8ef; }
-  td { border-top: 1px solid #dce5db; }
+  th { color: var(--ag-color-primary); background: var(--ag-color-surface-hover); }
+  td { border-top: 1px solid var(--ag-color-border); }
   tr[hidden] { display: none; }
 }
 

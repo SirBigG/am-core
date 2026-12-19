@@ -3,17 +3,17 @@
 {% block content %}
     <div class="d-flex flex-wrap gap-2 mb-3">
         {% if can_work %}
-            <a class="btn btn-success"
+            <a class="ag-btn ag-btn--primary"
                href="{% url 'planner:task-create' farm.pk %}">{% translate "Нова справа" %}</a>
         {% endif %}
-        <a class="btn btn-outline-secondary"
+        <a class="ag-btn ag-btn--secondary"
            href="{% url 'planner:calendar' farm.pk %}?mode=board">{% translate "Тижнева дошка" %}</a>
-        <a class="btn btn-outline-secondary"
+        <a class="ag-btn ag-btn--secondary"
            href="{% url 'planner:series' farm.pk %}">{% translate "Повторення" %}</a>
-        <a class="btn btn-outline-secondary" href="?mine=1">{% translate "Призначені мені" %}</a>
-        <a class="btn btn-outline-secondary" href="?state=all">{% translate "Усі" %}</a>
+        <a class="ag-btn ag-btn--secondary" href="?mine=1">{% translate "Призначені мені" %}</a>
+        <a class="ag-btn ag-btn--secondary" href="?state=all">{% translate "Усі" %}</a>
         {% if state or request.GET.mine %}
-            <a class="btn btn-outline-secondary"
+            <a class="ag-btn ag-btn--secondary"
                href="{% url 'planner:tasks' farm.pk %}">{% translate "Поточні" %}</a>
         {% endif %}
     </div>

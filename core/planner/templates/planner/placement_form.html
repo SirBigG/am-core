@@ -1,0 +1,48 @@
+{% extends "planner/base.html" %}
+{% load i18n %}
+{% block content %}
+    <p class="ag-text">{{ planting }}{% if part %} · {{ part }}{% endif %}</p>
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <p class="ag-notice"
+               data-placement-scene-status
+               data-empty="{% translate 'Виберіть активну ділянку для візуального розміщення.' %}"
+               data-loading="{% translate 'Завантажуємо карту вибраної ділянки…' %}"
+               data-unavailable="{% translate 'Карта вибраної ділянки недоступна. Можна уточнити координати у формі або повторити вибір.' %}"
+               role="status"
+               {% if plot %}hidden{% endif %}>{% translate "Виберіть активну ділянку для візуального розміщення." %}</p>
+            {% include "planner/map_canvas.html" with zone_editor=True placement_editor=True %}
+            <section class="ag-section ag-section--compact"
+                     aria-labelledby="capacity-title">
+                <h2 class="ag-card-title" id="capacity-title">{% translate "Попередня місткість" %}</h2>
+                <p class="ag-text" aria-live="polite">
+                    <output data-placement-capacity data-unknown="{% translate 'Не визначено' %}">{% translate "Не визначено" %}</output>
+                </p>
+                <p class="ag-help">{% translate "Місця рахуються від половини заданого кроку до межі контуру. Місткість не змінює фактичну кількість рослин." %}</p>
+                {% if part and part.quantity is not None %}
+                    <p class="ag-caption">{% translate "Фактична кількість рослин" %} · {{ part.quantity }}</p>
+                {% elif planting.planned_quantity is not None %}
+                    <p class="ag-caption">{% translate "Планова кількість рослин" %} · {{ planting.planned_quantity }}</p>
+                {% endif %}
+                <div class="ag-notice ag-notice--error mt-2"
+                     data-placement-preview-errors
+                     data-unavailable="{% translate 'Попередню перевірку не завершено. Перевірте дані під час збереження.' %}"
+                     role="status"
+                     hidden></div>
+            </section>
+        </div>
+        <form class="col-xl-5"
+              method="post"
+              data-planner-edit
+              data-placement-editor
+              tabindex="-1"
+              {% if form.is_bound %}data-planner-unsaved{% endif %}>
+            {% csrf_token %}
+            {% include "planner/fields.html" %}
+            <div class="d-flex flex-wrap gap-2">
+                <button class="ag-btn ag-btn--primary" type="submit">{% translate "Зберегти" %}</button>
+                <a class="ag-btn ag-btn--secondary" href="{{ back_url }}">{% translate "Скасувати" %}</a>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

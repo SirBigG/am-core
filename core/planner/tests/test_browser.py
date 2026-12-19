@@ -90,10 +90,26 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         assert restored_scale == initial_scale
         assert captured_pointers == [1, 2]
         assert driver.current_url == href
+        wheel = driver.execute_script("""
+            const canvas = document.querySelector('[data-planner-map] canvas');
+            const scale = document.querySelector('[data-map-scale]');
+            const bounds = canvas.getBoundingClientRect();
+            const event = new WheelEvent('wheel', {deltaY: -120, cancelable: true,
+                clientX: bounds.left + bounds.width / 2, clientY: bounds.top + bounds.height / 2});
+            const initial = scale.textContent;
+            canvas.dispatchEvent(event);
+            const zoomed = scale.textContent;
+            document.querySelector('[data-map-change="reset"]').click();
+            return {initial, zoomed, reset: scale.textContent, prevented: event.defaultPrevented};
+        """)
+        assert wheel["initial"] != wheel["zoomed"]
+        assert wheel["initial"] == wheel["reset"]
+        assert wheel["prevented"]
         driver.find_element(By.CSS_SELECTOR, "[data-map-change='in']").click()
+        driver.find_element(By.CSS_SELECTOR, "[data-map-browser] summary").send_keys(Keys.ENTER)
         link = driver.find_element(By.CSS_SELECTOR, f"[data-planner-zone='{zone.pk}']")
         link.send_keys(Keys.ENTER)
-        wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone a.btn-success")).click()
+        wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone a.ag-btn--primary")).click()
         note = wait.until(lambda web: web.find_element(By.ID, "id_note"))
         note.send_keys("Перевірка з телефону")
         submit = driver.find_element(By.CSS_SELECTOR, "button[type='submit']")

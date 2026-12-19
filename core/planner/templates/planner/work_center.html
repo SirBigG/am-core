@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block content %}
     <p>{% translate "Призначені вам незавершені справи на сьогодні й прострочені. Строк визначає часовий пояс господарства." %}</p>
-    <a class="btn btn-outline-secondary mb-3"
+    <a class="ag-btn ag-btn--secondary mb-3"
        href="{% url 'planner:digest-settings' %}">{% translate "Налаштувати email-дайджест" %}</a>
     <ul class="list-group">
         {% for task in tasks %}

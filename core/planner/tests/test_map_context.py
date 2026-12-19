@@ -142,3 +142,44 @@ class PlannerMapContextTests(TestCase):
         )
         self.assertEqual(group.context["back_url"], self.selected_url)
         self.assertIsNone(group.context["form"].initial["zone"])
+
+    def test_shared_fact_dialog_preserves_errors_replay_and_map_return(self):
+        fact_url = reverse("planner:fact", args=[self.farm.pk], query={"plot": self.plot.pk, **self.query})
+        headers = {"HTTP_X_PLANNER_FACT_DIALOG": "1"}
+        opened = self.client.get(fact_url, **headers)
+        self.assertTemplateUsed(opened, "planner/fact_content.html")
+        self.assertNotContains(opened, "planner-content")
+        self.assertContains(opened, "data-planner-fact-content")
+        self.assertEqual(opened.context["back_url"], self.selected_url)
+        today = farm_today(self.farm)
+        data = {
+            "kind": "water",
+            "happened_on": today + timedelta(days=1),
+            "zone": self.zone.pk,
+            "request_id": opened.context["form"]["request_id"].value(),
+            "note": "Нотатка під час перевірки",
+        }
+        invalid = self.client.post(fact_url, data, **headers)
+        self.assertEqual(invalid.status_code, 422)
+        self.assertContains(invalid, data["note"], status_code=422)
+        self.assertFalse(self.farm.growing_events.exists())
+        data["happened_on"] = today
+        for _attempt in range(2):
+            self.assertEqual(self.client.post(fact_url, data, **headers).json(), {"redirect": self.selected_url})
+        self.assertEqual(self.farm.growing_events.count(), 1)
+        self.client.force_login(self.viewer)
+        self.assertEqual(self.client.get(fact_url, **headers).status_code, 404)
+
+    def test_planting_and_task_use_the_same_fact_fragment(self):
+        planting = self.farm.plantings.create(title="Морква", crop_name="Морква", status="active")
+        planting.parts.create(name="Перша")
+        task = self.farm.work_tasks.create(title="Огляд", kind="inspect", planting=planting, zone=self.zone)
+        headers = {"HTTP_X_PLANNER_FACT_DIALOG": "1"}
+        for url in (
+            reverse("planner:planting-fact", args=[self.farm.pk, planting.pk], query={"kind": "inspect"}),
+            reverse("planner:task-fact", args=[self.farm.pk, task.pk]),
+        ):
+            result = self.client.get(url, **headers)
+            self.assertEqual(result.status_code, 200)
+            self.assertTemplateUsed(result, "planner/fact_content.html")
+            self.assertContains(result, 'name="request_id"')
