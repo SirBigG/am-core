@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
 from selenium import webdriver
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.firefox.options import Options
@@ -37,6 +38,19 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         cookie = self.client.cookies[settings.SESSION_COOKIE_NAME]
         driver.add_cookie({"name": cookie.key, "value": cookie.value})
         return driver
+
+    def open_zone_settings(self, driver, wait):
+        trigger = wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-zone-open]"))
+        assert not driver.find_element(By.CSS_SELECTOR, "[data-zone-panel-body]").is_displayed()
+        trigger.send_keys(Keys.ENTER)
+        wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-zone-panel-body]").is_displayed())
+
+    def navigate_section(self, driver, path):
+        links = driver.find_elements(By.CSS_SELECTOR, f"nav a[href='{path}']")
+        if not any(link.is_displayed() for link in links):
+            driver.find_element(By.CSS_SELECTOR, "[data-planner-mobile-menu] > summary").click()
+            links = driver.find_elements(By.CSS_SELECTOR, f"nav a[href='{path}']")
+        next(link for link in links if link.is_displayed()).click()
 
     def test_mobile_map_care_keyboard_error_and_saved_context(self):
         user = get_user_model().objects.create_user("browser-garden@example.test")
@@ -109,6 +123,7 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         driver.find_element(By.CSS_SELECTOR, "[data-map-browser] summary").send_keys(Keys.ENTER)
         link = driver.find_element(By.CSS_SELECTOR, f"[data-planner-zone='{zone.pk}']")
         link.send_keys(Keys.ENTER)
+        self.open_zone_settings(driver, wait)
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone a.ag-btn--primary")).click()
         note = wait.until(lambda web: web.find_element(By.ID, "id_note"))
         for kind in ("water", "inspect", "note", "water"):
@@ -142,6 +157,7 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         driver.get(href)
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "canvas").rect["width"] > 500)
         driver.get(f"{href}?zone={zone.pk}#selected-zone")
+        self.open_zone_settings(driver, wait)
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone a.ag-btn--primary")).click()
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-planner-fact-dialog][open]").is_displayed())
         for kind in ("water", "inspect", "note"):
@@ -194,12 +210,22 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
                 driver.get(f"{self.live_server_url}{map_path}?on={day}&zone={zone.pk}#selected-zone")
                 wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "canvas").is_displayed())
                 driver.find_element(By.CSS_SELECTOR, "[data-map-change='in']").click()
-                driver.find_element(By.CSS_SELECTOR, "[data-map-change='right']").click()
+                assert not driver.find_elements(By.CSS_SELECTOR, "[data-map-change='right']")
                 viewport = """
                     const map = document.querySelector('[data-planner-map]');
                     return sessionStorage.getItem('agromega.planner.viewport.' + map.dataset.mapKey);
                 """
+                zoomed_view = driver.execute_script(viewport)
+                canvas = driver.find_element(By.CSS_SELECTOR, "[data-planner-map] canvas")
+                ActionChains(driver).move_to_element(canvas).click_and_hold().move_by_offset(
+                    -35, -20
+                ).release().perform()
                 saved_view = driver.execute_script(viewport)
+                assert saved_view != zoomed_view
+                canvas_rect = canvas.rect
+                self.open_zone_settings(driver, wait)
+                assert canvas.rect == canvas_rect
+                assert driver.execute_script(viewport) == saved_view
                 driver.find_element(By.CSS_SELECTOR, f"#selected-zone a[href^='{edit_path}']").click()
                 wait.until(lambda web: urlsplit(web.current_url).path == edit_path)
                 assert driver.execute_script(viewport) == saved_view
@@ -210,20 +236,23 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
                 wait.until(lambda web: urlsplit(web.current_url).fragment == "selected-zone")
                 assert parse_qs(urlsplit(driver.current_url).query) == expected
                 assert driver.execute_script(viewport) == saved_view
-                wait.until(lambda web: web.switch_to.active_element.get_attribute("id") == "selected-zone")
+                wait.until(
+                    lambda web: web.switch_to.active_element == web.find_element(By.CSS_SELECTOR, "[data-zone-open]")
+                )
+                self.open_zone_settings(driver, wait)
                 driver.find_element(By.CSS_SELECTOR, "[data-zone-close]").click()
-                zone_link = driver.find_element(By.CSS_SELECTOR, f"[data-planner-zone='{zone.pk}']")
-                assert driver.switch_to.active_element == zone_link
-                assert not driver.find_element(By.ID, "selected-zone").is_displayed()
-                zone_link.send_keys(Keys.ENTER)
-                assert driver.switch_to.active_element.get_attribute("id") == "selected-zone"
+                assert driver.switch_to.active_element == driver.find_element(By.CSS_SELECTOR, "[data-zone-open]")
+                assert not driver.find_element(By.CSS_SELECTOR, "[data-zone-panel-body]").is_displayed()
+                self.open_zone_settings(driver, wait)
                 assert driver.execute_script(viewport) == saved_view
                 zone.refresh_from_db()
                 assert zone.geometry["points"][1] == [new_edge, 5]
-                driver.find_element(By.CSS_SELECTOR, f"nav a[href='{tasks_path}']").click()
+                driver.find_element(By.CSS_SELECTOR, "[data-zone-close]").click()
+                self.navigate_section(driver, tasks_path)
                 wait.until(lambda web: urlsplit(web.current_url).path == tasks_path)
-                driver.find_element(By.CSS_SELECTOR, f"nav a[href='{plots_path}']").click()
+                self.navigate_section(driver, plots_path)
                 wait.until(lambda web: urlsplit(web.current_url).path == map_path)
-                wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone").is_displayed())
+                wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-zone-open]").is_displayed())
+                assert not driver.find_element(By.CSS_SELECTOR, "[data-zone-panel-body]").is_displayed()
                 assert driver.execute_script(viewport) == saved_view
                 assert driver.find_element(By.ID, "id_on").get_attribute("value") == day

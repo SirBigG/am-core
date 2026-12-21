@@ -180,29 +180,49 @@ if (factDialog && window.AgroMegaUI) {
     });
 }
 
-const selection = document.getElementById("selected-zone");
-const selectedLink = document.querySelector('[data-planner-zone][aria-current="true"]');
-const closeSelection = selection && selection.querySelector("[data-zone-close]");
-if (closeSelection && selectedLink) {
-    closeSelection.hidden = false;
-    selectedLink.setAttribute("aria-controls", selection.id);
-    selectedLink.setAttribute("aria-expanded", "true");
-    closeSelection.addEventListener("click", () => {
-        selection.hidden = true;
-        selectedLink.setAttribute("aria-expanded", "false");
-        const browser = selectedLink.closest("[data-map-browser]");
-        if (browser) browser.open = true;
-        selectedLink.focus();
-    });
-    selectedLink.addEventListener("click", (event) => {
-        if (!selection.hidden || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+const mapOverlays = [...document.querySelectorAll("[data-map-overlay]")];
+for (const overlay of mapOverlays) {
+    const trigger = overlay.querySelector("summary");
+    const close = overlay.querySelector("[data-zone-close], [data-map-browser-close]");
+    if (!trigger || !close) continue;
+    close.hidden = false;
+
+    function closeOverlay() {
+        overlay.open = false;
+        trigger.focus({ preventScroll: true });
+    }
+
+    close.addEventListener("click", closeOverlay);
+    overlay.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !overlay.open || factDialog?.open) return;
         event.preventDefault();
-        selection.hidden = false;
-        selectedLink.setAttribute("aria-expanded", "true");
-        selection.focus();
+        event.stopPropagation();
+        closeOverlay();
+    });
+    overlay.addEventListener("toggle", () => {
+        if (!overlay.open) return;
+        for (const other of mapOverlays) {
+            if (other !== overlay) other.open = false;
+        }
+        overlay.querySelector(".planner-map-panel").scrollTop = 0;
+        if (document.activeElement === trigger) close.focus({ preventScroll: true });
     });
 }
-if (selection && window.location.hash === "#selected-zone") selection.focus({ preventScroll: true });
+
+const selectedZoneTrigger = document.querySelector("[data-zone-open]");
+const selectedLink = document.querySelector('[data-planner-zone][aria-current="true"]');
+if (selectedZoneTrigger && selectedLink) {
+    selectedLink.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const browser = selectedLink.closest("[data-map-browser]");
+        if (browser?.open) {
+            browser.open = false;
+            selectedZoneTrigger.focus({ preventScroll: true });
+        }
+    });
+    if (window.location.hash === "#selected-zone") selectedZoneTrigger.focus({ preventScroll: true });
+}
 
 const metricFormat = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -462,13 +482,15 @@ if (context) {
 
     function redraw() {
         if (!scene || map.hidden) return;
-        const { width, height } = canvas.getBoundingClientRect();
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
         if (width <= 32 || height <= 32) return;
         const pixelRatio = window.devicePixelRatio || 1;
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         context.scale(pixelRatio, pixelRatio);
         const scale = Math.min((width - 32) / scene.width, (height - 32) / scene.height) * viewport.zoom;
+        map.toggleAttribute("data-map-zoomed", viewport.zoom > 1);
         const x = width / 2 - viewport.x * scale;
         const y = height / 2 - viewport.y * scale;
         transform = { x, y, scale };
@@ -550,14 +572,10 @@ if (context) {
     map.addEventListener("click", (event) => {
         const action = event.target.dataset.mapChange;
         if (!action || !transform) return;
-        const step = 40 / transform.scale;
         if (action === "in") viewport.zoom = Math.min(viewport.zoom * 1.5, 12);
         else if (action === "out") viewport.zoom = Math.max(viewport.zoom / 1.5, 1);
         else if (action === "reset") Object.assign(viewport, defaultView);
-        else if (action === "left") centerViewport(viewport.x + step, viewport.y);
-        else if (action === "right") centerViewport(viewport.x - step, viewport.y);
-        else if (action === "up") centerViewport(viewport.x, viewport.y + step);
-        else if (action === "down") centerViewport(viewport.x, viewport.y - step);
+        else return;
         redraw();
         rememberViewport();
     });
@@ -575,9 +593,9 @@ if (context) {
         if (!transform || !Number.isFinite(multiplier) || multiplier <= 0) return;
         const nextZoom = clamp(viewport.zoom * multiplier, 1, 12);
         const nextScale = transform.scale * nextZoom / viewport.zoom;
-        const { left, top, width, height } = canvas.getBoundingClientRect();
-        const centerX = left + width / 2;
-        const centerY = top + height / 2;
+        const { left, top } = canvas.getBoundingClientRect();
+        const centerX = left + canvas.clientLeft + canvas.clientWidth / 2;
+        const centerY = top + canvas.clientTop + canvas.clientHeight / 2;
         centerViewport(
             viewport.x + (before.x - centerX) / transform.scale - (after.x - centerX) / nextScale,
             viewport.y + (before.y - centerY) / transform.scale - (after.y - centerY) / nextScale,
@@ -599,8 +617,8 @@ if (context) {
 
     function mapPoint(clientX, clientY) {
         const { left, top } = canvas.getBoundingClientRect();
-        const px = clientX - left;
-        const py = clientY - top;
+        const px = clientX - left - canvas.clientLeft;
+        const py = clientY - top - canvas.clientTop;
         return { px, py, x: (px - transform.x) / transform.scale, y: (py - transform.y) / transform.scale };
     }
 
@@ -643,27 +661,40 @@ if (context) {
             if (before.distance && after.distance) scaleViewport(before, after, after.distance / before.distance);
             return;
         }
+        moveDrag(point.x, point.y);
+    });
+
+    function moveDrag(clientX, clientY) {
         if (!drag) return;
-        const dx = point.x - drag.x;
-        const dy = point.y - drag.y;
+        const dx = clientX - drag.x;
+        const dy = clientY - drag.y;
         if (Math.hypot(dx, dy) > 5) drag.moved = true;
         if (!drag.moved) return;
         if (drag.handle >= 0) {
-            const { x, y } = mapPoint(point.x, point.y);
+            const { x, y } = mapPoint(clientX, clientY);
             drag.preview = drag.draft.map((position, index) => index === drag.handle ? [
                 clamp(x, 0, scene.width), clamp(y, 0, scene.height),
             ] : position);
         } else {
-            const vertical = !drag.touch || drag.drawing || canvas.closest(".planner-map-stage") ? dy : 0;
+            const vertical = !drag.touch || drag.drawing || viewport.zoom > 1 || canvas.closest(".planner-map-stage") ? dy : 0;
             centerViewport(drag.viewX - dx / transform.scale, drag.viewY - vertical / transform.scale);
         }
         redraw();
-    });
+    }
 
     function stopPointer(event) {
         if (!activePointers.delete(event.pointerId)) return;
         const finished = drag;
         drag = null;
+        if (event.type === "pointerup" && !finished && activePointers.size === 1) {
+            // A finger remaining after pinch starts a continuation from the
+            // new viewport. Its eventual release is never treated as a tap.
+            const point = activePointers.values().next().value;
+            drag = {
+                ...point, viewX: viewport.x, viewY: viewport.y, drawing: editor && editor.drawing(),
+                moved: true, draft: null, handle: -1,
+            };
+        }
         if (finished && finished.preview) redraw();
         rememberViewport();
         return finished;
@@ -672,6 +703,9 @@ if (context) {
     canvas.addEventListener("pointercancel", stopPointer);
     canvas.addEventListener("lostpointercapture", stopPointer);
     canvas.addEventListener("pointerup", (event) => {
+        if (activePointers.has(event.pointerId) && activePointers.size === 1 && transform) {
+            moveDrag(event.clientX, event.clientY);
+        }
         const finished = stopPointer(event);
         if (!finished || !transform) return;
         if (finished.preview) {

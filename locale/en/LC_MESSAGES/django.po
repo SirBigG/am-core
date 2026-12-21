@@ -3678,3 +3678,6 @@ msgstr "No photo"
 
 msgid "Фото не завантажилося"
 msgstr "Photo could not be loaded"
+
+msgid "Налаштування грядки"
+msgstr "Bed settings"
