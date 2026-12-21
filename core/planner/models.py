@@ -65,6 +65,7 @@ class Plot(models.Model):
     )
     archived = models.BooleanField(default=False)
     revision = models.PositiveIntegerField(default=0)
+    request_id = models.UUIDField(null=True, blank=True, editable=False, unique=True)
 
     class Meta:
         ordering = ["name", "pk"]
@@ -93,6 +94,7 @@ class Zone(models.Model):
     geometry = models.JSONField()
     revision = models.PositiveIntegerField(default=0)
     archived = models.BooleanField(default=False)
+    request_id = models.UUIDField(null=True, blank=True, editable=False, unique=True)
 
     class Meta:
         ordering = ["name", "pk"]
@@ -197,6 +199,7 @@ class StockStore(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
     name = models.CharField(_("Назва сховища"), max_length=120)
     farms = models.ManyToManyField(Farm, through="StockConnection", related_name="stock_stores")
+    request_id = models.UUIDField(null=True, blank=True, editable=False, unique=True)
 
     class Meta:
         ordering = ["name", "pk"]

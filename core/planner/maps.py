@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .access import GEOMETRY_ROLES, OWNER, farm_view
+from .creation import creation_replay
 from .geometry import area, bounds, occupancy_after
 from .map_forms import MapArchiveForm, MapDateForm, PlotForm, ZoneForm
 from .models import Plot, WorkTask, Zone
@@ -182,7 +183,13 @@ def plot_map(request, farm, role, plot_id):
 def plot_edit(request, farm, role, plot_id=None):
     plot = get_object_or_404(farm.plots, pk=plot_id, archived=False) if plot_id else Plot(farm=farm)
     form = PlotForm(request.POST if request.method == "POST" else None, instance=plot)
+    if not plot_id:
+        replay = creation_replay(form, farm.plots, user=request.user, farm=farm, operation="plot")
+        if replay:
+            return redirect("planner:map", farm_id=farm.pk, plot_id=replay.pk)
     if request.method == "POST" and form.is_valid():
+        if not plot_id:
+            plot.request_id = form.cleaned_data["submission"]
         form.save()
         return redirect("planner:map", farm_id=farm.pk, plot_id=plot.pk)
     return page(
@@ -207,7 +214,13 @@ def zone_edit(request, farm, role, plot_id, zone_id=None):
     selected_on = date_form.cleaned_data["on"] if date_form.is_valid() else None
     selected_zone = find_selected_zone(zones, parameters)
     back_url = plot_map_url(plot, on=selected_on, zone_id=selected_zone.pk if selected_zone else None)
+    if not zone_id:
+        replay = creation_replay(form, plot.zones, user=request.user, farm=farm, operation="zone", plot=plot)
+        if replay:
+            return redirect(plot_map_url(plot, on=selected_on, zone_id=replay.pk))
     if request.method == "POST" and form.is_valid():
+        if not zone_id:
+            zone.request_id = form.cleaned_data["submission"]
         form.save()
         return redirect(plot_map_url(plot, on=selected_on, zone_id=zone.pk))
     return page(

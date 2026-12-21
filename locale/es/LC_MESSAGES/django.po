@@ -3279,3 +3279,12 @@ msgstr "Actualizada"
 
 msgid "Потребує звірки"
 msgstr "Requiere revisión"
+
+msgid "Без логотипа"
+msgstr "Sin logotipo"
+
+msgid "Без фото"
+msgstr "Sin foto"
+
+msgid "Фото не завантажилося"
+msgstr "No se pudo cargar la foto"

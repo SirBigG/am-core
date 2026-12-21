@@ -120,8 +120,9 @@ function initialize(root = document) {
             const showFallback = () => {
                 element.hidden = true;
                 if (media && element.alt) {
+                    const fallback = media.querySelector('.ag-media__fallback')?.textContent.trim();
                     media.setAttribute('role', 'img');
-                    media.setAttribute('aria-label', `${element.alt}. Зображення не завантажилося.`);
+                    media.setAttribute('aria-label', [element.alt, fallback].filter(Boolean).join('. '));
                 }
             };
             element.addEventListener('error', showFallback);

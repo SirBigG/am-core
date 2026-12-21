@@ -56,18 +56,17 @@ class MarketTests(TestCase):
                     self.assertEqual(
                         page.xpath('normalize-space(//header[@class="am-market__hero"]//h1)'), "Спільна шапка"
                     )
-                    tabs = page.xpath('//nav[@class="site-segmented-control"]/a')
+                    tabs = page.xpath('//nav[@class="ag-nav"]/a')
                     self.assertEqual([link.get("href") for link in tabs], tab_urls)
                     self.assertEqual([link.text_content().strip() for link in tabs], labels)
                     self.assertEqual([link.get("href") for link in tabs if link.get("aria-current") == "page"], [url])
-                    self.assertEqual([link.get("href") for link in tabs if "is-active" in link.classes], [url])
                     if url == companies_url:
                         self.assertEqual(page.xpath('normalize-space(//h2[@id="market-companies-title"])'), labels[1])
 
     def test_market_category_companies_tab_preserves_category_filter(self):
         response = self.client.get(f"/agromarket/category/{self.category.slug}/")
         page = html.fromstring(response.content)
-        companies_url = page.xpath('//nav[@class="site-segmented-control"]/a[2]/@href')[0]
+        companies_url = page.xpath('//nav[@class="ag-nav"]/a[2]/@href')[0]
         self.assertEqual(companies_url, f"/companies/?category={self.category.slug}")
         directory = self.client.get(companies_url)
         self.assertEqual(list(directory.context["companies"]), [self.company])

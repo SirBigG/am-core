@@ -43,7 +43,7 @@ class CompanyListView(PaginatedCanonicalMixin, ListView):
                 queryset = queryset.filter(products__category__slug=category, products__active=True)
         if region:
             queryset = queryset.filter(location__region__slug=region)
-        return queryset.distinct().order_by("name", "pk")
+        return queryset.select_related("location__region").distinct().order_by("name", "pk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

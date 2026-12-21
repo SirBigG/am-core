@@ -16,23 +16,24 @@
 {% block page_header %}
     <div class="row align-items-center justify-content-lg-center g-2 mt-3 mb-2">
         <div class="col col-lg-6">
-            <h1 class="h4 text-break mb-0">{% translate "Оголошення" %}</h1>
+            <h1 class="ag-title text-break">{% translate "Оголошення" %}</h1>
         </div>
         <div class="col-auto col-lg-2">
             <a href="{% url 'adverts:adverts-create' %}"
-               class="btn btn-success btn-sm"><i class="icon-plus" aria-hidden="true"></i> {% translate "Оголошення" %}</a>
+               class="ag-btn ag-btn--primary ag-btn--small"><i class="icon-plus" aria-hidden="true"></i> {% translate "Оголошення" %}</a>
         </div>
     </div>
 {% endblock page_header %}
 {% block content %}
-    <details class="mb-3">
-        <summary class="btn btn-outline-success">{% translate "Фільтр" %}{% if selected_category %} · {{ selected_category.display_name }}{% endif %}</summary>
+    <details class="ag-disclosure mb-3"
+             {% if request.GET.category %} open{% endif %}>
+        <summary class="text-break">{% translate "Фільтр" %}{% if selected_category %} · {{ selected_category.display_name }}{% endif %}</summary>
         <form method="get"
               action="{% url 'adverts:list' %}"
-              class="d-flex flex-wrap align-items-end gap-2 mt-3 p-3 border rounded bg-white">
-            <div>
-                <label for="advert-category" class="site-form-label mb-1">{% translate "Категорія" %}</label>
-                <select id="advert-category" name="category" class="form-select">
+              class="ag-disclosure__body ag-search">
+            <div class="ag-field">
+                <label for="advert-category" class="ag-label">{% translate "Категорія" %}</label>
+                <select id="advert-category" name="category" class="ag-select">
                     <option value="">{% translate "Усі категорії" %}</option>
                     {% for category in advert_categories %}
                         <option value="{{ category.slug }}"
@@ -40,22 +41,24 @@
                     {% endfor %}
                 </select>
             </div>
-            <button type="submit" class="btn btn-success">{% translate "Показати" %}</button>
+            <button type="submit" class="ag-btn ag-btn--primary">{% translate "Показати" %}</button>
             {% if request.GET.category %}
-                <a class="btn btn-outline-success" href="{% url 'adverts:list' %}">{% translate "Скинути" %}</a>
+                <a class="ag-btn ag-btn--secondary" href="{% url 'adverts:list' %}">{% translate "Скинути" %}</a>
             {% endif %}
         </form>
     </details>
     {% if object_list %}
         {% include "adverts/helpers/object_list.html" %}
     {% else %}
-        <p>
-            {% if request.GET.category %}
-                {% translate "У цій категорії поки немає активних оголошень." %}
-            {% else %}
-                {% translate "Активних оголошень поки немає." %}
-            {% endif %}
-        </p>
+        <div class="ag-empty">
+            <p>
+                {% if request.GET.category %}
+                    {% translate "У цій категорії поки немає активних оголошень." %}
+                {% else %}
+                    {% translate "Активних оголошень поки немає." %}
+                {% endif %}
+            </p>
+        </div>
     {% endif %}
-    {% include "helpers/pagination_short.html" %}
+    {% include "helpers/ag_pagination_short.html" %}
 {% endblock content %}

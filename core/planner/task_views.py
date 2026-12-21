@@ -1,15 +1,16 @@
 from datetime import timedelta
 
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from .access import WORK_ROLES, farm_view
+from .geometry import occupancy_after
 from .growing_views import apply_fact_form, event_list
 from .maps import farm_today
-from .models import Planting, TaskSeries, WorkTask
+from .models import Placement, Planting, TaskSeries, WorkTask
 from .recurrence import materialize_series, restart_after_skip
 from .task_forms import CalendarFilter, TaskForm, TaskSeriesForm
 from .tasks import OPEN_STATES
@@ -149,8 +150,19 @@ def calendar(request, farm, role):
             days[event.happened_on]["facts"].append(event)
         for planting in farm.plantings.filter(planned_on__gte=start, planned_on__lt=end).exclude(status="cancelled"):
             days[planting.planned_on]["plantings"].append(planting)
-        forecast = farm.plantings.filter(placements__estimated_end__gte=start, placements__estimated_end__lt=end)
-        forecasts = forecast.values_list("pk", "title", "placements__estimated_end").distinct()
+        forecasts = (
+            Placement.objects.filter(
+                occupancy_after(today),
+                Q(ends_on__isnull=True) | Q(estimated_end__lte=F("ends_on")),
+                planting__farm=farm,
+                planting__status__in=(Planting.Status.PLANNED, Planting.Status.ACTIVE),
+                estimated_end__gte=start,
+                estimated_end__lt=end,
+            )
+            .order_by("planting__title", "planting_id", "estimated_end")
+            .values_list("planting_id", "planting__title", "estimated_end")
+            .distinct()
+        )
         for pk, title, estimate in forecasts:
             days[estimate]["forecasts"].append((pk, title))
     return page(

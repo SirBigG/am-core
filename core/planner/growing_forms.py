@@ -132,6 +132,8 @@ class FactForm(PlannerForm):
                 self.fields["unit"].initial = task.quantity_unit
         if not planting or correction or kind not in (None, *START_KINDS, FACT_KIND.TRANSPLANT):
             self.fields.pop("allow_overlap")
+        if not planting or correction or kind not in (None, FACT_KIND.TRANSPLANT):
+            self.fields.pop("whole_part")
         self.stock_fields = []
         if kind != FACT_KIND.FINISH:
             self.fields.pop("stop_work")
@@ -178,6 +180,21 @@ class FactForm(PlannerForm):
         if kind is not None:
             self.fields["kind"].initial = kind
             self.fields["kind"].disabled = True
+        elif self.fields["kind"].choices:
+            self.fields["kind"].initial = self.fields["kind"].choices[0][0]
+
+        # A selectable action uses the same fields as the corresponding fixed-action
+        # form. Render the relevant controls initially, then follow changes on the
+        # client; clean() independently enforces the action on the server.
+        if kind is None:
+            for name, kinds in (
+                ("whole_part", (FACT_KIND.TRANSPLANT,)),
+                ("allow_overlap", (*START_KINDS, FACT_KIND.TRANSPLANT)),
+            ):
+                if name in self.fields:
+                    field = self.fields[name]
+                    field.fact_kinds = " ".join(kinds)
+                    field.fact_hidden = self["kind"].value() not in kinds
 
     def clean_task_revision(self):
         revision = self.cleaned_data["task_revision"]
@@ -207,6 +224,10 @@ class FactForm(PlannerForm):
     def clean(self):
         data = super().clean()
         kind, happened = data.get("kind"), data.get("happened_on")
+        if kind != FACT_KIND.TRANSPLANT:
+            data.pop("whole_part", None)
+        if kind not in (*START_KINDS, FACT_KIND.TRANSPLANT):
+            data.pop("allow_overlap", None)
         if happened and happened > self.today:
             self.add_error("happened_on", _("Фактична дата не може бути в майбутньому."))
         if kind in (FACT_KIND.FINISH, FACT_KIND.CORRECT) and not data.get("note"):

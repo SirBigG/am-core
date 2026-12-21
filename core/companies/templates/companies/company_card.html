@@ -1,25 +1,33 @@
 {% load i18n %}
-<article class="site-list-card site-list-card--text-only site-company-card">
-    <div class="site-list-card__body">
-        <header class="site-company-card__header">
-            {% if company.logo %}
-                <img src="{{ company.logo.url }}"
-                     alt=""
-                     width="56"
-                     height="56"
-                     loading="lazy"
-                     class="site-company-card__logo">
-            {% endif %}
-            <h3 class="site-list-card__title">
-                <a class="site-list-card__title-link"
-                   href="{{ company.get_absolute_url }}">{{ company.name }}</a>
-            </h3>
-        </header>
-        {% if company.description %}
-            <p class="site-list-card__text">{{ company.description|striptags|truncatechars:160 }}</p>
+<article class="ag-card ag-content-card ag-content-card--company"
+         aria-labelledby="company-title-{{ company.pk }}">
+    <div class="ag-media ag-media--square ag-media--contain">
+        {% if company.logo %}
+            <span class="ag-media__fallback" aria-hidden="true">{% translate "Без логотипа" %}</span>
+            <img data-ag-image
+                 src="{{ company.logo.url }}"
+                 alt=""
+                 width="128"
+                 height="128"
+                 loading="lazy"
+                 decoding="async">
+        {% else %}
+            <span class="ag-media__fallback">{% translate "Без логотипа" %}</span>
         {% endif %}
-        <div class="site-list-card__actions">
-            <a class="site-list-card__link" href="{{ company.get_absolute_url }}">{% translate "Докладніше" %}</a>
-        </div>
+    </div>
+    <div class="ag-content-card__body">
+        <h3 class="ag-card-title" id="company-title-{{ company.pk }}">
+            <a class="ag-content-card__title-link"
+               href="{{ company.get_absolute_url }}">{{ company.name }}</a>
+        </h3>
+        <p class="ag-caption text-break">{{ company.location.region }}</p>
+        {% if company.description %}
+            <p class="ag-text text-break">{{ company.description|striptags|truncatechars:160 }}</p>
+        {% endif %}
+    </div>
+    <div class="ag-content-card__actions">
+        <a class="ag-btn ag-btn--text"
+           href="{{ company.get_absolute_url }}"
+           aria-label="{% translate 'Докладніше' %} · {{ company.name }}">{% translate "Докладніше" %}</a>
     </div>
 </article>

@@ -83,7 +83,15 @@ class PlannerMapContextTests(TestCase):
         }
         for shape, coordinates in outlines.items():
             with self.subTest(shape=shape):
-                result = self.client.post(create, {"name": shape, "shape": shape, "coordinates": coordinates})
+                result = self.client.post(
+                    create,
+                    {
+                        "name": shape,
+                        "shape": shape,
+                        "coordinates": coordinates,
+                        "submission": self.client.get(create).context["form"]["submission"].value(),
+                    },
+                )
                 self.assertEqual(result.status_code, 302)
                 created = self.plot.zones.get(name=shape)
                 self.assertEqual(created.geometry["shape"], shape)
@@ -110,7 +118,12 @@ class PlannerMapContextTests(TestCase):
 
     def test_zone_parent_and_geometry_validation_respect_farm_boundaries(self):
         create = reverse("planner:zone-create", args=[self.farm.pk, self.plot.pk], query=self.query)
-        data = {"name": "Тест", "shape": "polygon", "coordinates": "1; 1\n5; 5\n1; 5\n5; 1"}
+        data = {
+            "name": "Тест",
+            "shape": "polygon",
+            "coordinates": "1; 1\n5; 5\n1; 5\n5; 1",
+            "submission": self.client.get(create).context["form"]["submission"].value(),
+        }
         self.assertTrue(self.client.post(create, data).context["form"].has_error("coordinates"))
         data.update(shape="circle", coordinates="8; 8\n10; 8", parent=self.zone.pk)
         self.assertTrue(self.client.post(create, data).context["form"].has_error("coordinates"))

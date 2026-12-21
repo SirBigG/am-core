@@ -21,39 +21,43 @@
                 <h2 id="market-companies-title">{% translate "Компанії" %}</h2>
                 <p>{% blocktranslate with count=paginator.count %}Компаній: {{ count }}{% endblocktranslate %}</p>
             </div>
-            <form method="get" class="site-content-section site-filter-grid mb-3">
+            <form method="get" class="ag-section ag-section--compact ag-search mb-3">
                 {% if request.GET.hub %}<input type="hidden" name="hub" value="{{ request.GET.hub }}">{% endif %}
-                <label class="site-form-label">
-                    {% translate "Категорія" %}
-                    <select name="category" class="form-select">
+                <div class="ag-field">
+                    <label class="ag-label" for="company-category">{% translate "Категорія" %}</label>
+                    <select id="company-category" name="category" class="ag-select">
                         <option value="">{% translate "Усі категорії" %}</option>
                         {% for item in company_categories %}
                             <option value="{{ item.slug }}"
                                     {% if request.GET.category == item.slug %}selected{% endif %}>{{ item.display_value }}</option>
                         {% endfor %}
                     </select>
-                </label>
-                <label class="site-form-label">
-                    {% translate "Регіон" %}
-                    <select name="region" class="form-select">
+                </div>
+                <div class="ag-field">
+                    <label class="ag-label" for="company-region">{% translate "Регіон" %}</label>
+                    <select id="company-region" name="region" class="ag-select">
                         <option value="">{% translate "Усі регіони" %}</option>
                         {% for item in company_regions %}
                             <option value="{{ item.slug }}"
                                     {% if request.GET.region == item.slug %}selected{% endif %}>{{ item.value }}</option>
                         {% endfor %}
                     </select>
-                </label>
-                <button type="submit" class="btn btn-success align-self-end">{% translate "Показати" %}</button>
+                </div>
+                <button type="submit" class="ag-btn ag-btn--primary">{% translate "Показати" %}</button>
                 <a href="{% url 'companies:list' %}{% if request.GET.hub %}?hub={{ request.GET.hub|urlencode }}{% endif %}"
-                   class="align-self-end">{% translate "Скинути" %}</a>
+                   class="ag-btn ag-btn--secondary">{% translate "Скинути" %}</a>
             </form>
-            <div class="site-card-list site-company-grid">
-                {% for company in companies %}
-                    {% include "companies/company_card.html" with company=company only %}
-                {% empty %}
-                    <div class="am-state">{% translate "Компанії не знайдено." %}</div>
-                {% endfor %}
-            </div>
+            {% if companies %}
+                <div class="ag-grid">
+                    {% for company in companies %}
+                        {% include "companies/company_card.html" with company=company only %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="ag-empty">
+                    <p>{% translate "Компанії не знайдено." %}</p>
+                </div>
+            {% endif %}
             {% include "companies/market_pagination.html" %}
         </section>
     </div>

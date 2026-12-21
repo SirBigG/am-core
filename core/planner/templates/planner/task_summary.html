@@ -1,5 +1,6 @@
 {% load i18n %}
-<a href="{% url 'planner:task' farm.pk task.pk %}">{{ task.title }}</a>
+<a class="ag-btn ag-btn--text planner-summary-link"
+   href="{% url 'planner:task' farm.pk task.pk %}">{{ task.title }}</a>
 <div>
     {{ task.get_status_display }}{% if task.due_on %} · {{ task.due_on }}{% endif %}
     {% if task.due_on and today and task.due_on < today and task.status == "open" or task.due_on and today and task.due_on < today and task.status == "partial" %}
