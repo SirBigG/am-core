@@ -10,7 +10,7 @@ from PIL import Image
 
 from core.adverts.models import Advert, AdvertImage, get_advert_max_photos
 from core.adverts.views import AdvertListView
-from core.utils.tests.factories import CategoryFactory, UserFactory
+from core.utils.tests.factories import CategoryFactory, LocationFactory, UserFactory
 from core.utils.tests.utils import make_image
 
 
@@ -138,12 +138,18 @@ class TestAdvertFormView(TestCase):
         # test that advert was created
         self.assertEqual(Advert.objects.filter(user_id=user.pk).count(), 1)
 
-    def test_list_does_not_show_no_photo_placeholder(self):
-        Advert.objects.create(title="test", description="test", price=100, contact="test")
+    def test_list_uses_design_system_placeholder_without_photo(self):
+        advert = Advert.objects.create(title="Довга" * 60, description="test", price=100, contact="test")
         response = self.client.get("/adverts/")
         self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertContains(response, "test")
-        self.assertNotContains(response, "Без фото")
+        document = html.fromstring(response.content)
+        card = document.xpath(f'//article[@aria-labelledby="advert-title-{advert.pk}"]')[0]
+        self.assertTrue({"ag-card", "ag-content-card"}.issubset(card.classes))
+        self.assertEqual(card.xpath("normalize-space(.//h2)"), advert.title)
+        self.assertEqual(card.xpath('.//span[@class="ag-media__fallback"]/text()'), ["Без фото"])
+        self.assertFalse(card.xpath(".//img"))
+        self.assertEqual(card.xpath(".//a/@href"), [advert.get_absolute_url()] * 2)
+        self.assertTrue(card.xpath('.//p[@class="ag-content-card__price"]'))
 
     def test_homepage_handles_advert_without_photo(self):
         Advert.objects.create(title="test", description="test", price=100, contact="test")
@@ -153,7 +159,7 @@ class TestAdvertFormView(TestCase):
 
     @override_settings(USE_IMGPROXY=False)
     def test_list_uses_original_advert_image_when_imgproxy_disabled(self):
-        Advert.objects.create(
+        advert = Advert.objects.create(
             title="test",
             description="test",
             price=100,
@@ -166,6 +172,10 @@ class TestAdvertFormView(TestCase):
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertContains(response, 'src="/media/adverts/images/')
         self.assertNotContains(response, "/imgproxy/")
+        card = html.fromstring(response.content).xpath(f'//article[@aria-labelledby="advert-title-{advert.pk}"]')[0]
+        self.assertEqual(card.xpath('.//div[@class="ag-media"]/img[@data-ag-image]/@alt'), [advert.title])
+        self.assertEqual(card.xpath('.//span[@class="ag-media__fallback"]/@aria-hidden'), ["true"])
+        self.assertEqual(card.xpath(".//a/@href"), [advert.get_absolute_url()] * 3)
 
     @override_settings(
         USE_IMGPROXY=True,
@@ -205,11 +215,57 @@ class TestAdvertFormView(TestCase):
         (gallery_trigger,) = document.xpath(f'//a[@data-advert-gallery-main="{advert.id}"]')
         self.assertIn("js-smartPhoto", gallery_trigger.classes)
         self.assertNotEqual(gallery_trigger.get("tabindex"), "-1")
+        self.assertEqual(
+            gallery_trigger.xpath('./div[contains(@class, "ag-media")]/img[@data-ag-image]/@alt'), [advert.title]
+        )
+        self.assertEqual(gallery_trigger.xpath('.//span[@class="ag-media__fallback"]/@aria-hidden'), ["true"])
         self.assertContains(response, 'class="advert-detail__lightbox-items" aria-hidden="true" hidden')
         self.assertContains(response, f'data-group="advert-{advert.id}"', count=2)
         self.assertNotContains(response, "2 фото")
         self.assertNotContains(response, 'class="advert-detail__thumb js-smartPhoto"')
         self.assertNotContains(response, 'target="_blank" rel="noopener"')
+
+    @override_settings(USE_IMGPROXY=False)
+    def test_detail_uses_system_sections_and_missing_photo_fallback(self):
+        advert = Advert.objects.create(
+            title="Довга" * 20,
+            description="<p>Опис пропозиції</p>",
+            price=100,
+            author="Автор оголошення",
+            contact="Контакт продавця",
+            location=LocationFactory(value="Місце пропозиції"),
+        )
+        response = self.client.get(advert.get_absolute_url())
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        document = html.fromstring(response.content)
+        self.assertEqual(document.xpath('//h1[contains(@class,"ag-title")]/text()'), [advert.title])
+        self.assertTrue(document.xpath('//p[contains(@class,"ag-content-card__price")]'))
+        self.assertContains(response, "Статус оголошення: Активне")
+        self.assertTrue(document.xpath('//p[contains(@class,"ag-notice")]'))
+        (contacts,) = document.xpath('//section[@aria-labelledby="advert-contacts"]')
+        self.assertIn("ag-section", contacts.classes)
+        self.assertEqual(contacts.xpath('.//span[@class="ag-media__fallback"]/text()'), ["Без фото"])
+        self.assertEqual(
+            [value.strip() for value in contacts.xpath('.//dd[contains(@class,"ag-data__value")]/text()')],
+            [advert.author, advert.contact, str(advert.location)],
+        )
+        self.assertFalse(contacts.xpath(".//a[@data-advert-gallery-main]"))
+        self.assertTrue(document.xpath('//a[contains(@class,"ag-btn")][@target="Share-in-facebook"]'))
+        self.assertContains(response, "Опис пропозиції")
+
+    @override_settings(USE_IMGPROXY=False)
+    def test_detail_broken_photo_url_keeps_accessible_gallery_trigger_and_fallback(self):
+        advert = Advert.objects.create(title="Оголошення", description="test", contact="test")
+        # A legacy image reference can outlive its storage object.
+        Advert.objects.filter(pk=advert.pk).update(image="adverts/images/missing.jpg")
+        response = self.client.get(advert.get_absolute_url())
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        document = html.fromstring(response.content)
+        (trigger,) = document.xpath("//a[@data-advert-gallery-main]")
+        self.assertEqual(trigger.get("data-group"), f"advert-{advert.pk}")
+        self.assertEqual(trigger.xpath(".//img[@data-ag-image]/@alt"), [advert.title])
+        self.assertEqual(trigger.xpath('.//span[@class="ag-media__fallback"]/text()'), ["Фото не завантажилося"])
+        self.assertIn("missing.jpg", trigger.get("href"))
 
     def test_detail_increments_view_count(self):
         advert = Advert.objects.create(title="test", description="test", price=100, contact="test", views=3)
@@ -286,6 +342,16 @@ class PublicAdvertTests(TestCase):
         facet = self.client.get("/adverts/?category=kury&page=2")
         self.assertContains(facet, '<link rel="canonical" href="https://agromega.in.ua/adverts/">', html=True)
         self.assertContains(facet, '<meta name="robots" content="noindex,follow">', html=True)
+        document = html.fromstring(facet.content)
+        self.assertTrue(document.xpath('//details[contains(@class, "ag-disclosure")][@open]'))
+        self.assertEqual(document.xpath('//select[@id="advert-category"]/@class'), ["ag-select"])
+        self.assertEqual(document.xpath('//select[@id="advert-category"]/option[@selected]/@value'), [category.slug])
+        self.assertEqual(
+            document.xpath('//ul[@class="ag-pagination"]//a[@rel="prev"]/@href'), ["?category=kury&page=1"]
+        )
+        self.assertEqual(
+            document.xpath('//ul[@class="ag-pagination"]//a[@rel="next"]/@href'), ["?category=kury&page=3"]
+        )
 
 
 @override_settings(

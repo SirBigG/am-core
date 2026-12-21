@@ -13,10 +13,10 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from core.planner.maps import farm_today
-from core.planner.models import Farm, Plot, Zone
+from core.planner.models import Farm, Planting, Plot, Zone
 
 
 @skipUnless(
@@ -111,6 +111,10 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         link.send_keys(Keys.ENTER)
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone a.ag-btn--primary")).click()
         note = wait.until(lambda web: web.find_element(By.ID, "id_note"))
+        for kind in ("water", "inspect", "note", "water"):
+            Select(driver.find_element(By.ID, "id_kind")).select_by_value(kind)
+            assert not driver.find_elements(By.ID, "id_whole_part")
+            assert not driver.find_elements(By.ID, "id_allow_overlap")
         note.send_keys("Перевірка з телефону")
         submit = driver.find_element(By.CSS_SELECTOR, "button[type='submit']")
         assert submit.is_enabled()
@@ -137,9 +141,35 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         driver.set_window_size(1320, 900)
         driver.get(href)
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "canvas").rect["width"] > 500)
+        driver.get(f"{href}?zone={zone.pk}#selected-zone")
+        wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "#selected-zone a.ag-btn--primary")).click()
+        wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-planner-fact-dialog][open]").is_displayed())
+        for kind in ("water", "inspect", "note"):
+            Select(driver.find_element(By.ID, "id_kind")).select_by_value(kind)
+            assert not driver.find_elements(By.ID, "id_whole_part")
+            assert not driver.find_elements(By.ID, "id_allow_overlap")
         print(
             "Planner Firefox: mobile keyboard selection, error recovery, retained map context, desktop canvas passed."
         )
+
+    def test_selectable_planting_fact_fields_follow_kind(self):
+        user = get_user_model().objects.create_user("browser-fact-kind@example.test")
+        farm = Farm.objects.create(owner=user, name="Город")
+        planting = farm.plantings.create(title="Розсада", crop_name="Огірок", status=Planting.Status.ACTIVE)
+        driver = self.authenticated_browser(user)
+        driver.set_window_size(390, 810)
+        driver.get(self.live_server_url + reverse("planner:planting-fact", args=[farm.pk, planting.pk]))
+        wait = WebDriverWait(driver, 10)
+        kind = Select(wait.until(lambda web: web.find_element(By.ID, "id_kind")))
+        whole = driver.find_element(By.ID, "id_whole_part")
+        overlap = driver.find_element(By.ID, "id_allow_overlap")
+        for action in ("water", "transplant", "inspect", "transplant", "note"):
+            kind.select_by_value(action)
+            visible = action == "transplant"
+            assert whole.is_displayed() == visible
+            assert whole.is_enabled() == visible
+            assert overlap.is_displayed() == visible
+            assert overlap.is_enabled() == visible
 
     def test_zone_edit_keeps_selected_map_and_viewport_at_both_widths(self):
         user = get_user_model().objects.create_user("browser-map@example.test")

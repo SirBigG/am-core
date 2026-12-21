@@ -1,0 +1,19 @@
+{% load i18n %}
+{% if page_obj.has_other_pages %}
+    <nav class="my-4" aria-label="{% translate 'Сторінки результатів' %}">
+        <ul class="ag-pagination">
+            {% if page_obj.has_previous %}
+                <li>
+                    <a href="{% querystring page=page_obj.previous_page_number %}"
+                       rel="prev">{% translate "Попередня" %}</a>
+                </li>
+            {% endif %}
+            <li><span aria-current="page">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li>
+                    <a href="{% querystring page=page_obj.next_page_number %}" rel="next">{% translate "Наступна" %}</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

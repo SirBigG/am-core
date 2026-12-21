@@ -16,7 +16,45 @@ document.querySelectorAll("form[data-planner-edit]").forEach((form) => {
     form.addEventListener("submit", () => {
         window.removeEventListener("beforeunload", beforeUnload);
     });
+    if (form.querySelector("[data-creation-submission]")) {
+        const submit = form.querySelector("button[type=submit]");
+        let retryTimer;
+        const enableSubmit = () => {
+            clearTimeout(retryTimer);
+            submit.disabled = false;
+            submit.removeAttribute("aria-busy");
+        };
+        form.addEventListener("submit", (event) => {
+            if (submit.disabled) {
+                event.preventDefault();
+                return;
+            }
+            if (event.defaultPrevented) return;
+            submit.disabled = true;
+            submit.setAttribute("aria-busy", "true");
+            // If navigation stalls, retry the same durable intent from this page.
+            retryTimer = setTimeout(enableSubmit, 15000);
+        });
+        window.addEventListener("pageshow", enableSubmit);
+    }
 });
+
+function initializeFactFields(root) {
+    root.querySelectorAll("[data-planner-fact-content] form").forEach((form) => {
+        const kind = form.elements.namedItem("kind");
+        const fields = form.querySelectorAll("[data-fact-kinds]");
+        const update = () => fields.forEach((field) => {
+            const visible = field.dataset.factKinds.split(" ").includes(kind.value);
+            field.hidden = !visible;
+            field.classList.toggle("d-none", !visible);
+            field.querySelectorAll("input").forEach((input) => { input.disabled = !visible; });
+        });
+        kind.addEventListener("change", update);
+        update();
+    });
+}
+
+initializeFactFields(document);
 
 const factDialog = document.querySelector("[data-planner-fact-dialog]");
 if (factDialog && window.AgroMegaUI) {
@@ -43,6 +81,7 @@ if (factDialog && window.AgroMegaUI) {
         heading.textContent = fragment.dataset.title;
         body.replaceChildren(fragment);
         window.AgroMegaUI.initialize(body);
+        initializeFactFields(body);
     }
 
     document.addEventListener("click", async (event) => {

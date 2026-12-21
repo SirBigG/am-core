@@ -1,47 +1,54 @@
 {% load i18n post_extras %}
-<div class="site-card-list">
+<div class="ag-grid">
     {% for advert in object_list %}
         {% with image_url=advert.primary_image_url advert_url=advert.get_absolute_url %}
-            <article class="site-list-card{% if not image_url %} site-list-card--text-only{% endif %}">
+            <article class="ag-card ag-content-card"
+                     aria-labelledby="advert-title-{{ advert.pk }}">
                 {% if image_url %}
-                    <a class="site-list-card__media"
+                    <a class="ag-content-card__title-link"
                        href="{{ advert_url }}"
                        aria-label="{{ advert.title }}">
-                        <img src="{% imgproxy_url image_url 350 260 %}"
-                             alt="{{ advert.title }}"
-                             width="350"
-                             height="260"
-                             class="site-list-card__image">
+                        <div class="ag-media">
+                            <span class="ag-media__fallback" aria-hidden="true">{% translate "Фото не завантажилося" %}</span>
+                            <img data-ag-image
+                                 src="{% imgproxy_url image_url 350 260 %}"
+                                 alt="{{ advert.title }}"
+                                 width="350"
+                                 height="260"
+                                 {% if forloop.counter > 3 %}loading="lazy"{% endif %}
+                                 decoding="async">
+                        </div>
                     </a>
+                {% else %}
+                    <div class="ag-media"><span class="ag-media__fallback">{% translate "Без фото" %}</span></div>
                 {% endif %}
-                <div class="site-list-card__body">
-                    <h2 class="site-list-card__title text-break">
-                        <a class="site-list-card__title-link" href="{{ advert_url }}">{{ advert.title }}</a>
+                <div class="ag-content-card__body">
+                    <h2 class="ag-card-title" id="advert-title-{{ advert.pk }}">
+                        <a class="ag-content-card__title-link" href="{{ advert_url }}">{{ advert.title }}</a>
                     </h2>
                     {% if advert.price %}
-                        <p class="site-product-card__price">
+                        <p class="ag-content-card__price">
                             <span class="visually-hidden">{% translate "Ціна:" %}</span>
                             {% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}
                         </p>
                     {% endif %}
                     {% with excerpt=advert.description|striptags|truncatechars:160 %}
-                        {% if excerpt %}<p class="site-list-card__text text-break">{{ excerpt }}</p>{% endif %}
+                        {% if excerpt %}<p class="ag-text text-break">{{ excerpt }}</p>{% endif %}
                     {% endwith %}
-                    <ul class="site-list-card__meta"
+                    <ul class="ag-caption list-unstyled text-break"
                         aria-label="{% translate 'Дані оголошення' %}">
-                        {% if advert.author %}
-                            <li class="site-list-card__meta-item d-block text-break mw-100">{% translate "Автор:" %} {{ advert.author }}</li>
-                        {% endif %}
-                        <li class="site-list-card__meta-item d-block text-break mw-100">{% translate "Контакти:" %} {{ advert.contact }}</li>
-                        {% if advert.location %}
-                            <li class="site-list-card__meta-item d-block text-break mw-100">{% translate "Локація:" %} {{ advert.location }}</li>
-                        {% endif %}
+                        {% if advert.author %}<li>{% translate "Автор:" %} {{ advert.author }}</li>{% endif %}
+                        <li>{% translate "Контакти:" %} {{ advert.contact }}</li>
+                        {% if advert.location %}<li>{% translate "Локація:" %} {{ advert.location }}</li>{% endif %}
+                        <li>
+                            <time datetime="{{ advert.updated|date:'c' }}">{% translate "Оновлено:" %} {{ advert.updated|date:"d.m.Y" }}</time>
+                        </li>
                     </ul>
-                    <div class="site-list-card__actions">
-                        <a class="site-list-card__link"
-                           href="{{ advert_url }}"
-                           aria-label="{% translate 'Докладніше' %} · {{ advert.title }}">{% translate "Докладніше" %}</a>
-                    </div>
+                </div>
+                <div class="ag-content-card__actions">
+                    <a class="ag-btn ag-btn--text"
+                       href="{{ advert_url }}"
+                       aria-label="{% translate 'Докладніше' %} · {{ advert.title }}">{% translate "Докладніше" %}</a>
                 </div>
             </article>
         {% endwith %}

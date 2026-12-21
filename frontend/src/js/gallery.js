@@ -3,25 +3,82 @@ const SmartPhoto = require('smartphoto/js/smartphoto');
 
 function advertGalleryKeyboard(trigger) {
     // The label passes through both the template parser and HTML parsing.
-    const label = trigger.getAttribute('aria-label').replace(/[&"<>\\{}]/g, character =>
+    const escapeTemplate = value => value.replace(/[&"<>\\{}]/g, character =>
         `&#${character.codePointAt(0)};`
     );
+    const label = escapeTemplate(trigger.getAttribute('aria-label'));
+    const fallback = escapeTemplate(trigger.querySelector('.ag-media__fallback').textContent.trim());
 
     class AdvertGallery extends SmartPhoto {
+        _initPhoto() {
+            // A slide or neighbor can finish loading after the user closes the
+            // lightbox. The library's async callback must not reopen it.
+            if (this.closed) return;
+            super._initPhoto();
+        }
+
+        hidePhoto(direction) {
+            if (this.closed) return;
+            this.closed = true;
+            super.hidePhoto(direction);
+        }
+
+        async _loadItem(item) {
+            await super._loadItem(item);
+            if (!item.loaded) {
+                // SmartPhoto otherwise treats an unsuccessful request as an
+                // indefinitely pending slide and retries it on navigation.
+                item.failed = true;
+                item.loaded = true;
+            }
+        }
+
+        addAppearEffect(element, item) {
+            // A failed preview is replaced by the shared fallback. Its hidden
+            // image has no dimensions from which to animate the lightbox.
+            if (item.failed || !element.querySelector('img')?.offsetWidth) {
+                this.data.appear = true;
+                return;
+            }
+            super.addAppearEffect(element, item);
+        }
+
+        _doHideEffect(direction) {
+            // The library animates the current image before dispatching close;
+            // a terminal fallback (or loading slide) has no such image.
+            if (!this._getElementByQuery('.current .smartphoto-img')) return Promise.resolve();
+            return super._doHideEffect(direction);
+        }
+
         addTemplate(id, html) {
             // SmartPhoto reconciles the dialog's attributes on every render.
             const modalAttributes = `<!-- BEGIN hide:empty --> aria-modal="true" aria-label="${label}"<!-- END hide:empty -->`;
-            super.addTemplate(id, html.replace('role="dialog"', () => modalAttributes + ' role="dialog"'));
+            const failedSlide = `<!-- BEGIN failed:exist -->
+                <div class="ag-media position-absolute top-50 start-50 translate-middle w-50 text-wrap">
+                    <span class="ag-media__fallback" role="status">${fallback}</span>
+                </div><!-- END failed:exist -->`;
+            super.addTemplate(id, html
+                .replace('role="dialog"', () => modalAttributes + ' role="dialog"')
+                .replace('<!-- BEGIN processed:exist -->', () => failedSlide + '<!-- BEGIN processed:exist --><!-- BEGIN failed:empty -->')
+                .replace('<!-- END processed:exist -->', '<!-- END failed:empty --><!-- END processed:exist -->'));
         }
     }
 
     const gallery = new AdvertGallery('.js-smartPhoto');
     let dialog;
     let background = [];
+    let opening = false;
     let closing = false;
     let scrollPosition;
 
-    trigger.addEventListener('click', () => {
+    trigger.addEventListener('click', event => {
+        if (opening || dialog || closing) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
+        opening = true;
+        gallery.closed = false;
         scrollPosition = [window.scrollX, window.scrollY];
     }, true);
 
@@ -53,7 +110,7 @@ function advertGalleryKeyboard(trigger) {
         // listener sees them, so desktop navigation doesn't run twice.
         event.preventDefault();
         event.stopPropagation();
-        if (closing) return;
+        if (closing || gallery.closed) return;
 
         if (key === 'Escape') {
             closing = true;
@@ -68,6 +125,8 @@ function advertGalleryKeyboard(trigger) {
     }
 
     gallery.on('open', event => {
+        opening = false;
+        if (gallery.closed) return;
         if (dialog) return;
         if (!scrollPosition) scrollPosition = [window.scrollX, window.scrollY];
         dialog = event.currentTarget;
@@ -86,6 +145,7 @@ function advertGalleryKeyboard(trigger) {
     });
 
     gallery.on('close', () => {
+        opening = false;
         if (!dialog) return;
         document.removeEventListener('keydown', handleKey, true);
         background.forEach(element => { element.inert = false; });

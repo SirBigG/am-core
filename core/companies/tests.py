@@ -12,6 +12,7 @@ from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from lxml import html
 
 from core.companies.admin import LinkAdmin
 from core.companies.forms import CompanyForm, LinkForm
@@ -220,14 +221,34 @@ class CompanyPublicViewTests(TestCase):
         self.assertTemplateUsed(response, "companies/list.html")
         self.assertEqual(list(response.context["companies"]), [self.company])
 
-    def test_company_list_uses_uncropped_logo_style(self):
+    def test_company_list_uses_design_system_cards_and_uncropped_logo(self):
         self.company.logo = "companies/company-logo.png"
         self.company.save(update_fields=["logo"])
 
         response = self.client.get(reverse("companies:list"))
 
-        self.assertContains(response, "site-company-card__header")
-        self.assertContains(response, "site-company-card__logo")
+        page = html.fromstring(response.content)
+        card = page.xpath(f'//article[@aria-labelledby="company-title-{self.company.pk}"]')[0]
+        self.assertTrue({"ag-card", "ag-content-card", "ag-content-card--company"}.issubset(card.classes))
+        media = card.xpath('.//div[contains(@class, "ag-media--contain")]')[0]
+        self.assertIn("ag-media--square", media.classes)
+        self.assertEqual(media.xpath("./img[@data-ag-image]/@alt"), [""])
+        self.assertEqual(media.xpath('./span[@class="ag-media__fallback"]/@aria-hidden'), ["true"])
+        self.assertEqual(card.xpath(".//a/@href"), [self.company.get_absolute_url()] * 2)
+        self.assertIn(str(self.location.region), card.text_content())
+
+    def test_company_card_without_logo_keeps_design_system_placeholder(self):
+        self.company.name = "Довга" * 35
+        self.company.save(update_fields=["name"])
+
+        response = self.client.get(reverse("companies:list"))
+
+        page = html.fromstring(response.content)
+        card = page.xpath(f'//article[@aria-labelledby="company-title-{self.company.pk}"]')[0]
+        self.assertFalse(card.xpath(".//img"))
+        self.assertEqual(card.xpath('.//span[@class="ag-media__fallback"]/text()'), ["Без логотипа"])
+        self.assertEqual(card.xpath("normalize-space(.//h3)"), self.company.name)
+        self.assertContains(response, 'class="ag-select"', count=2)
 
     def test_company_detail_uses_uncropped_logo_style(self):
         self.company.logo = "companies/company-logo.png"

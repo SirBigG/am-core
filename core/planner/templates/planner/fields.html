@@ -7,7 +7,9 @@
     {{ field }}{{ field.errors }}
 {% endfor %}
 {% for field in form.visible_fields %}
-    <div class="ag-field mb-3">
+    <div class="ag-field mb-3{% if field.field.fact_hidden %} d-none{% endif %}"
+         {% if field.field.fact_kinds %}data-fact-kinds="{{ field.field.fact_kinds }}"{% endif %}
+         {% if field.field.fact_hidden %}hidden{% endif %}>
         {% if field.use_fieldset %}
             <fieldset class="ag-choice-group">
                 {{ field.legend_tag }}{{ field }}

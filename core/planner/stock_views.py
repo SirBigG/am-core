@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from .access import OWNER, WORK_ROLES, farm_view
+from .creation import creation_replay
 from .forms import PlannerForm, PlannerModelForm
 from .map_forms import DateInput
 from .models import StockConnection, StockGrant, StockMovement, StockPacket, StockStore
@@ -110,9 +111,16 @@ def stocks(request, farm, role):
 @farm_view(write_roles=(OWNER,), read_roles=(OWNER,))
 def store_create(request, farm, role):
     form = StoreForm(request.POST if request.method == "POST" else None)
+    replay = creation_replay(
+        form, StockStore.objects.filter(owner=request.user), user=request.user, farm=farm, operation="store"
+    )
+    if replay:
+        get_store(request, farm, replay.pk, "view")
+        return redirect("planner:store", farm_id=farm.pk, store_id=replay.pk)
     if request.method == "POST" and form.is_valid():
         store = form.save(commit=False)
         store.owner = request.user
+        store.request_id = form.cleaned_data["submission"]
         store.save()
         StockConnection.objects.create(farm=farm, store=store)
         return redirect("planner:store", farm_id=farm.pk, store_id=store.pk)

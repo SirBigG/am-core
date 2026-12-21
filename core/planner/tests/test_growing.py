@@ -188,9 +188,15 @@ class GrowingWorkflowTests(TestCase):
         self.assertEqual(planting.events.count(), 1)
 
     def test_home_workflow_plan_fact_stock_and_capacity_remain_distinct(self):
+        url = reverse("planner:zone-create", args=[self.farm.pk, self.plot.pk])
         response = self.client.post(
-            reverse("planner:zone-create", args=[self.farm.pk, self.plot.pk]),
-            {"name": "Грядка", "shape": "polygon", "coordinates": "0; 0\n8; 0\n8; 2\n2; 2\n2; 4\n0; 4"},
+            url,
+            {
+                "name": "Грядка",
+                "shape": "polygon",
+                "coordinates": "0; 0\n8; 0\n8; 2\n2; 2\n2; 4\n0; 4",
+                "submission": self.client.get(url).context["form"]["submission"].value(),
+            },
         )
         self.assertEqual(response.status_code, 302)
         zone = Zone.objects.get(plot=self.plot)

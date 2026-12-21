@@ -43,26 +43,24 @@
 {% block page_header %}
 {% endblock page_header %}
 {% block content %}
-    <article class="site-article-shell">
-        <header class="site-detail-hero">
-            <p class="site-catalog-hero__eyebrow text-break">
+    <article class="ag-stack">
+        <header class="ag-section ag-stack">
+            <p class="ag-eyebrow text-break mb-0">
                 {% translate "Оголошення" %}
                 {% if object.category %}· {{ object.category.display_name }}{% endif %}
             </p>
-            <h1 class="site-detail-hero__title text-break">{{ object.title }}</h1>
+            <h1 class="ag-title text-break">{{ object.title }}</h1>
             {% if advert.price %}
-                <p class="site-detail-price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>
+                <p class="ag-content-card__price">{% blocktranslate with price=advert.price %}{{ price }} грн.{% endblocktranslate %}</p>
             {% endif %}
-            <ul class="site-article-meta">
-                <li class="site-article-meta__item">
-                    <span>{% translate "Статус оголошення:" %} {{ object.public_status }}</span>
-                </li>
-                <li class="site-article-meta__item">
+            <p class="ag-notice mb-0">{% translate "Статус оголошення:" %} {{ object.public_status }}</p>
+            <ul class="ag-caption list-unstyled d-flex flex-wrap gap-3 mb-0">
+                <li>
                     <i class="icon-calendar" aria-hidden="true"></i>
-                    <time datetime="{{ object.updated|date:'c' }}">{% translate "Оновлено:" %} {{ object.updated|date:"d b Y" }}</time>
+                    <time datetime="{{ object.updated|date:'c' }}">{% translate "Оновлено:" %} {{ object.updated|date:"d.m.Y" }}</time>
                 </li>
                 {% if advert.location %}
-                    <li class="site-article-meta__item">
+                    <li>
                         <i class="icon-home" aria-hidden="true"></i>
                         <span class="text-break">{{ advert.location }}</span>
                     </li>
@@ -70,21 +68,24 @@
             </ul>
         </header>
         {% with photos=object.photo_urls %}
-            <section class="site-detail-panel mb-0{% if photos %} site-detail-panel--media{% endif %}"
+            <section class="ag-section ag-layout ag-layout--equal"
                      aria-labelledby="advert-contacts">
-                {% if photos %}
-                    <div class="site-detail-gallery">
+                <div>
+                    {% if photos %}
                         <a href="{% imgproxy_url photos.0 1200 800 %}"
-                           class="advert-detail__main-photo js-smartPhoto site-detail-gallery__main focus-ring focus-ring-success"
+                           class="advert-detail__main-photo js-smartPhoto ag-content-card__title-link d-block"
                            data-id="advert-photo-main"
                            data-group="advert-{{ object.id }}"
                            data-advert-gallery-main="{{ object.id }}"
                            aria-label="{% translate 'Фото' %} · {{ object.title }}">
-                            <img src="{{ photos.0 }}"
-                                 class="h-auto"
-                                 alt="{{ object.title }}"
-                                 width="1200"
-                                 height="800">
+                            <div class="ag-media ag-media--contain">
+                                <span class="ag-media__fallback" aria-hidden="true">{% translate "Фото не завантажилося" %}</span>
+                                <img data-ag-image
+                                     src="{{ photos.0 }}"
+                                     alt="{{ object.title }}"
+                                     width="1200"
+                                     height="800">
+                            </div>
                         </a>
                         {% if photos|length > 1 %}
                             <div class="advert-detail__lightbox-items" aria-hidden="true" hidden>
@@ -102,29 +103,31 @@
                                 {% endfor %}
                             </div>
                         {% endif %}
-                    </div>
-                {% endif %}
-                <div class="site-detail-panel__body">
-                    <h2 class="site-content-section__title" id="advert-contacts">{% translate "Контакти" %}</h2>
-                    <dl class="site-detail-meta">
+                    {% else %}
+                        <div class="ag-media"><span class="ag-media__fallback">{% translate "Без фото" %}</span></div>
+                    {% endif %}
+                </div>
+                <div class="ag-stack">
+                    <h2 class="ag-section-title" id="advert-contacts">{% translate "Контакти" %}</h2>
+                    <dl class="ag-stack mb-0">
                         {% if advert.author %}
-                            <div class="site-detail-meta__item">
-                                <dt class="site-detail-meta__label">{% translate "Автор" %}</dt>
-                                <dd class="site-detail-meta__value text-break">
+                            <div class="ag-data">
+                                <dt class="ag-data__label">{% translate "Автор" %}</dt>
+                                <dd class="ag-data__value mb-0">
                                     {{ advert.author }}
                                 </dd>
                             </div>
                         {% endif %}
-                        <div class="site-detail-meta__item">
-                            <dt class="site-detail-meta__label">{% translate "Контакти" %}</dt>
-                            <dd class="site-detail-meta__value text-break">
+                        <div class="ag-data">
+                            <dt class="ag-data__label">{% translate "Контакти" %}</dt>
+                            <dd class="ag-data__value mb-0">
                                 {{ advert.contact }}
                             </dd>
                         </div>
                         {% if advert.location %}
-                            <div class="site-detail-meta__item">
-                                <dt class="site-detail-meta__label">{% translate "Локація" %}</dt>
-                                <dd class="site-detail-meta__value text-break">
+                            <div class="ag-data">
+                                <dt class="ag-data__label">{% translate "Локація" %}</dt>
+                                <dd class="ag-data__value mb-0">
                                     {{ advert.location }}
                                 </dd>
                             </div>
@@ -134,15 +137,15 @@
             </section>
         {% endwith %}
         {% if object.description %}
-            <section class="site-content-section">
-                <h2 class="site-content-section__title">{% translate "Опис оголошення" %}</h2>
-                <div class="site-detail-content post-wrapper text-break mb-0">{{ object.description|safe }}</div>
+            <section class="ag-section ag-stack">
+                <h2 class="ag-section-title">{% translate "Опис оголошення" %}</h2>
+                <div class="ag-prose site-article-body post-wrapper text-break mb-0">{{ object.description|safe }}</div>
             </section>
         {% endif %}
-        <section class="site-content-section">
-            <h2 class="site-content-section__title">{% translate "Поділитися" %}</h2>
-            <div class="site-share-actions">
-                <a class="site-share-actions__link"
+        <section class="ag-section ag-stack">
+            <h2 class="ag-section-title">{% translate "Поділитися" %}</h2>
+            <div class="d-flex justify-content-end">
+                <a class="ag-btn ag-btn--secondary ag-icon-btn"
                    target="Share-in-facebook"
                    onclick="window.open(this.href, 'Share-in-facebook' , 'width=400, height=400'); return false;"
                    href="https://www.facebook.com/sharer/sharer.php?u={% full_url object.get_absolute_url %}"
