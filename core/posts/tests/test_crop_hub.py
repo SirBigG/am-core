@@ -399,11 +399,14 @@ class CropHubTests(TestCase):
         self.assertEqual(
             list(companies.context["company_categories"].values_list("pk", flat=True)), [self.varieties.pk]
         )
-        for response, destination in ((market, "/agromarket/"), (companies, "/companies/")):
+        for response, destination, reset_class in (
+            (market, "/agromarket/", "align-self-end"),
+            (companies, "/companies/", "ag-btn ag-btn--secondary"),
+        ):
             self.assertEqual(response.context["crop_hub_category"].pk, self.crop.pk)
             self.assertContains(
                 response,
-                f'<a href="{destination}?hub=kartoplya" class="align-self-end">Скинути</a>',
+                f'<a href="{destination}?hub=kartoplya" class="{reset_class}">Скинути</a>',
                 html=True,
             )
             self.assertContains(response, 'href="/kartoplya/"')
