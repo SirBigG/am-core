@@ -11,7 +11,9 @@
     {% endif %}
 {% endblock robots %}
 {% block scripts %}
+    <link rel="stylesheet" href="{% static 'posts/main.css' %}">
     <link rel="stylesheet" href="{% static 'posts/atlas.css' %}">
+    <script defer src="{% static 'posts/j-index.js' %}"></script>
     <script defer src="{% static 'posts/j-atlas.js' %}"></script>
 {% endblock scripts %}
 {% block main %}
