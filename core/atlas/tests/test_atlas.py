@@ -2,6 +2,9 @@ import hashlib
 import json
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -260,6 +263,17 @@ class AtlasTests(TestCase):
             self.client.get(reverse("atlas:geometry-data"), {"release": self.release.identifier}).status_code, 503
         )
         self.assertEqual(AtlasPublicationEvent.objects.count(), 1)
+
+    def test_corrupted_compressed_geometry_returns_unavailable(self):
+        self.activate(self.release.identifier, "initial")
+        load_geometry_asset.cache_clear()
+        self.addCleanup(load_geometry_asset.cache_clear)
+        with TemporaryDirectory() as directory:
+            asset = Path(directory) / f"world-{CURRENT_GEOMETRY_SHA256}.json.gz"
+            asset.write_bytes(bytes.fromhex("1f8b080000000000000003070000000000000000"))
+            with patch("core.atlas.geometry.GEOMETRY_DIRECTORY", Path(directory)):
+                response = self.client.get(reverse("atlas:geometry-data"), {"release": self.release.identifier})
+                self.assertEqual(response.status_code, 503)
 
     def test_normalization(self):
         self.assertEqual(_convert("1.2345", Metric.AREA, "(1000 HA)"), Decimal("1234.5"))

@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import re
+import zlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def load_geometry_asset(digest: str, version: str) -> bytes:
     path = GEOMETRY_DIRECTORY / f"world-{digest}.json.gz"
     try:
         data = gzip.decompress(path.read_bytes())
-    except (OSError, EOFError) as error:
+    except (OSError, EOFError, zlib.error) as error:
         raise ValueError("The atlas release geometry asset is unavailable.") from error
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("The atlas release geometry asset digest does not match.")
