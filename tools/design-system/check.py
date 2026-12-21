@@ -29,7 +29,7 @@ def legacy_counts():
 def check():
     errors = []
     scss = ROOT / "frontend/src/scss"
-    sources = [*scss.glob("*design*.scss"), *scss.glob("planner.scss")]
+    sources = [*scss.glob("*design*.scss"), *scss.glob("planner.scss"), *scss.glob("atlas.scss")]
     defined = set(re.findall(r"(--ag-[\w-]+)\s*:", TOKENS.read_text()))
     for path in sources:
         text = path.read_text()

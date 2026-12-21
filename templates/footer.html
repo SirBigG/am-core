@@ -37,6 +37,10 @@
                     <a class="dropdown-item text-success no-decoration"
                        href="{% url 'market:list' %}">{% translate "Агромаркет" %}</a>
                 </li>
+                {% if enable_atlas_navigation %}
+                    <li><a class="dropdown-item text-success no-decoration"
+   href="{% url 'atlas:index' %}">{% translate "Атлас" %}</a></li>
+                {% endif %}
                 <li>
                     <a class="dropdown-item text-success no-decoration"
                        href="{{ forum_sso_url }}">{% translate "Спільнота" %}</a>

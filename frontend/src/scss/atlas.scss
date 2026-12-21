@@ -1,0 +1,49 @@
+.atlas-page { font-family: var(--ag-font); color: var(--ag-color-text); max-width: var(--ag-width-page); margin-inline: auto; padding: var(--ag-space-4); }
+.atlas-page > header { margin-block: var(--ag-space-4); }
+.atlas-filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ag-space-3); }
+.atlas-year-range { display: block; width: 100%; accent-color: var(--ag-color-primary); min-height: var(--ag-control-height); }
+.atlas-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--ag-space-4); }
+.atlas-layout--detail { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.atlas-layout[hidden] { display: none; }
+.atlas-map-card, .atlas-country-card { min-width: 0; }
+.atlas-map-toolbar { display: flex; justify-content: space-between; gap: var(--ag-space-3); align-items: flex-start; flex-wrap: wrap; }
+.atlas-map-actions { display: flex; gap: var(--ag-space-2); flex-wrap: wrap; }
+.atlas-country-search { flex: 1 1 15rem; min-width: 0; }
+.atlas-country-search select { margin-top: var(--ag-space-2); }
+.atlas-map-viewport { background: var(--ag-color-surface-green); border: 1px solid var(--ag-color-border); border-radius: var(--ag-radius-card); overflow: hidden; margin-block: var(--ag-space-3); }
+.atlas-map-viewport svg { display: block; width: 100%; height: auto; aspect-ratio: 2; touch-action: pan-y; user-select: none; }
+.atlas-country-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--ag-space-2); }
+.atlas-country-heading h2 { overflow-wrap: anywhere; }
+.atlas-country-card .ag-table-wrap { margin-block: var(--ag-space-3); }
+.atlas-country-card .ag-caption { overflow-wrap: anywhere; }
+.atlas-country-card .ag-field { margin-top: var(--ag-space-4); }
+@media (max-width: 780px) {
+  .atlas-layout, .atlas-layout--detail { grid-template-columns: minmax(0, 1fr); }
+  .atlas-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  .atlas-page { padding: var(--ag-space-2); }
+  .atlas-filter-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.atlas-page [hidden] { display: none; }
+.atlas-country-card .ag-table { min-width: 0; width: 100%; table-layout: fixed; }
+.atlas-country-card .ag-table td, .atlas-country-card .ag-table th { white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .atlas-page-body .site-header .category-navigation-menu { box-sizing: border-box; max-width: calc(100vw - 56px); min-width: 0; }
+}
+
+.atlas-filter-disclosure > summary { display: none; }
+@media (max-width: 780px) {
+  .atlas-filter-disclosure > summary { display: flex; margin-bottom: var(--ag-space-3); }
+}
+
+.atlas-year-heading { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ag-space-2); }
+.atlas-year-heading button { margin-inline-start: auto; }
+.atlas-filter-actions { display: none; }
+@media (max-width: 780px) {
+  .atlas-filter-actions { display: flex; flex-wrap: wrap; gap: var(--ag-space-2); margin-block: var(--ag-space-3); }
+}
+
+.atlas-country-card tr[aria-current="true"] { background: var(--ag-color-surface-green); }

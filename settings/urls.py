@@ -64,6 +64,7 @@ urlpatterns = [
     path("events/", include("core.events.urls", namespace="events")),
     path("news/", include("core.news.urls", namespace="news")),
     path("adverts/", include("core.adverts.urls", namespace="adverts")),
+    path("atlas/", include("core.atlas.urls")),
     path("planner/", include("core.planner.urls")),
     path("diaries/", include("core.diary.urls", namespace="diaries")),
     path("agromarket/", include("core.companies.market_urls", namespace="market")),

@@ -45,6 +45,7 @@ ADMIN_HASH = os.getenv("ADMIN_HASH", "")
 
 ENABLE_ADVERTS = os.getenv("ENABLE_ADVERTS", "1") == "1"
 ENABLE_INTERNAL_ADVERTS = os.getenv("ENABLE_INTERNAL_ADVERTS", "1") == "1"
+ENABLE_ATLAS_NAVIGATION = os.getenv("ENABLE_ATLAS_NAVIGATION", "0") == "1"
 ENABLE_ANALYTICS = os.getenv("ENABLE_ANALYTICS", "1") == "1"
 USE_IMGPROXY = os.getenv("USE_IMGPROXY", "1") == "1"
 ENABLE_IN_PROCESS_COMPANY_PARSING = os.getenv("ENABLE_IN_PROCESS_COMPANY_PARSING", "0") == "1"
@@ -115,6 +116,7 @@ INSTALLED_APPS = [
     "core.adverts",
     "core.diary",
     "core.planner",
+    "core.atlas",
     "core.companies",
     "core.registry",
     "core.analytics",

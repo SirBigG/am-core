@@ -3291,3 +3291,217 @@ msgstr "No se pudo cargar la foto"
 
 msgid "Налаштування грядки"
 msgstr "Ajustes del bancal"
+
+# Agricultural Atlas
+msgid "Імпорт"
+msgstr "Importaciones"
+
+msgid "Інтерактивна карта країн світу"
+msgstr "Mapa interactivo del mundo"
+
+msgid "Історія відсутня для цього показника."
+msgstr "No hay historial disponible para este indicador."
+
+msgid "Історія культури"
+msgstr "Historial del cultivo"
+
+msgid "Аграрний атлас"
+msgstr "Atlas agrícola"
+
+msgid "Аграрний атлас AgroMega"
+msgstr "Atlas agrícola de AgroMega"
+
+msgid "Атлас"
+msgstr "Atlas"
+
+msgid "Атлас тимчасово недоступний"
+msgstr "Atlas temporalmente no disponible"
+
+msgid "Виберіть країну на карті або через пошук."
+msgstr "Seleccione un país en el mapa o mediante la búsqueda."
+
+msgid "Вибрати країну"
+msgstr "Seleccione un país"
+
+msgid "Виробництво"
+msgstr "Producción"
+
+msgid "Вихідне значення"
+msgstr "Valor original"
+
+msgid "Віддалити"
+msgstr "Alejar"
+
+msgid "Відсоток не визначено"
+msgstr "Porcentaje no definido"
+
+msgid "Графік історії культури"
+msgstr "Gráfico histórico del cultivo"
+
+msgid "Група культур"
+msgstr "Grupo de cultivos"
+
+msgid "Демонстраційний набір даних. Значення синтетичні."
+msgstr "Conjunto de datos de demostración. Los valores son sintéticos."
+
+msgid "Джерела та методика"
+msgstr "Fuentes y metodología"
+
+msgid "Додатне значення"
+msgstr "Valor positivo"
+
+msgid "Досліджуйте вирощування і торгівлю культурами у світі."
+msgstr "Explore el cultivo y el comercio agrícola en el mundo."
+
+msgid "Експорт"
+msgstr "Exportaciones"
+
+msgid "Завантаження…"
+msgstr "Cargando…"
+
+msgid "Зернові"
+msgstr "Cereales"
+
+msgid "Зміна до попереднього року"
+msgstr "Variación respecto al año anterior"
+
+msgid "Значення"
+msgstr "Valor"
+
+msgid "Зріз атласу змінився або відкликаний. Перезавантажте сторінку."
+msgstr "La versión del atlas ha cambiado o ha sido retirada. Recargue la página."
+
+msgid "Зібрана площа"
+msgstr "Superficie cosechada"
+
+msgid "Календарний рік"
+msgstr "Año natural"
+
+msgid "Карта світу"
+msgstr "Mapa mundial"
+
+msgid "Легенда карти"
+msgstr "Leyenda del mapa"
+
+msgid "Лідери серед доступних"
+msgstr "Líderes entre los datos disponibles"
+
+msgid "Лідери серед доступних даних"
+msgstr "Líderes entre los datos disponibles"
+
+msgid "Маркетинговий рік"
+msgstr "Año comercial"
+
+msgid "Масштаб карти"
+msgstr "Zoom del mapa"
+
+msgid "Наблизити"
+msgstr "Acercar"
+
+msgid "Назва країни"
+msgstr "Nombre del país"
+
+msgid "Не вдалося завантажити дані. Спробуйте ще раз."
+msgstr "No se pudieron cargar los datos. Inténtelo de nuevo."
+
+msgid "Недостатньо даних для порівняння"
+msgstr "Datos insuficientes para la comparación"
+
+msgid "Немає даних"
+msgstr "Sin datos"
+
+msgid "Нічого не знайдено"
+msgstr "No se encontraron resultados"
+
+msgid "Обрана культура не входить до групи. Показано лідерів групи."
+msgstr "El cultivo seleccionado no pertenece a este grupo. Se muestran los líderes del grupo."
+
+msgid "Олійні"
+msgstr "Oleaginosas"
+
+msgid "Перевірений зріз статистики ще не опубліковано."
+msgstr "Aún no se ha publicado una versión estadística verificada."
+
+msgid "Перегляд джерела"
+msgstr "Revisión de la fuente"
+
+msgid "Перезавантажити сторінку"
+msgstr "Recargar página"
+
+msgid "Періоди залежать від методики джерела."
+msgstr "Los períodos dependen de la metodología de la fuente."
+
+msgid "Повний рейтинг"
+msgstr "Clasificación completa"
+
+msgid "Показник"
+msgstr "Indicador"
+
+msgid "Показник недоступний для культури"
+msgstr "Indicador no disponible para este cultivo"
+
+msgid "Пошук країни"
+msgstr "Buscar país"
+
+msgid "Режим та культура"
+msgstr "Modo y cultivo"
+
+msgid "Рейтинги використовують лише доступні значення. Часткове покриття позначено кількістю відомих культур із повного набору. Пропуски не прирівнюються до нуля."
+msgstr "Las clasificaciones solo utilizan los valores disponibles. La cobertura parcial indica el número de cultivos con valores conocidos respecto al conjunto completo. Los valores ausentes no se consideran ceros."
+
+msgid "Росія має нейтральну заливку за редакційною політикою AgroMega; її статистика не виключається з розрахунків. Геометрія: Natural Earth Ukraine POV."
+msgstr "Rusia tiene un relleno neutro según la política editorial de AgroMega; sus estadísticas se incluyen en los cálculos. Geometría: Natural Earth Ukraine POV."
+
+msgid "Росія — редакційне позначення AgroMega. Статистика збережена."
+msgstr "Rusia — estilo editorial de AgroMega. Se conservan las estadísticas."
+
+msgid "Рік"
+msgstr "Año"
+
+msgid "Скинути масштаб"
+msgstr "Restablecer zoom"
+
+msgid "Спробувати ще раз"
+msgstr "Intentar de nuevo"
+
+msgid "Співлідери"
+msgstr "Líderes empatados"
+
+msgid "Статистика країни"
+msgstr "Estadísticas del país"
+
+msgid "Території з відомими значеннями"
+msgstr "Territorios con valores conocidos"
+
+msgid "У рейтингу більше п’яти позицій через нічию."
+msgstr "La clasificación incluye más de cinco posiciones debido a un empate."
+
+msgid "Усі культури"
+msgstr "Todos los cultivos"
+
+msgid "Фрукти"
+msgstr "Frutas"
+
+msgid "Фільтри атласу"
+msgstr "Filtros del atlas"
+
+msgid "Часова шкала"
+msgstr "Cronología"
+
+msgid "Частковий рейтинг"
+msgstr "Clasificación parcial"
+
+msgid "Явний нуль"
+msgstr "Cero explícito"
+
+msgid "га"
+msgstr "ha"
+
+msgid "т"
+msgstr "t"
+
+msgid "із"
+msgstr "de"
+
+msgid "Знаменник покриття — попередньо визначений перелік територій атласу. USDA PSD має дані лише для частини з них."
+msgstr "El denominador de cobertura es la lista provisional de territorios del atlas. USDA PSD ofrece datos solo para una parte de ellos."

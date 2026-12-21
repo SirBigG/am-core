@@ -1,7 +1,9 @@
+from django.conf import settings
 from django.core.cache import cache
 from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase
 from django.urls import resolve, reverse
+from django.utils.translation import override
 
 from core.utils.context_processors import ROOT_CATEGORY_LINKS_CACHE_KEY, public_navigation
 from core.utils.tests.factories import CategoryFactory
@@ -9,6 +11,7 @@ from core.utils.tests.factories import CategoryFactory
 
 class PublicNavigationTests(TestCase):
     def setUp(self):
+        self.enterContext(override(settings.LANGUAGE_CODE))
         cache.delete(ROOT_CATEGORY_LINKS_CACHE_KEY)
         self.addCleanup(cache.delete, ROOT_CATEGORY_LINKS_CACHE_KEY)
         self.request = RequestFactory().get("/")

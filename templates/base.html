@@ -70,8 +70,8 @@
     {% block adverts %}
     {% endblock adverts %}
 </head>
-<body class="d-flex flex-column min-vh-100{% if request.resolver_match.url_name == "plant-diary" %} plant-diary-landing-body{% endif %}">
-    {% if request.resolver_match.url_name != "plant-diary" %}
+<body class="d-flex flex-column min-vh-100{% if request.resolver_match.url_name == "plant-diary" %} plant-diary-landing-body{% endif %}{% if request.resolver_match.namespace == "atlas" %} atlas-page-body{% endif %}">
+    {% if request.resolver_match.url_name != "plant-diary" and request.resolver_match.namespace != "atlas" %}
         <aside class="plant-diary-site-banner"
                aria-label="{% translate "Щоденник для рослин" %}"
                data-plant-diary-banner>
