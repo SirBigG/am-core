@@ -1,0 +1,71 @@
+// Shared map states and legend. The fill is a presentation value only.
+.atlas-territory {
+  fill: var(--ag-color-atlas-missing);
+  stroke: var(--ag-color-control-border);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+.atlas-swatch {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--ag-color-control-border);
+  border-radius: var(--ag-radius-control);
+  flex: 0 0 auto;
+}
+.atlas-state-zero { fill: var(--ag-color-atlas-zero); background: var(--ag-color-atlas-zero); }
+.atlas-state-missing { fill: var(--ag-color-atlas-missing); background: var(--ag-color-atlas-missing); }
+.atlas-state-not_applicable { fill: var(--ag-color-warning-bg); background: var(--ag-color-warning-bg); border-style: dotted; }
+.atlas-state-tie { fill: var(--ag-color-surface-green); background: var(--ag-color-surface-green); }
+.atlas-state-partial { stroke: var(--ag-color-muted); stroke-dasharray: 2 1; border-style: dashed; }
+.atlas-state-complete, .atlas-state-positive { stroke: var(--ag-color-muted); }
+@for $index from 1 through 5 {
+  .atlas-class-#{$index} {
+    fill: color-mix(in srgb, var(--ag-color-primary) #{$index * 20%}, var(--ag-color-surface));
+    background: color-mix(in srgb, var(--ag-color-primary) #{$index * 20%}, var(--ag-color-surface));
+  }
+}
+@each $index, $color in (
+  1: var(--ag-color-atlas-crop-1),
+  2: var(--ag-color-atlas-crop-2),
+  3: var(--ag-color-atlas-crop-3),
+  4: var(--ag-color-atlas-crop-4),
+  5: var(--ag-color-atlas-crop-5),
+  6: var(--ag-color-atlas-crop-6),
+  7: var(--ag-color-atlas-crop-7),
+  8: var(--ag-color-atlas-crop-8),
+  9: var(--ag-color-atlas-crop-9),
+  10: var(--ag-color-atlas-crop-10),
+  11: var(--ag-color-atlas-crop-11),
+  12: var(--ag-color-atlas-crop-12),
+  13: var(--ag-color-atlas-crop-13),
+  14: var(--ag-color-atlas-crop-14),
+  15: var(--ag-color-atlas-crop-15)
+) {
+  .atlas-crop-#{$index} { fill: $color; background: $color; }
+}
+.atlas-state-editorial {
+  fill: var(--ag-color-atlas-editorial);
+  background: var(--ag-color-atlas-editorial);
+  stroke: var(--ag-color-text);
+  stroke-dasharray: 5 2;
+  border-color: var(--ag-color-text);
+  border-style: dashed;
+}
+.atlas-territory:hover, .atlas-territory.atlas-selected {
+  stroke: var(--ag-color-text);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.atlas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ag-space-2) var(--ag-space-4);
+  font-size: var(--ag-size-small);
+}
+.atlas-legend-item { display: inline-flex; align-items: center; gap: var(--ag-space-2); }
+
+.atlas-crop-marker { font: 9px var(--ag-font); pointer-events: auto; cursor: pointer; fill: var(--ag-color-text); paint-order: stroke; stroke: var(--ag-color-white); stroke-width: 1.5px; }
+
+.atlas-chart-selected-year { stroke: var(--ag-color-muted); stroke-dasharray: 4 3; }

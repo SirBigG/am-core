@@ -527,6 +527,12 @@ class SiteMap(TemplateView):
             {"loc": f"{base_url}/news/"},
             {"loc": f"{base_url}/adverts/"},
         ]
+        if settings.ENABLE_ATLAS_NAVIGATION:
+            from core.atlas.publication import active_release
+
+            atlas_release = active_release()
+            if atlas_release and not atlas_release.synthetic:
+                urls.append({"loc": f"{base_url}/atlas/", "lastmod": atlas_release.imported_at})
         urls.extend({"loc": url} for category_id in seo.categories for _, url in seo.alternatives(category_id))
         urls.extend(
             [

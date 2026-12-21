@@ -18,6 +18,8 @@ module.exports = {
     form: "./src/scss/form.scss",
     gallery: "./src/scss/gallery.scss",
     planner: "./src/scss/planner.scss",
+    atlas: "./src/scss/atlas.scss",
+    "j-atlas": "./src/js/atlas.js",
     "j-planner": "./src/js/planner.js",
     "design-system": "./src/scss/design-system.scss",
     "j-design-system": "./src/js/design-system.js",

@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}
+    {% translate "Аграрний атлас AgroMega" %}
+{% endblock title %}
+{% block robots %}
+    {% if not release or release.synthetic %}
+        <meta name="robots" content="noindex, nofollow">
+    {% else %}
+        {{ block.super }}
+    {% endif %}
+{% endblock robots %}
+{% block scripts %}
+    <link rel="stylesheet" href="{% static 'posts/atlas.css' %}">
+    <script defer src="{% static 'posts/j-atlas.js' %}"></script>
+{% endblock scripts %}
+{% block main %}
+    <div class="atlas-page ag-stack">
+        <header>
+            <h1 class="ag-title">{% translate "Аграрний атлас" %}</h1>
+            <p class="ag-text">{% translate "Досліджуйте вирощування і торгівлю культурами у світі." %}</p>
+        </header>
+        {% if release %}
+            {% if release.synthetic %}
+                <div class="ag-notice ag-notice--warning">{% translate "Демонстраційний набір даних. Значення синтетичні." %}</div>
+            {% endif %}
+            <div class="ag-stack"
+                 data-atlas
+                 data-release-id="{{ release.identifier }}"
+                 data-config-url="{% url 'atlas:configuration' %}"
+                 data-map-url="{% url 'atlas:map-data' %}"
+                 data-country-url="{% url 'atlas:country-data' 'TERRITORY' %}"
+                 data-geometry-url="{% url 'atlas:geometry-data' %}"
+                 data-loading="{% translate 'Завантаження…' %}"
+                 data-error="{% translate 'Не вдалося завантажити дані. Спробуйте ще раз.' %}"
+                 data-reload="{% translate 'Зріз атласу змінився або відкликаний. Перезавантажте сторінку.' %}"
+                 data-reload-action="{% translate 'Перезавантажити сторінку' %}"
+                 data-retry-action="{% translate 'Спробувати ще раз' %}"
+                 data-country-placeholder="{% translate 'Вибрати країну' %}"
+                 data-no-results="{% translate 'Нічого не знайдено' %}"
+                 data-no-history="{% translate 'Історія відсутня для цього показника.' %}"
+                 data-tie-note="{% translate 'У рейтингу більше п’яти позицій через нічию.' %}"
+                 data-original="{% translate 'Вихідне значення' %}"
+                 data-revised="{% translate 'Перегляд джерела' %}"
+                 data-group-reset="{% translate 'Обрана культура не входить до групи. Показано лідерів групи.' %}"
+                 data-change-label="{% translate 'Зміна до попереднього року' %}"
+                 data-change-missing="{% translate 'Недостатньо даних для порівняння' %}"
+                 data-zero-baseline="{% translate 'Відсоток не визначено' %}"
+                 data-missing="{% translate 'Немає даних' %}"
+                 data-na="{% translate 'Показник недоступний для культури' %}"
+                 data-partial="{% translate 'Частковий рейтинг' %}"
+                 data-zero="{% translate 'Явний нуль' %}"
+                 data-complete="{% translate 'Повний рейтинг' %}"
+                 data-positive="{% translate 'Додатне значення' %}"
+                 data-russia="{% translate 'Росія — редакційне позначення AgroMega. Статистика збережена.' %}"
+                 data-leaders="{% translate 'Лідери серед доступних даних' %}"
+                 data-leader-tie="{% translate 'Співлідери' %}"
+                 data-from="{% translate 'із' %}"
+                 data-coverage-label="{% translate 'Території з відомими значеннями' %}"
+                 data-hectares="{% translate 'га' %}"
+                 data-tonnes="{% translate 'т' %}">
+                <section class="ag-section atlas-controls"
+                         aria-label="{% translate 'Фільтри атласу' %}">
+                    <details class="atlas-filter-disclosure" data-atlas-filter-disclosure open>
+                        <summary class="ag-btn ag-btn--secondary" data-atlas-filter-summary>{% translate "Фільтри" %}</summary>
+                        <div class="atlas-filter-grid">
+                            <div class="ag-field">
+                                <label for="atlas-group" class="ag-label">{% translate "Група культур" %}</label>
+                                <select class="ag-select" id="atlas-group" data-atlas-group>
+                                    <option value="all">{% translate "Усі культури" %}</option>
+                                    <option value="cereals">{% translate "Зернові" %}</option>
+                                    <option value="oilseeds">{% translate "Олійні" %}</option>
+                                    <option value="fruits">{% translate "Фрукти" %}</option>
+                                </select>
+                            </div>
+                            <div class="ag-field">
+                                <label for="atlas-crop" class="ag-label">{% translate "Режим та культура" %}</label>
+                                <select class="ag-select" id="atlas-crop" data-atlas-crop>
+                                    <option value="">{% translate "Лідери серед доступних" %}</option>
+                                </select>
+                            </div>
+                            <div class="ag-field">
+                                <label for="atlas-metric" class="ag-label">{% translate "Показник" %}</label>
+                                <select class="ag-select" id="atlas-metric" data-atlas-metric>
+                                    <option value="area">{% translate "Зібрана площа" %}</option>
+                                    <option value="production">{% translate "Виробництво" %}</option>
+                                    <option value="import">{% translate "Імпорт" %}</option>
+                                    <option value="export">{% translate "Експорт" %}</option>
+                                </select>
+                            </div>
+                            <div class="ag-field">
+                                <label for="atlas-year" class="ag-label">{% translate "Рік" %}</label>
+                                <select class="ag-select" id="atlas-year" data-atlas-year></select>
+                            </div>
+                        </div>
+                        <div class="atlas-filter-actions">
+                            <button class="ag-btn ag-btn--primary" type="button" data-atlas-apply>{% translate "Показати" %}</button>
+                            <button class="ag-btn ag-btn--secondary" type="button" data-atlas-cancel>{% translate "Скасувати" %}</button>
+                        </div>
+                    </details>
+                    <p class="ag-caption" role="status" data-atlas-filter-message hidden></p>
+                    <div class="atlas-year-heading">
+                        <label class="ag-label" for="atlas-year-range">{% translate "Часова шкала" %}</label>
+                        <output for="atlas-year-range" data-atlas-range-year></output>
+                        <button class="ag-btn ag-btn--secondary ag-btn--small"
+                                type="button"
+                                data-atlas-reset-filters>{% translate "Скинути фільтри" %}</button>
+                    </div>
+                    <input type="range"
+                           id="atlas-year-range"
+                           data-atlas-year-range
+                           class="atlas-year-range">
+                    <p class="ag-caption" data-atlas-period>{{ release.get_period_kind_display }}. {% translate "Періоди залежать від методики джерела." %}</p>
+                </section>
+                <div data-atlas-status role="status" class="ag-notice ag-notice--info">{% translate "Завантаження…" %}</div>
+                <button class="ag-btn ag-btn--secondary"
+                        data-atlas-retry
+                        type="button"
+                        hidden>{% translate "Спробувати ще раз" %}</button>
+                <div class="atlas-layout" data-atlas-layout hidden>
+                    <section class="ag-card atlas-map-card"
+                             aria-label="{% translate 'Карта світу' %}">
+                        <div class="atlas-map-toolbar">
+                            <div class="ag-field atlas-country-search">
+                                <label class="ag-label" for="atlas-search">{% translate "Пошук країни" %}</label>
+                                <input id="atlas-search"
+                                       class="ag-input"
+                                       data-atlas-search
+                                       type="search"
+                                       autocomplete="off"
+                                       placeholder="{% translate 'Назва країни' %}">
+                                <select class="ag-select"
+                                        data-atlas-country
+                                        aria-label="{% translate 'Вибрати країну' %}"
+                                        size="1"></select>
+                                <p class="ag-caption" role="status" data-atlas-no-results hidden>{% translate "Нічого не знайдено" %}</p>
+                            </div>
+                            <div class="atlas-map-actions"
+                                 aria-label="{% translate 'Масштаб карти' %}">
+                                <button type="button"
+                                        class="ag-btn ag-btn--secondary ag-icon-btn"
+                                        data-atlas-zoom="in"
+                                        aria-label="{% translate 'Наблизити' %}">+</button>
+                                <button type="button"
+                                        class="ag-btn ag-btn--secondary ag-icon-btn"
+                                        data-atlas-zoom="out"
+                                        aria-label="{% translate 'Віддалити' %}">−</button>
+                                <button type="button"
+                                        class="ag-btn ag-btn--secondary ag-btn--small"
+                                        data-atlas-zoom="reset">{% translate "Скинути масштаб" %}</button>
+                            </div>
+                        </div>
+                        <h2 class="ag-card-title" data-atlas-map-title></h2>
+                        <div class="atlas-map-viewport" data-atlas-viewport>
+                            <svg data-atlas-svg
+                                 viewBox="0 0 1000 500"
+                                 role="img"
+                                 aria-label="{% translate 'Інтерактивна карта країн світу' %}">
+                                <g data-atlas-paths>
+                                </g>
+                                <g data-atlas-markers aria-hidden="true">
+                                </g>
+                            </svg>
+                        </div>
+                        <p class="ag-caption" data-atlas-empty>{% translate "Виберіть країну на карті або через пошук." %}</p>
+                        <p class="ag-caption" data-atlas-coverage></p>
+                        <p class="ag-caption" data-atlas-coverage-note hidden>{% translate "Знаменник покриття — попередньо визначений перелік територій атласу. USDA PSD має дані лише для частини з них." %}</p>
+                        <div data-atlas-legend
+                             class="atlas-legend"
+                             aria-label="{% translate 'Легенда карти' %}"></div>
+                    </section>
+                    <section class="ag-card atlas-country-card ag-stack"
+                             data-atlas-detail
+                             hidden
+                             aria-label="{% translate 'Статистика країни' %}">
+                        <div class="atlas-country-heading">
+                            <h2 class="ag-card-title" data-atlas-country-name tabindex="-1"></h2>
+                            <button class="ag-btn ag-btn--text" data-atlas-close type="button">{% translate "Закрити" %}</button>
+                        </div>
+                        <p data-atlas-country-context></p>
+                        <div role="status"
+                             class="ag-notice ag-notice--info"
+                             data-atlas-country-status
+                             hidden></div>
+                        <button class="ag-btn ag-btn--secondary"
+                                data-atlas-country-retry
+                                type="button"
+                                hidden>{% translate "Спробувати ще раз" %}</button>
+                        <div data-atlas-country-content hidden>
+                            <p data-atlas-country-state></p>
+                            <div class="ag-notice ag-notice--info" data-atlas-editorial hidden>{% translate "Росія — редакційне позначення AgroMega. Статистика збережена." %}</div>
+                            <div class="ag-table-wrap">
+                                <table class="ag-table ag-table--numeric">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">{% translate "Культура" %}</th>
+                                            <th scope="col">{% translate "Значення" %}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody data-atlas-ranking>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="ag-caption" data-atlas-tie-note hidden></p>
+                            <div class="ag-field">
+                                <label for="atlas-history-crop" class="ag-label">{% translate "Історія культури" %}</label>
+                                <select class="ag-select" id="atlas-history-crop" data-atlas-history-crop></select>
+                            </div>
+                            <div data-atlas-history-content>
+                                <h3 class="ag-card-title" data-atlas-history-title></h3>
+                                <p class="ag-caption" data-atlas-history-none hidden>{% translate "Історія відсутня для цього показника." %}</p>
+                                <p class="ag-caption" data-atlas-history-change hidden></p>
+                                <div class="ag-price-chart__viewport"
+                                     tabindex="0"
+                                     aria-label="{% translate 'Графік історії культури' %}"
+                                     data-atlas-chart-viewport>
+                                    <svg data-atlas-chart
+                                         class="ag-price-chart__plot"
+                                         viewBox="0 0 480 240"
+                                         role="img"
+                                         aria-label="{% translate 'Графік історії культури' %}">
+                                    </svg>
+                                </div>
+                                <div class="ag-table-wrap" data-atlas-history-table>
+                                    <table class="ag-table ag-table--numeric">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">{% translate "Рік" %}</th>
+                                                <th scope="col">{% translate "Значення" %}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody data-atlas-history>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <p class="ag-caption" data-atlas-territory-note></p>
+                            <p class="ag-caption" data-atlas-methodology></p>
+                            <div class="ag-caption"><a data-atlas-source href="{{ release.source_url }}">{{ release.source_name }}</a> · {{ release.source_date|date:"Y-m-d" }} · <a href="{{ release.license_url }}">{{ release.license_name }}</a></div>
+                        </div>
+                    </section>
+                </div>
+                <section class="ag-section ag-stack">
+                    <h2 class="ag-section-title">{% translate "Джерела та методика" %}</h2>
+                    <p>{{ release.source_name }} · {{ release.source_date|date:"Y-m-d" }} · <a href="{{ release.source_url }}">{% translate "Джерело" %}</a> · <a href="{{ release.license_url }}">{{ release.license_name }}</a></p>
+                    {% if methodology %}<p>{{ methodology }}</p>{% endif %}
+                    <p>{% translate "Рейтинги використовують лише доступні значення. Часткове покриття позначено кількістю відомих культур із повного набору. Пропуски не прирівнюються до нуля." %}</p>
+                    <p>{% translate "Росія має нейтральну заливку за редакційною політикою AgroMega; її статистика не виключається з розрахунків. Геометрія: Natural Earth Ukraine POV." %}</p>
+                </section>
+            </div>
+        {% else %}
+            <div class="ag-empty">
+                <h2 class="ag-card-title">{% translate "Атлас тимчасово недоступний" %}</h2>
+                <p>{% translate "Перевірений зріз статистики ще не опубліковано." %}</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock main %}

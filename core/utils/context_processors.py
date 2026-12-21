@@ -14,6 +14,7 @@ def feature_flags(request):
         "enable_adverts": settings.ENABLE_ADVERTS,
         "enable_internal_adverts": settings.ENABLE_INTERNAL_ADVERTS,
         "enable_analytics": settings.ENABLE_ANALYTICS,
+        "enable_atlas_navigation": settings.ENABLE_ATLAS_NAVIGATION,
     }
 
 

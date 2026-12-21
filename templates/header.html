@@ -44,6 +44,11 @@
                 <li class="nav-item">
                     <a class="nav-link site-header__link" href="{% url 'market:list' %}">{% translate "Агромаркет" %}</a>
                 </li>
+                {% if enable_atlas_navigation %}
+                    <li class="nav-item">
+                        <a class="nav-link site-header__link" href="{% url 'atlas:index' %}">{% translate "Атлас" %}</a>
+                    </li>
+                {% endif %}
                 <li class="nav-item">
                     <a class="nav-link site-header__link" href="{{ forum_sso_url }}">{% translate "Спільнота" %}</a>
                 </li>
