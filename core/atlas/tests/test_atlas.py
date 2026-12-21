@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.templatetags.static import static
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -116,6 +117,15 @@ class AtlasTests(TestCase):
     def test_inactive_atlas_does_not_expose_candidates(self):
         self.assertEqual(self.client.get(reverse("atlas:configuration")).status_code, 503)
         self.assertContains(self.client.get(reverse("atlas:index")), "Атлас тимчасово недоступний")
+
+    def test_atlas_uses_shared_site_layout_assets(self):
+        self.activate(self.release.identifier, "Test")
+        page = self.client.get(reverse("atlas:index"))
+        self.assertContains(page, f'<link rel="stylesheet" href="{static("posts/main.css")}">', html=True)
+        self.assertContains(page, f'<script defer src="{static("posts/j-index.js")}"></script>', html=True)
+        html = page.content.decode()
+        self.assertLess(html.index(static("posts/main.css")), html.index(static("posts/atlas.css")))
+        self.assertLess(html.index(static("posts/j-index.js")), html.index(static("posts/j-atlas.js")))
 
     def test_public_map_and_country_share_release_and_partial_rank(self):
         self.activate(self.release.identifier, "Test")
