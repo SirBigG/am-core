@@ -3288,3 +3288,6 @@ msgstr "Sin foto"
 
 msgid "Фото не завантажилося"
 msgstr "No se pudo cargar la foto"
+
+msgid "Налаштування грядки"
+msgstr "Ajustes del bancal"

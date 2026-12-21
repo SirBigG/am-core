@@ -15,7 +15,91 @@ from .models import Farm, FarmRole, Invitation, Membership
 from .tasks import revoke_open_assignments
 
 
+def navigation(request, farm, role):
+    if not farm:
+        return []
+
+    sections = [
+        ("overview", _("Огляд"), ("overview",)),
+        (
+            "plots",
+            _("Ділянка"),
+            ("plots", "map", "plot-create", "plot-edit", "plot-archive", "zone-create", "zone-edit", "zone-archive"),
+        ),
+        (
+            "stocks",
+            _("Запаси"),
+            (
+                "stocks",
+                "store",
+                "store-create",
+                "stock-connection",
+                "stock-grant",
+                "stock-revoke",
+                "packet-create",
+                "packet",
+                "packet-movement",
+                "packet-archive",
+            ),
+        ),
+        (
+            "plantings",
+            _("Посадки"),
+            (
+                "plantings",
+                "planting",
+                "planting-create",
+                "planting-edit",
+                "planting-cancel",
+                "planting-fact",
+                "growing-plan",
+                "placement-new",
+                "placement-edit",
+                "placement-remove",
+                "actual-place",
+                "actual-place-remove",
+            ),
+        ),
+        ("history", _("Історія"), ("history", "event", "fact", "fact-correct")),
+        (
+            "tasks",
+            _("Справи"),
+            (
+                "tasks",
+                "task",
+                "task-create",
+                "task-edit",
+                "task-cancel",
+                "task-fact",
+                "series",
+                "series-create",
+                "series-edit",
+            ),
+        ),
+        ("calendar", _("Календар"), ("calendar",)),
+    ]
+    if role == OWNER:
+        sections.append(
+            (
+                "settings",
+                _("Налаштування"),
+                ("settings", "invite", "revoke-invite", "member-role", "revoke-member", "export"),
+            )
+        )
+    else:
+        sections.append(("leave", _("Вийти з господарства"), ("leave",)))
+
+    route = getattr(request.resolver_match, "url_name", None)
+    if route == "fact" and request.GET.get("plot"):
+        route = "map"
+    return [
+        {"url": reverse(f"planner:{name}", args=[farm.pk]), "label": label, "active": route in routes}
+        for name, label, routes in sections
+    ]
+
+
 def page(request, template_name, title, *, farm=None, role=None, **context):
+    sections = navigation(request, farm, role)
     return render(
         request,
         f"planner/{template_name}.html",
@@ -27,6 +111,8 @@ def page(request, template_name, title, *, farm=None, role=None, **context):
             "can_map": role in GEOMETRY_ROLES,
             "can_work": role in WORK_ROLES,
             "role": role,
+            "planner_sections": sections,
+            "planner_section_label": next((section["label"] for section in sections if section["active"]), title),
             **context,
         },
         status=422 if request.method == "POST" and "form" in context and context["form"].errors else 200,

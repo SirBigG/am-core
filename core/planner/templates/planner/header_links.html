@@ -1,0 +1,9 @@
+{% load i18n %}
+<a class="{{ header_link_class }}" href="{% url 'planner:index' %}">{% translate "Планер AgroMega" %}</a>
+{% if farm %}
+    <a class="{{ header_link_class }}"
+       href="{% url 'planner:index' %}?switch=1">{{ farm.name }} · {% translate "Змінити господарство" %}</a>
+{% endif %}
+<a class="{{ header_link_class }}"
+   href="{% url 'planner:work-center' %}">{% translate "Мої справи" %}</a>
+<a class="{{ header_link_class }}" href="{% url 'pro_auth:dashboard' %}">{% translate "Профіль AgroMega" %}</a>
