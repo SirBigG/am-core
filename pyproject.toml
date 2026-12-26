@@ -32,7 +32,6 @@ dependencies = [
     "psycopg[c]==3.3.4",
     "python-dateutil==2.9.0.post0",
     "requests==2.34.0",
-    "selenium==4.43.0",
     "social-auth-app-django==7.2.0",
     "transliterate==1.10.2",
     "xlrd==2.0.2",

@@ -1,96 +1,24 @@
-import os
 from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
-import requests
 from django.contrib import admin
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
+from django.core.management import call_command, get_commands
 from django.template import Context, Template
-from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
-from django.urls import reverse
+from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from lxml import html
 
 from core.companies.admin import LinkAdmin
 from core.companies.forms import CompanyForm, LinkForm
-from core.companies.management.commands.run_local_parser_worker import Command as LocalParserWorkerCommand
-from core.companies.management.commands.run_local_parser_worker import ParserWorkerClient
 from core.companies.models import Company, CompanyType, Link, Product, ProductMatchRule, assess_product_post
-from core.companies.parser import create_firefox_driver, extract_price, get_content_from_url, parse_data_from_content
 from core.utils.tests.factories import CategoryFactory, LocationFactory, PostFactory, UserFactory
 
 
-class CompanyParserDriverTests(SimpleTestCase):
-    @patch("core.companies.parser.webdriver.Firefox")
-    @patch("core.companies.parser.FirefoxService")
-    def test_firefox_driver_uses_configured_system_geckodriver(self, service_class, firefox_class):
-        service = object()
-        service_class.return_value = service
-
-        with patch.dict(os.environ, {"GECKODRIVER_PATH": "/custom/geckodriver"}):
-            driver = create_firefox_driver()
-
-        service_class.assert_called_once_with(executable_path="/custom/geckodriver")
-        self.assertEqual(firefox_class.call_args.kwargs["service"], service)
-        self.assertEqual(driver, firefox_class.return_value)
-
-
-class CompanyParserExtractionTests(SimpleTestCase):
-    @patch("core.companies.parser.requests.get")
-    def test_encoding_override_fetch_extraction_and_pagination(self, get):
-        from core.companies.parser import get_next_page_url
-
-        for encoding in ("utf-8", "windows-1251"):
-            content = (
-                '<meta charset="iso-8859-1"><article><h2>Яблуня Айдаред</h2></article><a href="/next">Далі</a>'
-            ).encode(encoding)
-            get.return_value.status_code = 200
-            get.return_value.content = content
-            config = {
-                "encoding": encoding,
-                "item": "//article",
-                "name": ".//h2/text()",
-                "next_page": "//a[text()='Далі']/@href",
-            }
-            fetched = get_content_from_url("https://shop.example", encoding=encoding)
-            self.assertEqual(parse_data_from_content(fetched, config), [{"name": "Яблуня Айдаред"}])
-            self.assertEqual(get_next_page_url(fetched, "https://shop.example", config), "https://shop.example/next")
-
-    @patch("core.companies.parser.requests.get")
-    def test_worker_applies_encoding_override(self, get):
-        get.return_value.status_code = 200
-        get.return_value.content = "<article><h2>Яблуня Айдаред</h2></article>".encode("windows-1251")
-        products, _ = LocalParserWorkerCommand().parse_source(
-            {
-                "url": "https://shop.example",
-                "source_type": "static",
-                "parser_map": {"encoding": "windows-1251", "item": "//article", "name": ".//h2/text()"},
-            }
-        )
-        self.assertEqual(products[0]["name"], "Яблуня Айдаред")
-
-    def test_worker_merges_duplicates_but_rejects_conflicts(self):
-        source = {
-            "url": "https://shop.example",
-            "source_type": "static",
-            "parser_map": {"item": "//article", "name": ".//h2/text()", "price": ".//b/text()", "link": ".//a/@href"},
-        }
-        card = '<article><h2>Apple</h2><b>650</b><a href="/apple">Open</a></article>'
-        with patch(
-            "core.companies.management.commands.run_local_parser_worker.get_content_from_url", return_value=card * 2
-        ):
-            products, _ = LocalParserWorkerCommand().parse_source(source)
-        self.assertEqual(len(products), 1)
-        with patch(
-            "core.companies.management.commands.run_local_parser_worker.get_content_from_url",
-            return_value=card + card.replace("650", "700"),
-        ):
-            with self.assertRaisesRegex(ValueError, "Conflicting duplicate"):
-                LocalParserWorkerCommand().parse_source(source)
-
+class ParserConfigurationFormTests(SimpleTestCase):
     def test_encoding_form_validation(self):
         for value in ("utf-8", "windows-1251", ""):
             form = LinkForm(data={"parser_encoding": value})
@@ -99,90 +27,6 @@ class CompanyParserExtractionTests(SimpleTestCase):
         form = LinkForm(data={"parser_encoding": "invalid-encoding"})
         form.is_valid()
         self.assertIn("parser_encoding", form.errors)
-
-    @patch("core.companies.parser.requests.get")
-    def test_static_fetch_uses_source_friendly_request_headers(self, get):
-        get.return_value.status_code = 200
-        get.return_value.content = b"<html></html>"
-
-        get_content_from_url("https://shop.example/products")
-
-        headers = get.call_args.kwargs["headers"]
-        self.assertIn("AgroMegaParser", headers["User-Agent"])
-        self.assertTrue(headers["Accept-Language"].startswith("uk-UA"))
-
-    def test_item_scoped_xpath_keeps_products_aligned_when_optional_price_is_missing(self):
-        products = parse_data_from_content(
-            (
-                "<section>"
-                "<article><h2>Golden apple</h2><span>42,50 грн</span></article>"
-                "<article><h2>Gala apple</h2></article>"
-                "</section>"
-            ),
-            {"item": "//article", "name": ".//h2/text()", "price": ".//span/text()"},
-        )
-
-        self.assertEqual(
-            products,
-            [
-                {"name": "Golden apple", "price": 42.5},
-                {"name": "Gala apple", "price": None},
-            ],
-        )
-
-    def test_legacy_xpath_rejects_misaligned_nonempty_field_lists(self):
-        with self.assertRaisesRegex(ValueError, "result count mismatch"):
-            parse_data_from_content(
-                "<article><h2>A</h2><span>10</span></article><article><h2>B</h2></article>",
-                {"name": "//h2/text()", "price": "//span/text()"},
-            )
-
-    def test_price_parser_supports_spaces_and_decimal_comma(self):
-        self.assertEqual(extract_price("1 234,56 грн"), 1234.56)
-
-
-class ParserWorkerClientTests(SimpleTestCase):
-    def test_result_submission_retries_transport_failure_with_same_payload(self):
-        client = ParserWorkerClient("https://agromega.example", "token", timeout=10, submit_retries=1)
-        response = requests.Response()
-        response.status_code = 200
-        response._content = b'{"count": 1}'
-        response.url = "https://agromega.example/api/parser/sources/10/results/"
-        client.session.post = Mock(side_effect=[requests.ConnectionError("response lost"), response])
-
-        result = client.submit_results(
-            10,
-            "00000000-0000-0000-0000-000000000001",
-            [{"name": "Golden apple"}],
-            snapshot_complete=True,
-        )
-
-        self.assertEqual(result, {"count": 1})
-        self.assertEqual(client.session.post.call_count, 2)
-        first_payload = client.session.post.call_args_list[0].kwargs["json"]
-        second_payload = client.session.post.call_args_list[1].kwargs["json"]
-        self.assertEqual(first_payload, second_payload)
-
-    def test_failure_submission_retries_transport_failure_with_same_payload(self):
-        client = ParserWorkerClient("https://agromega.example", "token", timeout=10, submit_retries=1)
-        response = requests.Response()
-        response.status_code = 200
-        response._content = b'{"status": "recorded", "replayed": true}'
-        response.url = "https://agromega.example/api/parser/sources/10/failure/"
-        client.session.post = Mock(side_effect=[requests.ConnectionError("response lost"), response])
-
-        result = client.submit_failure(
-            10,
-            "00000000-0000-0000-0000-000000000001",
-            "Remote timeout",
-            status=503,
-        )
-
-        self.assertTrue(result["replayed"])
-        self.assertEqual(client.session.post.call_count, 2)
-        first_payload = client.session.post.call_args_list[0].kwargs["json"]
-        second_payload = client.session.post.call_args_list[1].kwargs["json"]
-        self.assertEqual(first_payload, second_payload)
 
 
 class CompanyPublicViewTests(TestCase):
@@ -473,8 +317,7 @@ class CompanyAdminParserSafetyTests(TestCase):
             category=self.category,
         )
 
-    @override_settings(ENABLE_IN_PROCESS_COMPANY_PARSING=False)
-    def test_parse_link_admin_action_hidden_when_in_process_parsing_disabled(self):
+    def test_legacy_parser_entry_points_are_absent(self):
         request = self.factory.get("/admin/companies/link/")
         request.user = self.user
         model_admin = LinkAdmin(Link, admin.site)
@@ -482,16 +325,9 @@ class CompanyAdminParserSafetyTests(TestCase):
         actions = model_admin.get_actions(request)
 
         self.assertNotIn("parse_link", actions)
-
-    @override_settings(ENABLE_IN_PROCESS_COMPANY_PARSING=True)
-    def test_parse_link_admin_action_available_when_enabled(self):
-        request = self.factory.get("/admin/companies/link/")
-        request.user = self.user
-        model_admin = LinkAdmin(Link, admin.site)
-
-        actions = model_admin.get_actions(request)
-
-        self.assertIn("parse_link", actions)
+        self.assertNotIn("run_local_parser_worker", get_commands())
+        with self.assertRaises(NoReverseMatch):
+            reverse("admin_parse_form", args=[self.company.pk])
 
     def test_link_form_exposes_parser_map_as_minimal_structured_fields(self):
         self.source.parser_map = {
@@ -628,156 +464,6 @@ class CompanyAdminParserSafetyTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("Provide both product name and price XPath selectors.", form.errors["__all__"])
-
-
-class LocalParserWorkerCommandTests(SimpleTestCase):
-    @patch("core.companies.management.commands.run_local_parser_worker.get_content_from_url")
-    def test_static_source_follows_configured_pagination(self, get_content):
-        get_content.side_effect = [
-            '<article><h2>Golden</h2></article><a rel="next" href="/apples/page/2">Next</a>',
-            "<article><h2>Gala</h2></article>",
-        ]
-        source = {
-            "id": 10,
-            "url": "https://shop.example.com/apples",
-            "source_type": "static",
-            "parser_map": {
-                "item": "//article",
-                "name": ".//h2/text()",
-                "next_page": "//a[@rel='next']/@href",
-                "max_pages": 3,
-            },
-        }
-
-        products, driver = LocalParserWorkerCommand().parse_source(source)
-
-        self.assertIsNone(driver)
-        self.assertEqual([product["name"] for product in products], ["Golden", "Gala"])
-        self.assertEqual(
-            [call.args[0] for call in get_content.call_args_list],
-            ["https://shop.example.com/apples", "https://shop.example.com/apples/page/2"],
-        )
-
-    @patch("core.companies.management.commands.run_local_parser_worker.get_content_from_url")
-    @patch("core.companies.management.commands.run_local_parser_worker.ParserWorkerClient")
-    def test_worker_leases_static_source_and_submits_results(self, client_class, get_content_from_url):
-        client = client_class.return_value
-        client.list_sources.return_value = [
-            {
-                "id": 10,
-                "url": "https://shop.example.com/apples",
-                "source_type": "static",
-                "parser_map": {
-                    "name": "//article/h2/text()",
-                    "price": "//article/span/text()",
-                    "link": "//article/a/@href",
-                },
-            }
-        ]
-        client.lease.return_value = {"lease_token": "00000000-0000-0000-0000-000000000001"}
-        get_content_from_url.return_value = """
-            <article>
-                <h2>Golden apple</h2>
-                <span>42.50 грн</span>
-                <a href="https://shop.example.com/apples/golden">Details</a>
-            </article>
-        """
-
-        output = StringIO()
-        call_command("run_local_parser_worker", "--token", "token-value", stdout=output)
-
-        client.list_sources.assert_called_once_with(category=None, experiment=None, limit=5)
-        client.lease.assert_called_once_with(10, 30)
-        client.submit_results.assert_called_once()
-        submitted_products = client.submit_results.call_args.args[2]
-        self.assertEqual(submitted_products[0]["name"], "Golden apple")
-        self.assertEqual(submitted_products[0]["product_url"], "https://shop.example.com/apples/golden")
-        self.assertEqual(submitted_products[0]["price"], 42.50)
-        self.assertIn("Submitted 1 products", output.getvalue())
-
-    @patch("core.companies.management.commands.run_local_parser_worker.get_content_from_url")
-    @patch("core.companies.management.commands.run_local_parser_worker.ParserWorkerClient")
-    def test_worker_records_failure_after_lease(self, client_class, get_content_from_url):
-        client = client_class.return_value
-        client.list_sources.return_value = [
-            {
-                "id": 11,
-                "url": "https://shop.example.com/apples",
-                "source_type": "static",
-                "parser_map": {"name": "//h2/text()"},
-            }
-        ]
-        client.lease.return_value = {"lease_token": "00000000-0000-0000-0000-000000000002"}
-        get_content_from_url.side_effect = ValueError("Remote timeout")
-
-        call_command("run_local_parser_worker", "--token", "token-value", stderr=StringIO())
-
-        client.submit_failure.assert_called_once()
-        self.assertEqual(client.submit_failure.call_args.args[:2], (11, "00000000-0000-0000-0000-000000000002"))
-
-    @patch("core.companies.management.commands.run_local_parser_worker.get_content_from_url")
-    @patch("core.companies.management.commands.run_local_parser_worker.ParserWorkerClient")
-    def test_worker_does_not_report_parser_failure_when_result_submit_is_uncertain(
-        self, client_class, get_content_from_url
-    ):
-        client = client_class.return_value
-        client.list_sources.return_value = [
-            {
-                "id": 12,
-                "url": "https://shop.example.com/apples",
-                "source_type": "static",
-                "parser_map": {
-                    "name": "//article/h2/text()",
-                    "price": "//article/span/text()",
-                },
-            }
-        ]
-        client.lease.return_value = {"lease_token": "00000000-0000-0000-0000-000000000003"}
-        client.submit_results.side_effect = ValueError("connection dropped after submit")
-        get_content_from_url.return_value = """
-            <article>
-                <h2>Golden apple</h2>
-                <span>42.50 грн</span>
-            </article>
-        """
-        stderr = StringIO()
-
-        call_command("run_local_parser_worker", "--token", "token-value", stderr=stderr)
-
-        client.submit_results.assert_called_once()
-        client.submit_failure.assert_not_called()
-        self.assertIn("Could not confirm result submission", stderr.getvalue())
-
-    @patch("core.companies.management.commands.run_local_parser_worker.get_content_from_url")
-    @patch("core.companies.management.commands.run_local_parser_worker.ParserWorkerClient")
-    def test_worker_records_server_rejected_result_as_failure(self, client_class, get_content_from_url):
-        client = client_class.return_value
-        client.list_sources.return_value = [
-            {
-                "id": 13,
-                "url": "https://shop.example.com/apples",
-                "source_type": "static",
-                "parser_map": {
-                    "name": "//article/h2/text()",
-                    "price": "//article/span/text()",
-                    "snapshot_complete": True,
-                },
-            }
-        ]
-        client.lease.return_value = {"lease_token": "00000000-0000-0000-0000-000000000004"}
-        rejection_response = requests.Response()
-        rejection_response.status_code = 400
-        rejection_response._content = b'{"snapshot_complete":["A complete snapshot cannot be empty."]}'
-        rejection_response.url = "https://agromega.example/api/parser/sources/13/results/"
-        client.submit_results.side_effect = requests.HTTPError(response=rejection_response)
-        get_content_from_url.return_value = "<html><body>No products</body></html>"
-        stderr = StringIO()
-
-        call_command("run_local_parser_worker", "--token", "token-value", stderr=stderr)
-
-        client.submit_failure.assert_called_once()
-        self.assertEqual(client.submit_failure.call_args.kwargs["status"], 400)
-        self.assertIn("Recorded rejected result", stderr.getvalue())
 
 
 class ProductMatchReviewTests(TestCase):

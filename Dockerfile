@@ -39,24 +39,9 @@ RUN npm --prefix frontend ci \
 
 FROM python-dependencies AS development
 
-ARG GECKODRIVER_VERSION=0.36.0
-
 RUN apt-get update \
-    && apt-get install -y firefox-esr wget gettext nodejs npm \
+    && apt-get install -y --no-install-recommends gettext nodejs npm \
     && rm -rf /var/lib/apt/lists/*
-
-# Download and install geckodriver
-RUN set -eux; \
-    arch="$(dpkg --print-architecture)"; \
-    case "$arch" in \
-        amd64) geckodriver_arch="linux64" ;; \
-        arm64) geckodriver_arch="linux-aarch64" ;; \
-        *) echo "Unsupported architecture: $arch"; exit 1 ;; \
-    esac; \
-    wget -O /tmp/geckodriver.tar.gz "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-${geckodriver_arch}.tar.gz" \
-    && tar -xzf /tmp/geckodriver.tar.gz -C /usr/local/bin/ \
-    && chmod +x /usr/local/bin/geckodriver \
-    && rm /tmp/geckodriver.tar.gz
 
 RUN uv sync --no-cache --frozen --all-groups --no-install-project --inexact
 

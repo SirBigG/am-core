@@ -21,6 +21,21 @@ Use `just check-deps` after dependency or runtime metadata changes. It verifies 
 
 Do not run `test_core` and `test_api` in parallel unless the test database names are separated. Both use the same PostgreSQL test database name and will collide during database creation.
 
+## Browser checks
+
+The catalog and Planner browser tests use an external Chrome-compatible WebDriver.
+Run them with the Selenium client supplied only for the test invocation:
+
+```bash
+CORE_BROWSER_WEBDRIVER_URL=http://127.0.0.1:4444 uv run --with selenium \
+  python manage.py test --settings=settings.test_settings \
+  core.catalog.tests.test_public_blocks_browser core.catalog.tests.test_relation_admin_browser \
+  core.planner.tests.test_browser
+```
+
+If the browser runs on another host or container, set `CORE_BROWSER_LIVE_HOST`
+to the test runner hostname or address that the browser can resolve and reach.
+
 ## Current Baseline
 
 As of 2026-05-24 after Batch 12 Python 3.14.5 upgrade:

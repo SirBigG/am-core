@@ -456,13 +456,6 @@ class Link(models.Model):
             return False
         return True
 
-    def save_result_products(self, data):
-        for obj in data:
-            name = obj.pop("name", None)
-            Product.objects.update_or_create(
-                defaults=obj, **{"company_id": self.company_id, "category_id": self.category_id, "name": name}
-            )
-
     class Meta:
         permissions = [
             ("use_parser_worker_api", "Can use parser worker API"),

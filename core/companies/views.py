@@ -1,10 +1,8 @@
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.exceptions import PermissionDenied
 from django.db.models import Case, F, Q, When
 from django.db.models.functions import Coalesce
-from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
@@ -13,10 +11,8 @@ from core.classifier.models import Category, Region
 from core.posts.crop_hub import hub_market_categories
 from core.utils.mixins import PaginatedCanonicalMixin
 
-from .forms import AdminParseForm
 from .market import crop_market_offers, requested_crop_hub
 from .models import Company, CompanyType, MarketPage, Product
-from .parser import get_content_from_url, parse_data_from_content
 
 
 class CompanyListView(PaginatedCanonicalMixin, ListView):
@@ -101,56 +97,3 @@ class CompanyDetailView(DetailView):
             )
         context.update(products=products, offer_categories=categories, selected_category=category, offer_sort=sort)
         return context
-
-
-def admin_parse_form_view(request, company_id: int):
-    if not settings.ENABLE_IN_PROCESS_COMPANY_PARSING:
-        raise PermissionDenied("In-process company parsing is disabled.")
-
-    if request.method == "POST":
-        form = AdminParseForm(request.POST, request.FILES)
-        if form.is_valid():
-            # get company
-            company = Company.objects.get(id=company_id)
-            objects = []
-            parser_map = form.cleaned_data.get("custom_parser_map") or company.parser_map or {}
-            # process the form
-            if form.cleaned_data.get("url"):
-                # parse from url
-                content = get_content_from_url(form.cleaned_data.get("url"), encoding=parser_map.get("encoding"))
-                # parse content
-                objects = parse_data_from_content(
-                    content, form.cleaned_data.get("custom_parser_map") or company.parser_map
-                )
-            else:
-                # parse from file
-                for file in request.FILES.getlist("files"):
-                    content = file.read()
-                    if not parser_map.get("encoding"):
-                        content = content.decode("utf-8")
-                    # parse content
-                    objects.extend(
-                        parse_data_from_content(
-                            content,
-                            form.cleaned_data.get("custom_parser_map") or company.parser_map,
-                        )
-                    )
-
-            # save objects
-            _to_save = []
-            for obj in objects:
-                _to_save.append(Product(company_id=company.id, category=form.cleaned_data.get("category"), **obj))
-            for obj in _to_save:
-                # Check if price is decimal
-                if obj.price:
-                    try:
-                        obj.price = float(obj.price)
-                    except ValueError:
-                        obj.price = None
-            Product.objects.bulk_create(_to_save)
-            # Redirect to admin company edit page
-            return redirect("admin:companies_company_change", company.id)
-    else:
-        form = AdminParseForm()
-
-    return render(request, "companies/admin_parse_form.html", {"form": form})
