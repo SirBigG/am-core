@@ -21,7 +21,7 @@
   "devDependencies": {
     "axe-core": "^4.10.3",
     "css-loader": "^6.8.1",
-    "css-minimizer-webpack-plugin": "^8.0.0",
+    "esbuild-loader": "^4.5.0",
     "mini-css-extract-plugin": "^2.7.6",
     "sass": "^1.80.0",
     "sass-loader": "^16.0.0",

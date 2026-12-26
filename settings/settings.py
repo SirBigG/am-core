@@ -136,9 +136,6 @@ INSTALLED_APPS = [
     "django_recaptcha",
     # https://github.com/radi85/Comment
     "comment",
-    # additional apps
-    # Package for testing falling data in models https://github.com/rbarrois/factory_boy
-    "factory",
 ]
 
 MIDDLEWARE = [
