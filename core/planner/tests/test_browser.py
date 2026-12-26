@@ -234,6 +234,10 @@ class PlannerBrowserCheck(ExternalBrowserTestCase):
                 wait.until(lambda web: urlsplit(web.current_url).fragment == "selected-zone")
                 assert parse_qs(urlsplit(driver.current_url).query) == expected
                 assert driver.execute_script(viewport) == saved_view
+                assert driver.execute_script("return window.innerWidth") == width
+                wait.until(
+                    lambda web: web.switch_to.active_element == web.find_element(By.CSS_SELECTOR, "[data-zone-open]")
+                )
                 self.open_zone_settings(driver, wait)
                 driver.find_element(By.CSS_SELECTOR, "[data-zone-close]").click()
                 assert driver.switch_to.active_element == driver.find_element(By.CSS_SELECTOR, "[data-zone-open]")

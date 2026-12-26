@@ -221,7 +221,16 @@ if (selectedZoneTrigger && selectedLink) {
             selectedZoneTrigger.focus({ preventScroll: true });
         }
     });
-    if (window.location.hash === "#selected-zone") selectedZoneTrigger.focus({ preventScroll: true });
+    if (window.location.hash === "#selected-zone") {
+        // Wait for the browser to finish handling the fragment navigation.
+        window.addEventListener("pageshow", () => {
+            window.requestAnimationFrame(() => {
+                if (window.location.hash === "#selected-zone" && document.activeElement === document.body) {
+                    selectedZoneTrigger.focus({ preventScroll: true });
+                }
+            });
+        }, { once: true });
+    }
 }
 
 const metricFormat = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 });
