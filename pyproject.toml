@@ -8,7 +8,7 @@ authors = [
     { name = "Andrii Hots", email = "gotsandriy@gmail.com" },
 ]
 dependencies = [
-    "Django==6.0.9",
+    "Django==6.0.11",
     "MarkupSafe==3.0.3",
     "Pillow==13.0.0",
     "boto3==1.43.6",
@@ -32,7 +32,6 @@ dependencies = [
     "psycopg[c]==3.3.4",
     "python-dateutil==2.9.0.post0",
     "requests==2.34.0",
-    "selenium==4.43.0",
     "social-auth-app-django==7.2.0",
     "transliterate==1.10.2",
     "xlrd==2.0.2",

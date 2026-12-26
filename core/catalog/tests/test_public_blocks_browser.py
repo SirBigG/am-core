@@ -1,50 +1,22 @@
-"""Exercise the actual server-rendered controls with headless Firefox."""
+"""Exercise the actual server-rendered controls with an external browser."""
 
-import os
-import tempfile
-import unittest
 from importlib import import_module
 from types import SimpleNamespace
-from unittest.mock import patch
 
 from django.apps import apps
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.db import connection
+
+from core.utils.tests.browser import ExternalBrowserTestCase
 
 from .test_public_blocks import PublicBlockFixtures
 
 
-@unittest.skipUnless(os.getenv("AGRO_PUBLIC_BROWSER") == "1", "Requires Firefox and geckodriver")
-class PublicBlockBrowserTests(PublicBlockFixtures, StaticLiveServerTestCase):
+class PublicBlockBrowserTests(PublicBlockFixtures, ExternalBrowserTestCase):
     def setUp(self):
         import_module("core.catalog.migrations.0005_relation_definitions").bootstrap(
             apps, SimpleNamespace(connection=connection)
         )
         super().setUp()
-
-    def firefox(self):
-        from selenium import webdriver
-        from selenium.webdriver.firefox.options import Options
-        from selenium.webdriver.firefox.service import Service
-
-        runtime = tempfile.TemporaryDirectory(prefix="agro81-firefox-")
-        self.addCleanup(runtime.cleanup)
-        env = patch.dict(
-            os.environ,
-            {"XDG_CACHE_HOME": runtime.name, "XDG_CONFIG_HOME": runtime.name, "MOZ_DISABLE_CONTENT_SANDBOX": "1"},
-        )
-        env.start()
-        self.addCleanup(env.stop)
-        options = Options()
-        options.page_load_strategy = "eager"
-        options.add_argument("-headless")
-        options.binary_location = "/usr/bin/firefox"
-        options.set_preference("layers.acceleration.disabled", True)
-        options.set_preference("gfx.webrender.force-disabled", True)
-        driver = webdriver.Firefox(options=options, service=Service("/usr/local/bin/geckodriver"))
-        self.addCleanup(driver.quit)
-        driver.set_page_load_timeout(20)
-        return driver
 
     def test_mobile_keyboard_filter_and_canonical_navigation(self):
         from selenium.webdriver.common.by import By
@@ -53,7 +25,7 @@ class PublicBlockBrowserTests(PublicBlockFixtures, StaticLiveServerTestCase):
 
         self.approved_record()
         self.activate(self.save())
-        driver = self.firefox()
+        driver = self.start_browser()
         wait = WebDriverWait(driver, 10)
         for width in (1280, 390):
             driver.set_window_size(width, 900)
@@ -113,7 +85,7 @@ class PublicBlockBrowserTests(PublicBlockFixtures, StaticLiveServerTestCase):
             enabled=True,
             package_label="Пляшка 250 мл",
         )
-        driver = self.firefox()
+        driver = self.start_browser()
         wait = WebDriverWait(driver, 10)
         query = urlencode({"catalog_1_target": str(self.target.pk), "catalog_1_method": "foliar_spray"})
         filtered = self.live_server_url + self.path + "?" + query

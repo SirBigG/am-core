@@ -1,24 +1,20 @@
 """Real browser smoke test for the relation publication workflow."""
 
-import os
-import sys
-import tempfile
 from importlib import import_module
 from types import SimpleNamespace
-from unittest.mock import patch
 
 from django.apps import apps
 from django.conf import settings
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.db import connection
 from django.urls import reverse
 
 from core.catalog.relations import RelationRecord, RelationRelease
+from core.utils.tests.browser import ExternalBrowserTestCase
 
 from . import test_relation_admin
 
 
-class RelationAdminBrowserTests(StaticLiveServerTestCase):
+class RelationAdminBrowserTests(ExternalBrowserTestCase):
     editor = staticmethod(test_relation_admin.RelationAdminTests.editor)
     publication_fixture = test_relation_admin.RelationAdminTests.publication_fixture
     publication_rights = test_relation_admin.RelationAdminTests.publication_rights
@@ -32,31 +28,11 @@ class RelationAdminBrowserTests(StaticLiveServerTestCase):
         self.publication_rights(review=True, publish=True)
 
     def test_browser_create_edit_publish_archive_reverse(self):
-        from selenium import webdriver
         from selenium.webdriver.common.by import By
-        from selenium.webdriver.firefox.options import Options
-        from selenium.webdriver.firefox.service import Service
         from selenium.webdriver.support import expected_conditions as ec
         from selenium.webdriver.support.ui import Select, WebDriverWait
 
-        cache = tempfile.TemporaryDirectory(prefix="agro75-firefox-")
-        self.addCleanup(cache.cleanup)
-        environment = patch.dict(
-            os.environ,
-            {"XDG_CACHE_HOME": cache.name, "XDG_CONFIG_HOME": cache.name, "MOZ_DISABLE_CONTENT_SANDBOX": "1"},
-        )
-        environment.start()
-        self.addCleanup(environment.stop)
-        options = Options()
-        options.add_argument("-headless")
-        options.set_preference("layers.acceleration.disabled", True)
-        options.set_preference("gfx.webrender.force-disabled", True)
-        options.binary_location = "/usr/bin/firefox"
-        os.environ["MOZ_DISABLE_CONTENT_SANDBOX"] = "1"
-        driver = webdriver.Firefox(
-            options=options, service=Service(executable_path="/usr/local/bin/geckodriver", log_output=sys.stdout)
-        )
-        self.addCleanup(driver.quit)
+        driver = self.start_browser(page_load_strategy="normal")
         wait = WebDriverWait(driver, 15)
         driver.get(self.live_server_url + reverse("admin:login"))
         cookie = self.client.cookies[settings.SESSION_COOKIE_NAME]
@@ -83,7 +59,7 @@ class RelationAdminBrowserTests(StaticLiveServerTestCase):
         driver.find_element(By.ID, "id_schema").find_element(By.XPATH, "ancestor::form").find_element(
             By.TAG_NAME, "button"
         ).click()
-        wait.until(ec.presence_of_element_located((By.ID, "action_action")))
+        action_field = wait.until(ec.presence_of_element_located((By.ID, "action_action")))
         record = RelationRecord.objects.get()
         payload = driver.find_element(By.ID, "id_payload")
         payload.clear()
@@ -91,6 +67,7 @@ class RelationAdminBrowserTests(StaticLiveServerTestCase):
         driver.find_element(By.ID, "id_schema").find_element(By.XPATH, "ancestor::form").find_element(
             By.TAG_NAME, "button"
         ).click()
+        wait.until(ec.staleness_of(action_field))
         wait.until(ec.presence_of_element_located((By.ID, "action_action")))
         self.assertEqual(record.revisions.count(), 2)
         for action in ("submit", "approve", "publish", "archive"):
@@ -99,6 +76,7 @@ class RelationAdminBrowserTests(StaticLiveServerTestCase):
             if action in {"approve", "publish"}:
                 Select(driver.find_element(By.ID, "action_content_locale")).select_by_value("uk")
             field.find_element(By.XPATH, "ancestor::form").find_element(By.TAG_NAME, "button").click()
+            wait.until(ec.staleness_of(field))
             if action == "archive":
                 wait.until(ec.invisibility_of_element_located((By.ID, "action_action")))
             else:

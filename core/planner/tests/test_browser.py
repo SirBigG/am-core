@@ -1,38 +1,19 @@
-import os
 from datetime import timedelta
-from shutil import which
-from unittest import skipUnless
 from urllib.parse import parse_qs, urlsplit
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
-from selenium import webdriver
-from selenium.webdriver.common.action_chains import ActionChains
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.firefox.options import Options
-from selenium.webdriver.firefox.service import Service
-from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from core.planner.maps import farm_today
 from core.planner.models import Farm, Planting, Plot, Zone
+from core.utils.tests.browser import ExternalBrowserTestCase
 
 
-@skipUnless(
-    os.environ.get("PLANNER_BROWSER_TEST") == "1" and which("geckodriver"),
-    "Set PLANNER_BROWSER_TEST=1 with Firefox and geckodriver available.",
-)
-class PlannerBrowserCheck(StaticLiveServerTestCase):
+class PlannerBrowserCheck(ExternalBrowserTestCase):
     def authenticated_browser(self, user):
         self.client.force_login(user)
-        options = Options()
-        options.add_argument("-headless")
-        options.page_load_strategy = "eager"
-        driver = webdriver.Firefox(options=options, service=Service(which("geckodriver")))
-        self.addCleanup(driver.quit)
-        driver.set_page_load_timeout(12)
+        driver = self.start_browser(timeout=12)
         driver.set_window_size(420, 810)
         driver.get(self.live_server_url + "/static/posts/planner.css")
         cookie = self.client.cookies[settings.SESSION_COOKIE_NAME]
@@ -40,12 +21,17 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         return driver
 
     def open_zone_settings(self, driver, wait):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.common.keys import Keys
+
         trigger = wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-zone-open]"))
         assert not driver.find_element(By.CSS_SELECTOR, "[data-zone-panel-body]").is_displayed()
         trigger.send_keys(Keys.ENTER)
         wait.until(lambda web: web.find_element(By.CSS_SELECTOR, "[data-zone-panel-body]").is_displayed())
 
     def navigate_section(self, driver, path):
+        from selenium.webdriver.common.by import By
+
         links = driver.find_elements(By.CSS_SELECTOR, f"nav a[href='{path}']")
         if not any(link.is_displayed() for link in links):
             driver.find_element(By.CSS_SELECTOR, "[data-planner-mobile-menu] > summary").click()
@@ -53,6 +39,10 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         next(link for link in links if link.is_displayed()).click()
 
     def test_mobile_map_care_keyboard_error_and_saved_context(self):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.common.keys import Keys
+        from selenium.webdriver.support.ui import Select, WebDriverWait
+
         user = get_user_model().objects.create_user("browser-garden@example.test")
         farm = Farm.objects.create(owner=user, name="Мобільний город")
         plot = Plot.objects.create(farm=farm, name="Ділянка", width=8, height=6)
@@ -149,7 +139,9 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
         driver.execute_script(
             "document.getElementById('id_happened_on').value = arguments[0]", farm_today(farm).isoformat()
         )
-        driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+        submit = driver.find_element(By.CSS_SELECTOR, "button[type='submit']")
+        driver.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", submit)
+        submit.click()
         wait.until(lambda web: "#selected-zone" in web.current_url)
         assert f"zone={zone.pk}" in driver.current_url
         assert farm.growing_events.get().note == "Перевірка з телефону"
@@ -164,11 +156,11 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
             Select(driver.find_element(By.ID, "id_kind")).select_by_value(kind)
             assert not driver.find_elements(By.ID, "id_whole_part")
             assert not driver.find_elements(By.ID, "id_allow_overlap")
-        print(
-            "Planner Firefox: mobile keyboard selection, error recovery, retained map context, desktop canvas passed."
-        )
 
     def test_selectable_planting_fact_fields_follow_kind(self):
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import Select, WebDriverWait
+
         user = get_user_model().objects.create_user("browser-fact-kind@example.test")
         farm = Farm.objects.create(owner=user, name="Город")
         planting = farm.plantings.create(title="Розсада", crop_name="Огірок", status=Planting.Status.ACTIVE)
@@ -188,6 +180,10 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
             assert overlap.is_enabled() == visible
 
     def test_zone_edit_keeps_selected_map_and_viewport_at_both_widths(self):
+        from selenium.webdriver.common.action_chains import ActionChains
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+
         user = get_user_model().objects.create_user("browser-map@example.test")
         farm = Farm.objects.create(owner=user, name="Город")
         plot = Plot.objects.create(farm=farm, name="Ділянка", width=12, height=9)
@@ -232,10 +228,13 @@ class PlannerBrowserCheck(StaticLiveServerTestCase):
                 coordinates = driver.find_element(By.ID, "id_coordinates")
                 coordinates.clear()
                 coordinates.send_keys(f"5; 5\n{new_edge}; 5")
-                driver.find_element(By.CSS_SELECTOR, "form[data-planner-edit] button[type='submit']").click()
+                submit = driver.find_element(By.CSS_SELECTOR, "form[data-planner-edit] button[type='submit']")
+                driver.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", submit)
+                submit.click()
                 wait.until(lambda web: urlsplit(web.current_url).fragment == "selected-zone")
                 assert parse_qs(urlsplit(driver.current_url).query) == expected
                 assert driver.execute_script(viewport) == saved_view
+                assert driver.execute_script("return window.innerWidth") == width
                 wait.until(
                     lambda web: web.switch_to.active_element == web.find_element(By.CSS_SELECTOR, "[data-zone-open]")
                 )

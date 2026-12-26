@@ -22,7 +22,6 @@ from .models import (
     ProductPriceHistory,
     RelatedOfferPublication,
 )
-from .parser import parse_many_links_with_same_browser
 
 
 @admin.register(ProductMatchRule)
@@ -181,19 +180,6 @@ class CompanyAdmin(admin.ModelAdmin):
         return False
 
 
-def parse_link(modeladmin, request, queryset):
-    if not settings.ENABLE_IN_PROCESS_COMPANY_PARSING:
-        modeladmin.message_user(
-            request,
-            _("In-process company parsing is disabled. Use a trusted local parser worker instead."),
-            level=messages.WARNING,
-        )
-        return
-    # for link in queryset:
-    #     link.parse()
-    parse_many_links_with_same_browser(queryset)
-
-
 @admin.register(Link)
 class LinkAdmin(admin.ModelAdmin):
     list_display = (
@@ -219,14 +205,7 @@ class LinkAdmin(admin.ModelAdmin):
     )
     list_editable = ("active",)
     search_fields = ("url", "company__name", "experiment_label", "last_error")
-    actions = [parse_link]
     form = LinkForm
-
-    def get_actions(self, request):
-        actions = super().get_actions(request)
-        if not settings.ENABLE_IN_PROCESS_COMPANY_PARSING:
-            actions.pop("parse_link", None)
-        return actions
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -282,7 +261,9 @@ class RelatedOfferPublicationForm(forms.ModelForm):
         if all(data.get(field) for field in ("product", "country", "content_locale")):
             duplicates = RelatedOfferPublication.objects.filter(
                 site_id=getattr(settings, "SITE_ID", None),
-                product=data["product"], country=data["country"], content_locale=data["content_locale"],
+                product=data["product"],
+                country=data["country"],
+                content_locale=data["content_locale"],
             )
             if duplicates.exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError("Для цієї пропозиції вже є дозвіл у вибраному контексті.")
@@ -321,7 +302,6 @@ class RelatedOfferPublicationAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         obj.site_id = settings.SITE_ID
         super().save_model(request, obj, form, change)
-
 
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
         try:

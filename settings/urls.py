@@ -22,7 +22,6 @@ from django.views.generic import TemplateView
 
 from core.adverts.views import AdvertSitemap
 from core.classifier.views import CategoriesIndex
-from core.companies.views import admin_parse_form_view
 from core.news.views import NewsSitemapView
 from core.posts import views
 from core.posts.localized_views import flatpage_with_translation
@@ -36,9 +35,6 @@ urlpatterns = [
 ] + i18n_patterns(
     path("", views.IndexView.as_view(), name="index"),
     path("plant-diary", views.PlantDiaryLandingView.as_view(), name="plant-diary"),
-    path(
-        f"admin{settings.ADMIN_HASH}/admin_parse_form/<int:company_id>", admin_parse_form_view, name="admin_parse_form"
-    ),
     path(f"admin{settings.ADMIN_HASH}/", admin.site.urls),
     path("rosetta/", include("rosetta.urls")),
     path("comment/", include("comment.urls")),

@@ -48,7 +48,6 @@ ENABLE_INTERNAL_ADVERTS = os.getenv("ENABLE_INTERNAL_ADVERTS", "1") == "1"
 ENABLE_ATLAS_NAVIGATION = os.getenv("ENABLE_ATLAS_NAVIGATION", "0") == "1"
 ENABLE_ANALYTICS = os.getenv("ENABLE_ANALYTICS", "1") == "1"
 USE_IMGPROXY = os.getenv("USE_IMGPROXY", "1") == "1"
-ENABLE_IN_PROCESS_COMPANY_PARSING = os.getenv("ENABLE_IN_PROCESS_COMPANY_PARSING", "0") == "1"
 PARSER_MIN_CRAWL_INTERVAL_MINUTES = int(os.getenv("PARSER_MIN_CRAWL_INTERVAL_MINUTES", "1440"))
 PARSER_FAILURE_RETRY_MINUTES = int(os.getenv("PARSER_FAILURE_RETRY_MINUTES", "60"))
 PARSER_MAX_PRODUCTS_PER_RESULT = int(os.getenv("PARSER_MAX_PRODUCTS_PER_RESULT", "500"))
@@ -136,9 +135,6 @@ INSTALLED_APPS = [
     "django_recaptcha",
     # https://github.com/radi85/Comment
     "comment",
-    # additional apps
-    # Package for testing falling data in models https://github.com/rbarrois/factory_boy
-    "factory",
 ]
 
 MIDDLEWARE = [

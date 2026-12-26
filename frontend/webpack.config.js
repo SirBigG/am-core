@@ -2,7 +2,7 @@ const path = require("path");
 const fs = require("fs");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const TerserPlugin = require("terser-webpack-plugin");
-const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
+const { EsbuildPlugin } = require("esbuild-loader");
 
 const outputDir = path.resolve(__dirname, "../core/posts/static/posts");
 
@@ -50,7 +50,7 @@ module.exports = {
           toplevel: true
         }
       }),
-      new CssMinimizerPlugin()
+      new EsbuildPlugin({ include: /\.css$/, css: true, target: "es2017" })
     ]
   },
   module: {
